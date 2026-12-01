@@ -1,4 +1,3 @@
-import SiteFooter from "@/components/site-footer";
 import HeroVideoBackground from "@/components/HeroVideoBackground";
 import CCSScrollJourney from "@/components/CCSScrollJourney";
 import HomepageGamePreview from "@/components/HomepageGamePreview";
@@ -32,7 +31,6 @@ export default function Home()
                     <ArticleShowcase />
                 </section>
             </main>
-            <SiteFooter />
         </>
     );
 }

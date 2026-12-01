@@ -16,6 +16,7 @@ html:has(.ccus-homepage) body {
 
 .ccus-hero {
     min-height: clamp(560px, calc(100svh - 180px), 620px);
+    margin-top: 0;
     padding: 32px 24px 54px;
 }
 
