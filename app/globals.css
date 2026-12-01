@@ -1,1 +1,4 @@
 @import "./styles/site.css";
+@import "../components/HeroVideoBackground.css";
+@import "./styles/homepage-modern.css";
+@import "./styles/homepage-story.css";
