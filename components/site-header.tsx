@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
@@ -59,26 +60,57 @@ export default function SiteHeader() {
     window.dispatchEvent(new Event("ccus-theme-change"));
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", nextTheme === "dark" ? "#102b25" : "#f4fbf8");
+      ?.setAttribute(
+    "content",
+    nextTheme === "dark" ? "#0B263B" : "#F4FAFC"
+);
     document.documentElement.dataset.theme = nextTheme;
   }
 
   return (
     <header className="site-header">
       <nav className="navbar container" aria-label="Navigasi utama">
-        <Link className="brand" href="/#beranda" aria-label="CCUS Edu">
-          <span className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none">
-              <path d="M24 4C14 4 6 12 6 22c0 4 1 7 3 10 2-7 8-12 15-12 5 0 9 2 12 6 2-3 3-6 3-9C39 10 32 4 24 4Z" fill="#63B96D" />
-              <path d="M8 33c4 7 11 11 19 11 7 0 13-3 17-9-2-7-8-12-15-12-8 0-15 4-21 10Z" fill="#176B50" />
-              <path d="M22 19c-4-7-2-13 4-16 6 2 9 7 8 13-4 0-8 1-12 3Z" fill="#238D62" />
-            </svg>
-          </span>
-          <span className="brand-copy">
-            <strong>CCUS Edu</strong>
-            <small>Explore · Learn · Discover</small>
-          </span>
-        </Link>
+        <Link
+            className="brand institution-brand-logos"
+            href="/#beranda"
+            aria-label="CCUS Edu — Diktisaintek dan Universitas Pertamina"
+        >
+
+    <span className="institution-logo-frame app-logo-frame">
+        <Image
+            src="/images/logo_ccs.png"
+            alt="Logo CCUS Edu"
+            width={42}
+            height={42}
+            priority
+        />
+    </span>
+
+    <span className="institution-logo-frame dikti-logo-frame">
+
+        <Image
+            src="/images/logo_dikti.png"
+            alt="Diktisaintek Berdampak"
+            width={46}
+            height={46}
+            priority
+        />
+
+    </span>
+
+    <span className="institution-logo-frame uper-logo-frame">
+
+        <Image
+            src="/images/Logo_Uper.webp"
+            alt="Universitas Pertamina"
+            width={54}
+            height={54}
+            priority
+        />
+
+    </span>
+
+</Link>
 
         <button
           className="mobile-menu-toggle"
