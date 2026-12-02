@@ -4,7 +4,9 @@
 import Image from "next/image";
 import Link from "next/link";
 
+
 import {
+    useCallback,
     useEffect,
     useMemo,
     useRef,
@@ -13,6 +15,7 @@ import {
     type MouseEvent as ReactMouseEvent,
     type KeyboardEvent as ReactKeyboardEvent
 } from "react";
+
 
 import {
     articles,
@@ -209,7 +212,6 @@ function SpotlightIntroSlide({
             <div className="spotlightIntroContent">
 
                 <span className="spotlightKicker">
-                    <span className="spotlightKickerDot" />
                     PILIHAN UNTUKMU
                 </span>
 
@@ -233,7 +235,7 @@ function SpotlightIntroSlide({
                     </span>
 
                     <span className="spotlightSwipeHint">
-                        KLIK UNTUK MELANJUTKAN
+                        ARAHKAN KURSOR KE TEPI UNTUK BERPINDAH
                     </span>
                 </div>
 
@@ -256,6 +258,7 @@ function SpotlightIntroSlide({
     );
 }
 
+
 function SpotlightFeatureSlide({
     article,
     isClone = false
@@ -275,8 +278,10 @@ function SpotlightFeatureSlide({
                 <span className="spotlightFeatureEyebrow">
                     BERITA PILIHAN MINGGU INI
                 </span>
+
             </div>
 
+            {/* ONLY ONE FEATURED NEWS */}
             <article className="spotlightCard">
 
                 <Link
@@ -285,7 +290,7 @@ function SpotlightFeatureSlide({
                     aria-label={`Baca ${article.title}`}
                     tabIndex={isClone ? -1 : undefined}
                 >
-                   <Image
+                    <Image
                         src={article.image}
                         alt={isClone ? "" : article.title}
                         fill
@@ -299,11 +304,6 @@ function SpotlightFeatureSlide({
                     <span className="spotlightImageBadge">
                         {article.category}
                     </span>
-
-                    <span className="spotlightImageNumber">
-                        01
-                    </span>
-
                 </Link>
 
                 <div className="spotlightContent">
@@ -350,156 +350,369 @@ function SpotlightFeatureSlide({
     );
 }
 
-
 export default function ArtikelPage()
 {
-    const [search, setSearch] = useState("");
-    const [sort, setSort] = useState("newest");
-    const [category, setCategory] = useState("Semua Kategori");
+    
+const [search, setSearch] = useState("");
+const [sort, setSort] = useState("newest");
+const [category, setCategory] = useState("Semua Kategori");
 
-    const [activeSpotlightSlide, setActiveSpotlightSlide] = useState(0);
-    const [spotlightTransitionEnabled, setSpotlightTransitionEnabled] = useState(true);
+/*
+ * TRACK ORDER:
+ * 0 = Clone Featured
+ * 1 = Intro
+ * 2 = Featured
+ * 3 = Clone Intro
+ *
+ * Start at index 1 because the intro is the first visible slide.
+ */
 
-    const featuredArticle = articles.find(
-        (article) => article.featured
+const [activeSpotlightSlide, setActiveSpotlightSlide] = useState(1);
+const [spotlightTransitionEnabled, setSpotlightTransitionEnabled] = useState(true);
+const [isSpotlightPaused, setIsSpotlightPaused] = useState(false);
+const [visibleSpotlightEdge, setVisibleSpotlightEdge] = useState<
+    "left" | "right" | null
+>(null);
+
+const featuredArticle = articles.find(
+    (article) => article.featured
+) ?? articles[0];
+
+const spotlightCarouselRef = useRef<HTMLDivElement>(null);
+const spotlightTransitionLockRef = useRef(false);
+const spotlightPointerInsideRef = useRef(false);
+
+/* ---------------------------------------------------------
+   NAVIGATE SPOTLIGHT
+   Every navigation moves the complete slide horizontally.
+--------------------------------------------------------- */
+
+const navigateSpotlight = useCallback((
+    direction: "next" | "previous"
+) =>
+{
+    if (spotlightTransitionLockRef.current)
+    {
+        return;
+    }
+
+    spotlightTransitionLockRef.current = true;
+
+    setActiveSpotlightSlide((current) =>
+    {
+        if (direction === "next")
+        {
+            if (current === 1) return 2;
+            if (current === 2) return 3;
+
+            return current;
+        }
+
+        if (current === 1) return 0;
+        if (current === 2) return 1;
+
+        return current;
+    });
+}, []);
+
+/* ---------------------------------------------------------
+   CURSOR EDGE DETECTION
+   The arrow appears only when the cursor approaches an edge.
+--------------------------------------------------------- */
+
+function handleSpotlightMouseMove(
+    event: ReactMouseEvent<HTMLDivElement>
+)
+{
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const pointerX = event.clientX - bounds.left;
+
+    const edgeWidth = Math.min(
+        120,
+        Math.max(82, bounds.width * 0.065)
     );
 
-    /* ---------------------------------------------------------
-    SPOTLIGHT NAVIGATION
-    No drag. No visible navigation buttons.
-    Manual navigation through cursor click or keyboard.
-    --------------------------------------------------------- */
+    let edge: "left" | "right" | null = null;
 
-    function advanceSpotlight()
+    if (pointerX <= edgeWidth)
     {
-        setActiveSpotlightSlide((current) =>
-        {
-            if (current >= 2)
-            {
-                return current;
-            }
-
-            return current + 1;
-        });
+        edge = "left";
+    }
+    else if (pointerX >= bounds.width - edgeWidth)
+    {
+        edge = "right";
     }
 
-    function handleSpotlightClick(
-        event: ReactMouseEvent<HTMLDivElement>
-    )
+    setVisibleSpotlightEdge((current) =>
     {
-        const target = event.target;
+        return current === edge ? current : edge;
+    });
 
-        if (!(target instanceof Element))
-        {
-            return;
-        }
+    if (activeSpotlightSlide === 2)
+    {
+        setIsSpotlightPaused(true);
+    }
+}
 
-        // Article links must retain their original action.
-        if (target.closest("a, button"))
-        {
-            return;
-        }
+/* ---------------------------------------------------------
+   CURSOR ENTER / LEAVE
+--------------------------------------------------------- */
 
-        // Only the intro slide and its article heading advance the carousel.
-        if (!target.closest(".spotlightIntroSlide, .spotlightFeatureHeader"))
-        {
-            return;
-        }
+function handleSpotlightMouseEnter()
+{
+    spotlightPointerInsideRef.current = true;
 
-        advanceSpotlight();
+    if (activeSpotlightSlide === 2)
+    {
+        setIsSpotlightPaused(true);
+    }
+}
+
+function handleSpotlightMouseLeave()
+{
+    spotlightPointerInsideRef.current = false;
+
+    setVisibleSpotlightEdge(null);
+    setIsSpotlightPaused(false);
+}
+
+/* ---------------------------------------------------------
+   TEMPORARY EDGE CONTROL CLICK
+--------------------------------------------------------- */
+function handleSpotlightEdgeClick(
+    edge: "left" | "right"
+)
+{
+    setIsSpotlightPaused(true);
+
+    navigateSpotlight(
+        edge === "right" ? "next" : "previous"
+    );
+}
+/* ---------------------------------------------------------
+   TOUCHPAD HORIZONTAL WHEEL
+   Vertical scrolling must remain normal page scrolling.
+--------------------------------------------------------- */
+
+useEffect(() =>
+{
+    const carousel = spotlightCarouselRef.current;
+
+    if (!carousel)
+    {
+        return;
     }
 
-    /* ---------------------------------------------------------
-    AUTO SLIDE — 10 SECONDS PER SESSION
-    --------------------------------------------------------- */
+    let accumulatedDelta = 0;
+    let gestureLocked = false;
 
-    useEffect(() =>
+    let gestureResetTimer: number | undefined;
+    let accumulationResetTimer: number | undefined;
+
+    function handleWheel(event: WheelEvent)
     {
-        const prefersReducedMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)"
-        ).matches;
+        const shiftHorizontal =
+            event.shiftKey &&
+            Math.abs(event.deltaY) > Math.abs(event.deltaX);
 
-        if (prefersReducedMotion)
+        const horizontalDelta = shiftHorizontal
+            ? event.deltaY
+            : event.deltaX;
+
+        const isHorizontalGesture =
+            shiftHorizontal ||
+            Math.abs(event.deltaX) > Math.abs(event.deltaY) * 1.15;
+
+        if (!isHorizontalGesture || Math.abs(horizontalDelta) < 0.1)
         {
             return;
         }
 
-        const timer = window.setTimeout(() =>
+        if (event.cancelable)
         {
-            setActiveSpotlightSlide((current) =>
+            event.preventDefault();
+        }
+
+        /*
+         * One touchpad gesture should produce one slide transition.
+         * Ignore the momentum events until the gesture has settled.
+         */
+
+        if (gestureLocked)
+        {
+            window.clearTimeout(gestureResetTimer);
+
+            gestureResetTimer = window.setTimeout(() =>
             {
-                return current < 2 ? current + 1 : current;
-            });
-        }, 10000);
+                gestureLocked = false;
+                accumulatedDelta = 0;
+            }, 280);
 
-        return () =>
+            return;
+        }
+
+        accumulatedDelta += horizontalDelta;
+
+        window.clearTimeout(accumulationResetTimer);
+
+        accumulationResetTimer = window.setTimeout(() =>
         {
-            window.clearTimeout(timer);
-        };
-    }, [activeSpotlightSlide]);
+            accumulatedDelta = 0;
+        }, 180);
 
-    /* ---------------------------------------------------------
-    RESET THE CLONE WITHOUT AN ANIMATED REVERSE MOVEMENT
-    --------------------------------------------------------- */
+        if (Math.abs(accumulatedDelta) < 42)
+        {
+            return;
+        }
 
-    function handleSpotlightTransitionEnd(
-        event: ReactTransitionEvent<HTMLDivElement>
+        if (spotlightTransitionLockRef.current)
+        {
+            accumulatedDelta = 0;
+            return;
+        }
+
+        const direction =
+            accumulatedDelta > 0 ? "next" : "previous";
+
+        accumulatedDelta = 0;
+        gestureLocked = true;
+
+        setIsSpotlightPaused(true);
+        navigateSpotlight(direction);
+
+        gestureResetTimer = window.setTimeout(() =>
+        {
+            gestureLocked = false;
+        }, 450);
+    }
+
+    carousel.addEventListener(
+        "wheel",
+        handleWheel,
+        { passive: false }
+    );
+
+    return () =>
+    {
+        carousel.removeEventListener("wheel", handleWheel);
+
+        window.clearTimeout(gestureResetTimer);
+        window.clearTimeout(accumulationResetTimer);
+    };
+}, [navigateSpotlight]);
+
+/* ---------------------------------------------------------
+   AUTO SLIDE — 10 SECONDS PER SESSION
+--------------------------------------------------------- */
+
+useEffect(() =>
+{
+    const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (prefersReducedMotion || isSpotlightPaused)
+    {
+        return;
+    }
+
+    const timer = window.setTimeout(() =>
+    {
+        navigateSpotlight("next");
+    }, 10000);
+
+    return () =>
+    {
+        window.clearTimeout(timer);
+    };
+}, [
+    activeSpotlightSlide,
+    isSpotlightPaused,
+    navigateSpotlight
+]);
+
+/* ---------------------------------------------------------
+   HANDLE SLIDE TRANSITION END
+   Reset clone positions without a visible reverse animation.
+--------------------------------------------------------- */
+
+function handleSpotlightTransitionEnd(
+    event: ReactTransitionEvent<HTMLDivElement>
+)
+{
+    if (
+        event.target !== event.currentTarget ||
+        event.propertyName !== "transform"
     )
     {
-        if (
-            event.target !== event.currentTarget ||
-            event.propertyName !== "transform"
-        )
-        {
-            return;
-        }
+        return;
+    }
 
-        if (activeSpotlightSlide !== 2)
-        {
-            return;
-        }
+    if (
+        activeSpotlightSlide === 0 ||
+        activeSpotlightSlide === 3
+    )
+    {
+        const resetIndex =
+            activeSpotlightSlide === 0 ? 2 : 1;
 
         setSpotlightTransitionEnabled(false);
-        setActiveSpotlightSlide(0);
+        setActiveSpotlightSlide(resetIndex);
 
-        // Wait for the reset position to be painted before
-        // restoring the transition for the next cycle.
         window.requestAnimationFrame(() =>
         {
             window.requestAnimationFrame(() =>
             {
                 setSpotlightTransitionEnabled(true);
+
+                spotlightTransitionLockRef.current = false;
+
+                setIsSpotlightPaused(
+                    resetIndex === 2 &&
+                    spotlightPointerInsideRef.current
+                );
             });
         });
+
+        return;
     }
 
-    /* ---------------------------------------------------------
-    KEYBOARD NAVIGATION
-    --------------------------------------------------------- */
+    spotlightTransitionLockRef.current = false;
 
-    function handleSpotlightKeyDown(
-        event: ReactKeyboardEvent<HTMLDivElement>
+    setIsSpotlightPaused(
+        activeSpotlightSlide === 2 &&
+        spotlightPointerInsideRef.current
+    );
+}
+
+/* ---------------------------------------------------------
+   KEYBOARD NAVIGATION
+--------------------------------------------------------- */
+
+function handleSpotlightKeyDown(
+    event: ReactKeyboardEvent<HTMLDivElement>
+)
+{
+    if (
+        event.target instanceof Element &&
+        event.target.closest("a, button, input, select, textarea")
     )
     {
-        if (event.key === "ArrowRight")
-        {
-            event.preventDefault();
-            advanceSpotlight();
-        }
-
-        if (event.key === "ArrowLeft")
-        {
-            event.preventDefault();
-
-            setActiveSpotlightSlide((current) =>
-            {
-                if (current === 1) return 0;
-                if (current === 2) return 1;
-
-                return 0;
-            });
-        }
+        return;
     }
+
+    if (event.key === "ArrowRight")
+    {
+        event.preventDefault();
+        navigateSpotlight("next");
+    }
+
+    if (event.key === "ArrowLeft")
+    {
+        event.preventDefault();
+        navigateSpotlight("previous");
+    }
+}
 
     const filteredArticles = useMemo(() =>
     {
@@ -556,6 +769,8 @@ export default function ArtikelPage()
 
             
 
+
+
 {/* TWO-SESSION INFINITE SPOTLIGHT */}
 {featuredArticle && (
     <section className="spotlightSection">
@@ -564,11 +779,16 @@ export default function ArtikelPage()
 
             <div
                 className="spotlightCarousel"
+                ref={spotlightCarouselRef}
                 role="region"
                 tabIndex={0}
                 aria-roledescription="carousel"
                 aria-label="Sorotan Mingguan"
-                onClick={handleSpotlightClick}
+
+                onMouseEnter={handleSpotlightMouseEnter}
+                onMouseMove={handleSpotlightMouseMove}
+                onMouseLeave={handleSpotlightMouseLeave}
+
                 onKeyDown={handleSpotlightKeyDown}
                 onDragStart={(event) => event.preventDefault()}
             >
@@ -577,27 +797,57 @@ export default function ArtikelPage()
                     className="spotlightTrack"
                     onTransitionEnd={handleSpotlightTransitionEnd}
                     style={{
-                        transform: `translate3d(-${activeSpotlightSlide * (100 / 3)}%, 0, 0)`,
+                        transform: `translate3d(-${activeSpotlightSlide * 25}%, 0, 0)`,
                         transition: spotlightTransitionEnabled
                             ? undefined
                             : "none"
                     }}
                 >
 
+                    {/* CLONE FEATURE — START */}
+                    <SpotlightFeatureSlide
+                        article={featuredArticle}
+                        isClone
+                    />
+
                     {/* SESSION 01 — INTRO */}
                     <SpotlightIntroSlide />
 
-                    {/* SESSION 02 — FEATURE ARTICLE */}
+                    {/* SESSION 02 — ONE FEATURED NEWS */}
                     <SpotlightFeatureSlide
                         article={featuredArticle}
                     />
 
-                    {/* CLONE INTRO — INFINITE LOOP */}
+                    {/* CLONE INTRO — END */}
                     <SpotlightIntroSlide
                         isClone
                     />
 
                 </div>
+
+                {/* LEFT EDGE CONTROL */}
+                <button
+                    type="button"
+                    className={`spotlightEdgeButton is-left${visibleSpotlightEdge === "left" ? " is-visible" : ""}`}
+                    onClick={() => handleSpotlightEdgeClick("left")}
+                    aria-label="Sorotan sebelumnya"
+                    aria-hidden={visibleSpotlightEdge !== "left"}
+                    tabIndex={visibleSpotlightEdge === "left" ? 0 : -1}
+                >
+                    <ArrowIcon />
+                </button>
+
+                {/* RIGHT EDGE CONTROL */}
+                <button
+                    type="button"
+                    className={`spotlightEdgeButton is-right${visibleSpotlightEdge === "right" ? " is-visible" : ""}`}
+                    onClick={() => handleSpotlightEdgeClick("right")}
+                    aria-label="Sorotan berikutnya"
+                    aria-hidden={visibleSpotlightEdge !== "right"}
+                    tabIndex={visibleSpotlightEdge === "right" ? 0 : -1}
+                >
+                    <ArrowIcon />
+                </button>
 
             </div>
 
@@ -605,6 +855,8 @@ export default function ArtikelPage()
 
     </section>
 )}
+
+
 
 
 

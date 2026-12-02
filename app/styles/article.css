@@ -159,7 +159,8 @@
 
 
 /* ---------------------------------------------------------
-   CAROUSEL
+   OUTER SPOTLIGHT CAROUSEL
+   Four internal panels, two visible sessions.
 --------------------------------------------------------- */
 
 .articlePage .spotlightCarousel
@@ -174,7 +175,6 @@
     touch-action: pan-y;
     cursor: default;
     outline: none;
-    user-select: auto;
 }
 
 .articlePage .spotlightCarousel:focus-visible
@@ -184,9 +184,11 @@
 
 .articlePage .spotlightTrack
 {
+    position: relative;
+
     display: flex;
 
-    width: 300%;
+    width: 400%;
     min-height: inherit;
 
     transition:
@@ -200,22 +202,113 @@
     position: relative;
 
     display: flex;
-    flex: 0 0 33.333333%;
+    flex: 0 0 25%;
 
     min-width: 0;
     min-height: calc(100svh - 192px);
 }
 
+
+/* ---------------------------------------------------------
+   TEMPORARY LEFT / RIGHT EDGE CONTROLS
+--------------------------------------------------------- */
+
+.articlePage .spotlightEdgeButton
+{
+    position: absolute;
+    z-index: 10;
+    top: 50%;
+
+    display: grid;
+
+    width: 56px;
+    height: 56px;
+
+    place-items: center;
+
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 50%;
+
+    background: rgba(7, 59, 101, 0.94);
+    color: #ffffff;
+
+    box-shadow:
+        0 9px 28px rgba(7, 44, 73, 0.2);
+
+    backdrop-filter: blur(12px);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: translateY(-50%) scale(0.88);
+
+    transition:
+        opacity 0.2s ease,
+        visibility 0.2s ease,
+        transform 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.articlePage .spotlightEdgeButton.is-left
+{
+    left: 17px;
+}
+
+.articlePage .spotlightEdgeButton.is-right
+{
+    right: 17px;
+}
+
+.articlePage .spotlightEdgeButton svg
+{
+    width: 21px;
+    height: 21px;
+}
+
+.articlePage .spotlightEdgeButton.is-left svg
+{
+    transform: rotate(180deg);
+}
+
+.articlePage .spotlightEdgeButton.is-visible
+{
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+
+    transform: translateY(-50%) scale(1);
+}
+
+.articlePage .spotlightEdgeButton.is-visible:hover
+{
+    background: #1685bd;
+
+    box-shadow:
+        0 12px 32px rgba(7, 44, 73, 0.25);
+}
+
+.articlePage .spotlightEdgeButton:focus-visible
+{
+    outline: 3px solid var(--article-lime);
+    outline-offset: 4px;
+}
+
+/* No hover controls on coarse-pointer devices. */
+@media (hover: none), (pointer: coarse)
+{
+    .articlePage .spotlightEdgeButton
+    {
+        display: none;
+    }
+}
+
+
 .articlePage .spotlightSlide.is-clone
 {
     pointer-events: none;
     user-select: none;
-}
-
-.articlePage .spotlightIntroSlide,
-.articlePage .spotlightFeatureHeader
-{
-    cursor: pointer;
 }
 
 .articlePage .spotlightCarousel img
@@ -254,11 +347,11 @@
     margin-bottom: 28px;
     padding: 10px 19px;
 
-    border: 1px solid rgba(120, 158, 54, 0.2);
+    border: 1px solid #a6d33c;
     border-radius: 999px;
 
-    background: rgba(184, 230, 74, 0.17);
-    color: #47751b;
+    background: #b8e64a;
+    color: #073b65;
 
     font-size: 11px;
     font-weight: 900;
@@ -276,11 +369,12 @@
 {
     transform: translateY(-3px);
 
-    border-color: rgba(120, 158, 54, 0.42);
-    background: rgba(184, 230, 74, 0.27);
+    border-color: #a6d33c;
+    background: #c9f15c;
+    color: #073b65;
 
     box-shadow:
-        0 9px 22px rgba(120, 158, 54, 0.1);
+        0 9px 22px rgba(120, 158, 54, 0.16);
 }
 
 .articlePage .spotlightKickerDot
@@ -457,28 +551,66 @@
     width: 100%;
 }
 
+/* VIEWPORT */
+
+.articlePage .spotlightNewsViewport
+{
+    position: relative;
+
+    width: 100%;
+    min-width: 0;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    padding: 5px 1px 18px;
+
+    box-sizing: border-box;
+
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scroll-padding-inline: 1px;
+
+    overscroll-behavior-x: contain;
+
+    touch-action: pan-x pan-y;
+
+    -webkit-overflow-scrolling: touch;
+
+    scrollbar-width: none;
+    cursor: default;
+    user-select: auto;
+}
+
 .articlePage .spotlightFeatureEyebrow
 {
     display: inline-flex;
     align-items: center;
     gap: 10px;
 
-    color: var(--article-green);
+    color: #073b65;
 
-    font-size: 10px;
+    font-family: Manrope, Inter, sans-serif;
+    font-size: 11px;
     font-weight: 900;
     letter-spacing: 1.7px;
+    line-height: 1.4;
 }
 
 .articlePage .spotlightFeatureEyebrow::before
 {
-    width: 23px;
-    height: 2px;
+    width: 28px;
+    height: 3px;
+    flex: 0 0 28px;
 
-    background: var(--article-green);
+    border-radius: 999px;
+
+    background: #073b65;
 
     content: "";
 }
+
+
 
 .articlePage .spotlightFeatureCounter
 {
@@ -523,8 +655,6 @@
 
 .articlePage .spotlightCard:hover
 {
-    transform: translateY(-4px);
-
     box-shadow:
         0 28px 70px rgba(14, 62, 94, 0.13);
 }
@@ -555,11 +685,6 @@
 
     transition:
         transform 0.65s cubic-bezier(.2, .7, .2, 1);
-}
-
-.articlePage .spotlightCard:hover .spotlightImage img
-{
-    transform: scale(1.045);
 }
 
 .articlePage .spotlightImageOverlay
