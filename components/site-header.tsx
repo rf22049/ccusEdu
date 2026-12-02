@@ -76,47 +76,45 @@ export default function SiteHeader() {
   return (
     <header className="site-header">
       <nav className="navbar container" aria-label="Navigasi utama">
-        <Link
-            className="brand institution-brand-logos"
-            href="/#beranda"
-            aria-label="CCUS Edu — Diktisaintek dan Universitas Pertamina"
-        >
+        
+      <Link
+          className="brand institution-brand-logos"
+          href="/#beranda"
+          aria-label="Universitas Pertamina, Dekade, dan Diktisaintek"
+      >
+          {/* 01 — UNIVERSITAS PERTAMINA */}
+          <span className="institution-logo-frame uper-logo-frame">
+              <Image
+                  src="/images/Logo_Uper.webp"
+                  alt="Universitas Pertamina"
+                  width={100}
+                  height={70}
+                  priority
+              />
+          </span>
 
-    <span className="institution-logo-frame app-logo-frame">
-        <Image
-            src="/images/logo_ccs.png"
-            alt="Logo CCUS Edu"
-            width={46}
-            height={46}
-            priority
-        />
-    </span>
+          {/* 02 — LOGO DEKADE */}
+          <span className="institution-logo-frame dekade-logo-frame">
+              <Image
+                  src="/images/Logo_Dekade.png"
+                  alt="Logo Periode Dekade"
+                  width={160}
+                  height={70}
+                  priority
+              />
+          </span>
 
-    <span className="institution-logo-frame dikti-logo-frame">
-
-        <Image
-            src="/images/logo_dikti.png"
-            alt="Diktisaintek Berdampak"
-            width={46}
-            height={46}
-            priority
-        />
-
-    </span>
-
-    <span className="institution-logo-frame uper-logo-frame">
-
-        <Image
-            src="/images/Logo_Uper.webp"
-            alt="Universitas Pertamina"
-            width={54}
-            height={54}
-            priority
-        />
-
-    </span>
-
-</Link>
+          {/* 03 — DIKTISAINTEK */}
+          <span className="institution-logo-frame dikti-logo-frame">
+              <Image
+                  src="/images/logo_dikti.png"
+                  alt="Diktisaintek Berdampak"
+                  width={180}
+                  height={65}
+                  priority
+              />
+          </span>
+      </Link>
 
         <button
           className="mobile-menu-toggle"
