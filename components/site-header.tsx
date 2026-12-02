@@ -86,8 +86,8 @@ export default function SiteHeader() {
         <Image
             src="/images/logo_ccs.png"
             alt="Logo CCUS Edu"
-            width={42}
-            height={42}
+            width={46}
+            height={46}
             priority
         />
     </span>
