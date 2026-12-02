@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -10,11 +9,15 @@ import {
     useEffect,
     useMemo,
     useState,
+    useRef,
     type TransitionEvent as ReactTransitionEvent,
     type MouseEvent as ReactMouseEvent,
     type KeyboardEvent as ReactKeyboardEvent
 } from "react";
 
+import SiteSelect, {
+    type SiteSelectOption
+} from "@/components/site-select";
 
 import {
     articles,
