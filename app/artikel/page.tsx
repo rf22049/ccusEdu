@@ -19,14 +19,11 @@ import SiteSelect, {
     type SiteSelectOption
 } from "@/components/site-select";
 
-import {
-    articles,
-    articleCategories,
-    formatArticleDate
-} from "./articles";
+import { formatArticleDate } from "./articles";
 
 import "../styles/article.css";
 import type { Article } from "./articles";
+import { useSiteContent } from "@/lib/use-site-content";
 
 const sortOptions: SiteSelectOption[] = [
     {
@@ -42,13 +39,6 @@ const sortOptions: SiteSelectOption[] = [
         label: "A–Z"
     }
 ];
-
-const categoryOptions: SiteSelectOption[] = articleCategories.map(
-    (category) => ({
-        value: category,
-        label: category
-    })
-);
 
 function ArrowIcon()
 {
@@ -166,6 +156,7 @@ function SpotlightFeatureSlide({
                         draggable={false}
                         priority={!isClone}
                         sizes="(max-width: 800px) 100vw, 55vw"
+                        unoptimized
                     />
 
                     <span className="spotlightImageOverlay" />
@@ -221,7 +212,7 @@ function SpotlightFeatureSlide({
 
 export default function ArtikelPage()
 {
-    
+const { news: articles } = useSiteContent();
 const [search, setSearch] = useState("");
 const [sort, setSort] = useState("newest");
 const [category, setCategory] = useState("Semua Kategori");
@@ -243,9 +234,17 @@ const [visibleSpotlightEdge, setVisibleSpotlightEdge] = useState<
     "left" | "right" | null
 >(null);
 
-const featuredArticle = articles.find(
-    (article) => article.featured
-) ?? articles[0];
+const featuredArticle = useMemo(
+    () => articles.find((article) => article.featured) ?? articles[0],
+    [articles]
+);
+const categoryOptions: SiteSelectOption[] = [
+    { value: "Semua Kategori", label: "Semua Kategori" },
+    ...Array.from(new Set(articles.map((article) => article.category))).map((category) => ({
+        value: category,
+        label: category
+    }))
+];
 
 const spotlightCarouselRef = useRef<HTMLDivElement>(null);
 const spotlightTransitionLockRef = useRef(false);
@@ -631,7 +630,7 @@ function handleSpotlightKeyDown(
         }
 
         return result;
-    }, [search, sort, category]);
+    }, [articles, search, sort, category]);
 
     return (
         <main className="articlePage">
@@ -847,6 +846,7 @@ function handleSpotlightKeyDown(
                                             alt={article.title}
                                             fill
                                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                            unoptimized
                                         />
 
                                         <span className="cardNumber">

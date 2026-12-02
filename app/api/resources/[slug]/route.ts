@@ -45,22 +45,67 @@ export async function GET(request: Request, { params }: RouteContext) {
       );
     }
 
-    const filename = String(file.original_name);
     if (!Buffer.isBuffer(file.file_data)) {
       throw new Error("Stored resource data is missing.");
     }
+    const filename = String(file.original_name);
+    const mediaType = String(file.media_type);
+    const inline = new URL(request.url).searchParams.get("inline") === "1"
+      && (mediaType.startsWith("image/") || mediaType === "video/mp4");
     const filenameFallback = filename.replace(/[^A-Za-z0-9._-]/g, "_");
     const filenameEncoded = encodeURIComponent(filename).replace(/['()*]/g, (character) => (
       `%${character.charCodeAt(0).toString(16).toUpperCase()}`
     ));
-    return new Response(new Uint8Array(file.file_data), {
-      headers: {
-        "Content-Type": String(file.media_type),
-        "Content-Disposition": `attachment; filename="${filenameFallback}"; filename*=UTF-8''${filenameEncoded}`,
-        "Content-Length": String(file.size),
-        "Cache-Control": "no-store",
-        "X-Content-Type-Options": "nosniff",
-      },
+    const fileData = file.file_data;
+    const fileSize = fileData.length;
+    const range = inline && mediaType === "video/mp4"
+      ? request.headers.get("range")
+      : null;
+    let responseBody = fileData;
+    let status = 200;
+    const responseHeaders: Record<string, string> = {
+      "Content-Type": mediaType,
+      "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${filenameFallback}"; filename*=UTF-8''${filenameEncoded}`,
+      "Content-Length": String(fileSize),
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    };
+
+    if (range) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+      if (!match || (!match[1] && !match[2]) || !fileSize) {
+        return new Response(null, {
+          status: 416,
+          headers: { "Content-Range": `bytes */${fileSize}`, "Cache-Control": "no-store" },
+        });
+      }
+
+      const start = match[1]
+        ? Number(match[1])
+        : Math.max(0, fileSize - Number(match[2]));
+      const end = match[1] && match[2]
+        ? Math.min(Number(match[2]), fileSize - 1)
+        : fileSize - 1;
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)
+        || start < 0 || start > end || start >= fileSize) {
+        return new Response(null, {
+          status: 416,
+          headers: { "Content-Range": `bytes */${fileSize}`, "Cache-Control": "no-store" },
+        });
+      }
+
+      responseBody = fileData.subarray(start, end + 1);
+      status = 206;
+      responseHeaders["Content-Length"] = String(responseBody.length);
+      responseHeaders["Content-Range"] = `bytes ${start}-${end}/${fileSize}`;
+      responseHeaders["Accept-Ranges"] = "bytes";
+    } else if (inline && mediaType === "video/mp4") {
+      responseHeaders["Accept-Ranges"] = "bytes";
+    }
+
+    return new Response(new Uint8Array(responseBody), {
+      status,
+      headers: responseHeaders,
     });
   } catch (error) {
     return serviceUnavailable("Shared resource read", error);

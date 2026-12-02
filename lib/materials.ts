@@ -4,6 +4,8 @@ export type LessonSlide = {
   title: string;
   body: string;
   takeaway: string;
+  imageFileSlug?: string;
+  videoFileSlug?: string;
 };
 
 export type LearningMaterial = {

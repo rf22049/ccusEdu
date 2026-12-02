@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import SiteSelect from "@/components/site-select";
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useSiteContent } from "@/lib/use-site-content";
 const ASSET = "/assets/homepage-carbon-journey";
-const IMAGES= "/images"
 const stages = [
     {
         number: "01",
@@ -476,48 +476,6 @@ const projects = [
     };
 });
 
-const news = [
-    {
-        number: "01",
-        category: "LINGKUNGAN",
-        title: "Mengapa Pengurangan Emisi Karbon Penting?",
-        description: "Mengenal hubungan emisi karbon, perubahan iklim, dan pentingnya pengembangan teknologi rendah karbon.",
-        href: "/artikel/6",
-        visual: "earth",
-    },
-    {
-        number: "02",
-        category: "TEKNOLOGI",
-        title: "Mengenal Teknologi Penangkapan Karbon untuk Sektor Industri",
-        description: "Bagaimana teknologi Carbon Capture membantu mengurangi emisi karbon dari berbagai aktivitas industri.",
-        href: "/artikel/1",
-        visual: "industry",
-    },
-    {
-        number: "03",
-        category: "LINGKUNGAN",
-        title: "Penyimpanan Karbon sebagai Bagian dari Solusi Iklim",
-        description: "Memahami bagaimana karbon disimpan jauh di bawah permukaan bumi untuk mendukung pengurangan emisi.",
-        href: "/artikel/2",
-        visual: "leaf",
-    },
-    {
-        number: "04",
-        category: "PEMANFAATAN",
-        title: "Pemanfaatan CO₂ untuk Menghasilkan Produk Bernilai",
-        description: "Mengenal berbagai peluang pemanfaatan karbon dalam proses industri dan pengembangan teknologi.",
-        href: "/artikel/4",
-        visual: "molecule",
-    },
-    {
-        number: "05",
-        category: "MASA DEPAN",
-        title: "Perkembangan Proyek CCS di Berbagai Negara",
-        description: "Menjelajahi penerapan teknologi penangkapan dan penyimpanan karbon di berbagai belahan dunia.",
-        href: "/artikel/5",
-        visual: "future",
-    },
-];
 function ArrowIcon({ size = 20 }: {
     size?: number;
 })
@@ -540,42 +498,23 @@ function SectionHeading({ eyebrow, title, description, }: {
     </div>);
 }
 
-function NewsVisual({ type }: {
-    type: string;
+function NewsVisual({ image }: {
+    image: string;
 })
 {
-    const visualAssets: Record<string, string> = {
-        earth:
-            `${IMAGES}/Tempo.png`,
-
-        industry:
-            `${IMAGES}/Tempo.png`,
-
-        leaf:
-            `${IMAGES}/Tempo.png`,
-
-        molecule:
-            `${IMAGES}/Tempo.png`,
-
-        future:
-            `${IMAGES}/Tempo.png`,
-    };
-
-    const visualSource =
-        visualAssets[type] ?? `${ASSET}/industry_x_carbon.png`;
-
     return (
         <div
-            className={`news-visual visual-${type}`}
+            className="news-visual"
             aria-hidden="true"
         >
 
             <Image
-                src={visualSource}
+                src={image}
                 alt=""
                 fill
                 sizes="(max-width: 760px) 82vw, 360px"
                 className="news-visual-image"
+                unoptimized
             />
 
             <span className="news-visual-overlay" />
@@ -655,6 +594,7 @@ type CarbonSimulationResult = {
 
 export default function Home()
 {
+    const { news } = useSiteContent();
     const [activeProject, setActiveProject] = useState<number | null>(null);
     const [projectDirectoryOpen, setProjectDirectoryOpen] = useState(false);
     const [newsPaused, setNewsPaused] = useState(false);
@@ -1908,11 +1848,11 @@ export default function Home()
 
                     <div className="news-track">
 
-                        {news.map((item, index) => (<article key={item.number} className="news-card reveal" style={{
+                        {news.map((item, index) => (<article key={item.id} className="news-card reveal" style={{
                             transitionDelay: `${index * 60}ms`,
                         }}>
 
-                            <NewsVisual type={item.visual} />
+                            <NewsVisual image={item.image} />
 
                             <div className="news-card-content">
 
@@ -1928,9 +1868,9 @@ export default function Home()
 
                                 <h3>{item.title}</h3>
 
-                                <p>{item.description}</p>
+                                <p>{item.excerpt}</p>
 
-                                <Link href={item.href}>
+                                <Link href={`/artikel/${item.id}`}>
                                     Baca selengkapnya
                                     <ArrowIcon size={16} />
                                 </Link>

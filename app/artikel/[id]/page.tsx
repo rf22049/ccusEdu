@@ -1,13 +1,13 @@
 
+"use client";
+
+import { use } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import type { Metadata } from "next";
+import { useSiteContent } from "@/lib/use-site-content";
 
-import {
-    articles,
-    formatArticleDate
-} from "../articles";
+import { formatArticleDate } from "../articles";
+import type { Article } from "../articles";
 
 import "../../styles/article-detail.css";
 
@@ -33,49 +33,29 @@ function HorizontalArrow()
     );
 }
 
-export function generateStaticParams()
-{
-    return articles.map((article) => ({
-        id: String(article.id)
-    }));
-}
-
-export async function generateMetadata(
-    { params }: ArticleDetailProps
-): Promise<Metadata>
-{
-    const { id } = await params;
-
-    const article = articles.find(
-        (item) => item.id === Number(id)
-    );
-
-    if (!article)
-    {
-        return {
-            title: "Artikel Tidak Ditemukan | CCS"
-        };
-    }
-
-    return {
-        title: `${article.title} | CCS`,
-        description: article.excerpt
-    };
-}
-
-export default async function ArticleDetailPage(
+export default function ArticleDetailPage(
     { params }: ArticleDetailProps
 )
 {
-    const { id } = await params;
+    const { id } = use(params);
+    const { news: articles } = useSiteContent();
 
-    const article = articles.find(
+    const article: Article | undefined = articles.find(
         (item) => item.id === Number(id)
     );
 
     if (!article)
     {
-        notFound();
+        return (
+            <main className="articleDetailPage">
+                <section className="detailBodySection">
+                    <div className="detailContainer">
+                        <h1>Artikel tidak ditemukan</h1>
+                        <Link href="/artikel">Kembali ke berita</Link>
+                    </div>
+                </section>
+            </main>
+        );
     }
 
     const sameCategoryArticles = articles.filter(
@@ -139,6 +119,7 @@ export default async function ArticleDetailPage(
                         fill
                         priority
                         sizes="(max-width: 900px) 100vw, 1200px"
+                        unoptimized
                     />
 
                     <span className="detailCoverLabel">
@@ -326,6 +307,7 @@ export default async function ArticleDetailPage(
                                         alt={relatedArticle.title}
                                         fill
                                         sizes="(max-width: 700px) 100vw, 33vw"
+                                        unoptimized
                                     />
 
                                     <span className="relatedImageNumber">

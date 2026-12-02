@@ -38,12 +38,18 @@ const links = [
   { href: "/tentang-kami", label: "Tentang Kami", active: (path: string) => path === "/tentang-kami" },
 ];
 
+function isAdminViewActive(path: string, search: string, view: string) {
+  const activeView = new URLSearchParams(search).get("view") ?? "ringkasan";
+  return path === "/admin" && activeView === view;
+}
+
 const adminLinks = [
   { href: "/", label: "Situs Utama", active: () => false },
-  { href: "/admin?view=ringkasan", label: "Ringkasan", active: (path: string, search: string) => path === "/admin" && (!search.includes("view") || search.includes("ringkasan")) },
-  { href: "/admin?view=konten", label: "Kelola Konten", active: (path: string, search: string) => path === "/admin" && search.includes("konten") },
-  { href: "/admin?view=soal", label: "Kelola Soal", active: (path: string, search: string) => path === "/admin" && search.includes("soal") },
-  { href: "/admin?view=hasil", label: "Hasil Uji", active: (path: string, search: string) => path === "/admin" && search.includes("hasil") },
+  { href: "/admin?view=ringkasan", label: "Ringkasan", active: (path: string, search: string) => isAdminViewActive(path, search, "ringkasan") },
+  { href: "/admin?view=konten", label: "Kelola Konten", active: (path: string, search: string) => isAdminViewActive(path, search, "konten") },
+  { href: "/admin?view=berita", label: "Kelola Berita", active: (path: string, search: string) => isAdminViewActive(path, search, "berita") },
+  { href: "/admin?view=soal", label: "Kelola Soal", active: (path: string, search: string) => isAdminViewActive(path, search, "soal") },
+  { href: "/admin?view=hasil", label: "Hasil Uji", active: (path: string, search: string) => isAdminViewActive(path, search, "hasil") },
 ];
 
 export default function SiteHeader() {
@@ -186,16 +192,21 @@ function NavigationLinks({
   const activeLinks = isAdmin ? adminLinks : links;
   return (
     <div className={`nav-links${menuOpen ? " is-open" : ""}`}>
-      {activeLinks.map((link) => (
-        <Link
-          className={`nav-link${link.active(pathname, search) ? " active" : ""}`}
-          href={link.href}
-          key={link.label}
-          onClick={onNavigate}
-        >
-          {link.label}
-        </Link>
-      ))}
+      {activeLinks.map((link) => {
+        const active = link.active(pathname, search);
+        return (
+          <Link
+            aria-current={active ? "page" : undefined}
+            className={`nav-link${active ? " active" : ""}`}
+            href={link.href}
+            key={link.label}
+            onClick={onNavigate}
+            prefetch={isAdmin ? false : undefined}
+          >
+            {link.label}
+          </Link>
+        );
+      })}
     </div>
   );
 }
