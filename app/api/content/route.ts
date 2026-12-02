@@ -5,6 +5,7 @@ import {
 } from "@/lib/server/database";
 import { serviceUnavailable } from "@/lib/server/api";
 import { isSameOriginRequest } from "@/lib/server/http";
+import { normalizeSiteContent } from "@/lib/site-content";
 
 export async function GET(request: Request) {
   const origin = request.headers.get("origin");
@@ -19,9 +20,11 @@ export async function GET(request: Request) {
     );
     const row = result.rows[0];
     if (!row) throw new Error("Shared site content has not been initialized.");
+    const content = normalizeSiteContent(parseDatabaseJson(row.content));
+    if (!content) throw new Error("Shared site content has an invalid structure.");
     return Response.json(
       {
-        content: parseDatabaseJson(row.content),
+        content,
         updatedAt: row.updated_at,
       },
       { headers: { "Cache-Control": "no-store" } },

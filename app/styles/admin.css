@@ -646,6 +646,106 @@
   gap: 14px;
 }
 
+.admin-lesson-media-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-lesson-media-fields > div,
+.admin-news-cover {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+
+.admin-media-preview {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.admin-media-preview img,
+.admin-media-preview video,
+.admin-news-cover > img {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid #d5e0d7;
+  border-radius: 12px;
+  background: #102d43;
+  object-fit: cover;
+}
+
+.admin-news-cover {
+  grid-template-columns: minmax(180px, 320px) minmax(0, 1fr);
+  align-items: center;
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid #e3ebe4;
+  border-radius: 12px;
+  background: #f8fbf8;
+}
+
+.admin-news-sections {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.admin-news-sections > .admin-card-heading {
+  margin-bottom: 0;
+}
+
+.admin-news-section-editor {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e1e9e2;
+  border-radius: 12px;
+  background: #fbfdfb;
+}
+
+.admin-news-section-editor > label {
+  display: grid;
+  gap: 7px;
+  color: #52685a;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.admin-news-section-editor input,
+.admin-news-section-editor textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid #d5e0d7;
+  border-radius: 9px;
+  padding: 9px 11px;
+  color: #2c4436;
+  background: #fff;
+  font: 500 13px/1.45 "Manrope", sans-serif;
+}
+
+.admin-news-section-editor textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.admin-featured-toggle {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+}
+
+.admin-featured-toggle input {
+  width: 17px;
+  min-height: 17px;
+  accent-color: #1685bd;
+}
+
 .admin-takeaway {
   border-left: 3px solid #69a87c;
   border-radius: 0 10px 10px 0;
@@ -1017,6 +1117,19 @@ html[data-theme="dark"] .admin-result-metrics > div {
   box-shadow: none;
 }
 
+html[data-theme="dark"] .admin-news-cover,
+html[data-theme="dark"] .admin-news-section-editor {
+  border-color: #315448;
+  background: #193b32;
+}
+
+html[data-theme="dark"] .admin-news-section-editor input,
+html[data-theme="dark"] .admin-news-section-editor textarea {
+  border-color: #3a5d4c;
+  color: #e0eee4;
+  background: #1b4035;
+}
+
 html[data-theme="dark"] .admin-hero h1,
 html[data-theme="dark"] .admin-page h2,
 html[data-theme="dark"] .admin-metric > strong {
@@ -1161,6 +1274,11 @@ html[data-theme="dark"] .admin-sidebar > button.active {
   }
 
   .admin-upload-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-lesson-media-fields,
+  .admin-news-cover {
     grid-template-columns: minmax(0, 1fr);
   }
 

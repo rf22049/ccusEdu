@@ -93,7 +93,7 @@ export default function LessonPlayer(
                 Math.max(completedSlides, currentSlide + 1),
             );
 
-            saveProgress(currentMaterial.slug, nextCompleted);
+            saveProgress(currentMaterial.slug, nextCompleted, totalSlides);
 
             if (nextCompleted >= totalSlides)
             {
@@ -123,7 +123,7 @@ export default function LessonPlayer(
 
         try
         {
-            saveProgress(currentMaterial.slug, 0);
+            saveProgress(currentMaterial.slug, 0, totalSlides);
             setSelectedSlide(0);
             setSaveStatus("Materi siap dimulai kembali");
         }
@@ -276,6 +276,28 @@ export default function LessonPlayer(
 
                                         <h2>{slide.title}</h2>
                                         <p className="slide-body">{slide.body}</p>
+
+                                        {slide.imageFileSlug && (
+                                            <Image
+                                                className="lesson-slide-image"
+                                                src={`/api/resources/${slide.imageFileSlug}?inline=1`}
+                                                alt={`Ilustrasi: ${slide.title}`}
+                                                width={960}
+                                                height={540}
+                                                unoptimized
+                                            />
+                                        )}
+
+                                        {slide.videoFileSlug && (
+                                            <video
+                                                className="lesson-slide-video"
+                                                controls
+                                                preload="metadata"
+                                                src={`/api/resources/${slide.videoFileSlug}?inline=1`}
+                                            >
+                                                Browser ini tidak mendukung pemutaran video.
+                                            </video>
+                                        )}
 
                                         <div className="slide-takeaway">
                                             <div className="takeaway-icon">✦</div>

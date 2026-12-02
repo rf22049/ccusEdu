@@ -11,6 +11,10 @@ const allowedTypes: Record<string, string> = {
   ".ppt": "application/vnd.ms-powerpoint",
   ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   ".mp4": "video/mp4",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
 };
 
 function validSlug(slug: string) {
@@ -89,7 +93,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
     const extension = filename.slice(filename.lastIndexOf(".")).toLowerCase();
     const mediaType = allowedTypes[extension];
     if (!mediaType || filename.length > 180) {
-      return Response.json({ error: "Format file harus PDF, PPT, PPTX, atau MP4." }, { status: 400 });
+      return Response.json({ error: "Format file harus PDF, PPT, PPTX, MP4, JPG, PNG, atau WEBP." }, { status: 400 });
     }
 
     await ensureDatabase();

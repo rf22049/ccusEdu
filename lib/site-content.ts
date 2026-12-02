@@ -1,4 +1,5 @@
 import { learningMaterials, type LearningMaterial } from "@/lib/materials";
+import { defaultNews, type Article } from "@/lib/news-content";
 
 export type ResourceCategory = "modul" | "infografik" | "video";
 export type ResourceFormat = "pdf" | "ppt" | "mp4";
@@ -32,6 +33,7 @@ export type SiteContent = {
   resources: DownloadableMaterial[];
   questions: QuizQuestion[];
   questionCategories: QuestionCategory[];
+  news: Article[];
   randomizeAnswers?: boolean;
 };
 
@@ -42,6 +44,7 @@ const defaultQuestionCategories: QuestionCategory[] = [
 
 const defaultSiteContent: SiteContent = {
   lessons: learningMaterials,
+  news: defaultNews,
   questionCategories: defaultQuestionCategories,
   randomizeAnswers: false,
   resources: [
@@ -148,7 +151,47 @@ function isLesson(value: unknown): value is LearningMaterial {
       && typeof slide.title === "string"
       && typeof slide.body === "string"
       && typeof slide.takeaway === "string"
+      && (slide.imageFileSlug === undefined
+        || (typeof slide.imageFileSlug === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/.test(slide.imageFileSlug)))
+      && (slide.videoFileSlug === undefined
+        || (typeof slide.videoFileSlug === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/.test(slide.videoFileSlug)))
     ));
+}
+
+function isArticleSection(value: unknown) {
+  return isRecord(value)
+    && typeof value.heading === "string"
+    && value.heading.length <= 180
+    && Array.isArray(value.paragraphs)
+    && value.paragraphs.every((paragraph) => typeof paragraph === "string" && paragraph.length <= 5000)
+    && (value.points === undefined
+      || (Array.isArray(value.points)
+        && value.points.every((point) => typeof point === "string" && point.length <= 500)));
+}
+
+function isArticle(value: unknown): value is Article {
+  return isRecord(value)
+    && typeof value.id === "number"
+    && Number.isInteger(value.id)
+    && value.id > 0
+    && typeof value.title === "string"
+    && value.title.trim().length > 0
+    && value.title.length <= 180
+    && typeof value.excerpt === "string"
+    && value.excerpt.length <= 1000
+    && typeof value.category === "string"
+    && value.category.trim().length > 0
+    && value.category.length <= 80
+    && typeof value.date === "string"
+    && /^\d{4}-\d{2}-\d{2}$/.test(value.date)
+    && typeof value.image === "string"
+    && value.image.startsWith("/")
+    && !value.image.startsWith("//")
+    && value.image.length <= 500
+    && (value.featured === undefined || typeof value.featured === "boolean")
+    && Array.isArray(value.sections)
+    && value.sections.length > 0
+    && value.sections.every(isArticleSection);
 }
 
 function isResource(value: unknown): value is DownloadableMaterial {
@@ -185,7 +228,8 @@ function isQuestionCategory(value: unknown): value is QuestionCategory {
     && value.name.trim().length > 0;
 }
 
-type StoredSiteContent = Omit<SiteContent, "questionCategories"> & {
+type StoredSiteContent = Omit<SiteContent, "news" | "questionCategories"> & {
+  news?: Article[];
   questionCategories?: QuestionCategory[];
 };
 
@@ -197,6 +241,8 @@ function isStoredSiteContent(value: unknown): value is StoredSiteContent {
     && value.resources.every(isResource)
     && Array.isArray(value.questions)
     && value.questions.every(isQuestion)
+    && (value.news === undefined
+      || (Array.isArray(value.news) && value.news.every(isArticle)))
     && (value.questionCategories === undefined
       || (Array.isArray(value.questionCategories)
         && value.questionCategories.every(isQuestionCategory)))
@@ -204,11 +250,24 @@ function isStoredSiteContent(value: unknown): value is StoredSiteContent {
 }
 
 export function isSiteContent(value: unknown): value is SiteContent {
-  if (!isStoredSiteContent(value) || !value.questionCategories) return false;
+  if (!isStoredSiteContent(value) || !value.questionCategories || !value.news) return false;
   const categoryIds = new Set(value.questionCategories.map((category) => category.id));
+  const articleIds = new Set(value.news.map((article) => article.id));
   return value.questionCategories.length > 0
     && new Set(value.questionCategories.map((category) => category.id)).size === value.questionCategories.length
+    && value.news.length > 0
+    && articleIds.size === value.news.length
     && value.questions.every((question) => categoryIds.has(question.category));
+}
+
+export function normalizeSiteContent(value: unknown): SiteContent | null {
+  if (!isStoredSiteContent(value)) return null;
+  const content: SiteContent = {
+    ...value,
+    news: value.news ?? defaultSiteContent.news,
+    questionCategories: value.questionCategories ?? defaultQuestionCategories,
+  };
+  return isSiteContent(content) ? content : null;
 }
 
 export function getDefaultSiteContent() {

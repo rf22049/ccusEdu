@@ -4383,6 +4383,22 @@ html[data-theme="dark"] .section-action-secondary .action-icon {
     line-height: 1.85;
 }
 
+.lesson-slide-image,
+.lesson-slide-video {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    height: auto;
+    margin-top: 22px;
+    border: 1px solid #dce9df;
+    border-radius: 16px;
+    background: #102d43;
+}
+
+.lesson-slide-video {
+    aspect-ratio: 16 / 9;
+}
+
 .slide-takeaway {
     display: flex;
     align-items: center;
