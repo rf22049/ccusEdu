@@ -33,15 +33,110 @@ const stages = [
         href: "/belajar-ccus/carbon-storage",
     },
 ];
+const toMapCoordinates = (latitude: number, longitude: number) =>
+{
+    return {
+        x: Number(((longitude + 180) / 360 * 100).toFixed(2)),
+        y: Number(((90 - latitude) / 180 * 100).toFixed(2)),
+    };
+};
+
 const projects = [
+    // ==========================================
+    // NORTH AMERICA — UNITED STATES
+    // ==========================================
+    {
+        country: "United States",
+        name: "Terrell Natural Gas Processing Plant",
+        location: "Terrell County, Texas",
+        description: "Fasilitas pemrosesan gas alam yang memisahkan CO₂ dari gas hasil produksi. CO₂ yang dipisahkan telah digunakan untuk enhanced oil recovery.",
+        status: "Operational",
+        latitude: 29.84,
+        longitude: -102.40,
+        source: "https://www.oxy.com/",
+    },
+    {
+        country: "United States",
+        name: "Shute Creek Gas Processing Facility",
+        location: "La Barge, Wyoming",
+        description: "Fasilitas pemrosesan gas alam yang memisahkan CO₂ dan menyalurkannya melalui jaringan pipa untuk pemanfaatan dan penyimpanan.",
+        status: "Operational",
+        latitude: 42.26,
+        longitude: -110.20,
+        source: "https://corporate.exxonmobil.com/",
+    },
+    {
+        country: "United States",
+        name: "Great Plains Synfuels Plant",
+        location: "Beulah, North Dakota",
+        description: "Menangkap CO₂ dari produksi synthetic natural gas dan menyalurkannya melalui pipa untuk enhanced oil recovery dan penyimpanan.",
+        status: "Operational",
+        latitude: 47.26,
+        longitude: -101.78,
+        source: "https://www.dakotagas.com/",
+    },
+    {
+        country: "United States",
+        name: "Century Plant",
+        location: "Pecos County, Texas",
+        description: "Fasilitas pemrosesan gas alam yang memisahkan CO₂ dari aliran gas untuk kemudian dikompresi dan disalurkan.",
+        status: "Operational",
+        latitude: 31.42,
+        longitude: -103.50,
+        source: "https://www.oxy.com/",
+    },
+    {
+        country: "United States",
+        name: "Air Products Port Arthur",
+        location: "Port Arthur, Texas",
+        description: "Menangkap CO₂ dari proses produksi hidrogen di kompleks industri Port Arthur dan menyalurkannya untuk penyimpanan serta pemanfaatan.",
+        status: "Operational",
+        latitude: 29.90,
+        longitude: -93.93,
+        source: "https://www.airproducts.com/",
+    },
+    {
+        country: "United States",
+        name: "Petra Nova",
+        location: "Thompsons, Texas",
+        description: "Proyek penangkapan CO₂ dari unit pembangkit listrik berbahan bakar batu bara menggunakan teknologi post-combustion capture.",
+        status: "Operational",
+        latitude: 29.48,
+        longitude: -95.64,
+        source: "https://www.globalccsinstitute.com/",
+    },
+    {
+        country: "United States",
+        name: "Coffeyville Gasification Plant",
+        location: "Coffeyville, Kansas",
+        description: "Menangkap CO₂ dari proses gasifikasi petroleum coke yang digunakan untuk produksi hidrogen dan pupuk.",
+        status: "Operational",
+        latitude: 37.04,
+        longitude: -95.62,
+        source: "https://www.globalccsinstitute.com/",
+    },
+    {
+        country: "United States",
+        name: "ADM Illinois Industrial CCS",
+        location: "Decatur, Illinois",
+        description: "Menangkap CO₂ dari proses fermentasi produksi etanol dan menyimpannya dalam formasi geologi bawah tanah.",
+        status: "Operational",
+        latitude: 39.84,
+        longitude: -88.95,
+        source: "https://www.adm.com/",
+    },
+
+    // ==========================================
+    // NORTH AMERICA — CANADA
+    // ==========================================
     {
         country: "Canada",
         name: "Quest CCS",
         location: "Fort Saskatchewan, Alberta",
         description: "Menangkap CO₂ dari produksi hidrogen di fasilitas Scotford dan menyimpannya lebih dari dua kilometer di bawah permukaan.",
         status: "Operational",
-        x: 18.67,
-        y: 20.22,
+        latitude: 53.70,
+        longitude: -113.22,
         source: "https://www.shell.ca/en_ca/about-us/projects-and-sites/quest-carbon-capture-and-storage-project.html",
     },
     {
@@ -50,19 +145,67 @@ const projects = [
         location: "Estevan, Saskatchewan",
         description: "Proyek penangkapan karbon pada pembangkit listrik Boundary Dam Unit 3 yang mulai beroperasi pada 2014.",
         status: "Operational",
-        x: 21.17,
-        y: 22.67,
+        latitude: 49.07,
+        longitude: -102.98,
         source: "https://saskpower.com/our-power-future/infrastructure-projects/carbon-capture-and-storage/boundary-dam-carbon-capture-project",
     },
+    {
+        country: "Canada",
+        name: "Weyburn-Midale CO₂ Project",
+        location: "Saskatchewan",
+        description: "Proyek injeksi CO₂ pada lapangan minyak Weyburn dan Midale untuk enhanced oil recovery serta penelitian penyimpanan geologis.",
+        status: "Operational",
+        latitude: 49.65,
+        longitude: -103.85,
+        source: "https://ptrc.ca/",
+    },
+    {
+        country: "Canada",
+        name: "Alberta Carbon Trunk Line",
+        location: "Alberta",
+        description: "Jaringan pipa yang mengangkut CO₂ dari sumber industri menuju fasilitas pemanfaatan dan penyimpanan bawah tanah.",
+        status: "Operational",
+        latitude: 53.15,
+        longitude: -113.60,
+        source: "https://www.enhanceenergy.com/",
+    },
+
+    // ==========================================
+    // SOUTH AMERICA
+    // ==========================================
+    {
+        country: "Brazil",
+        name: "Petrobras Santos Basin Pre-Salt",
+        location: "Santos Basin, Offshore Brazil",
+        description: "Menangkap CO₂ yang terpisah dari produksi minyak dan gas pre-salt, kemudian menginjeksikannya kembali ke reservoir bawah laut.",
+        status: "Operational",
+        latitude: -25.50,
+        longitude: -42.50,
+        source: "https://petrobras.com.br/",
+    },
+
+    // ==========================================
+    // EUROPE — NORWAY
+    // ==========================================
     {
         country: "Norway",
         name: "Sleipner",
         location: "North Sea",
-        description: "Proyek CCS offshore yang telah memisahkan CO₂ dari produksi gas alam dan menyimpannya dalam formasi Utsira sejak 1996.",
+        description: "Proyek CCS offshore yang memisahkan CO₂ dari produksi gas alam dan menyimpannya dalam formasi Utsira sejak 1996.",
         status: "Operational",
-        x: 50.53,
-        y: 17.56,
+        latitude: 58.37,
+        longitude: 1.91,
         source: "https://www.equinor.com/energy/carbon-capture-utilisation-and-storage",
+    },
+    {
+        country: "Norway",
+        name: "Snøhvit",
+        location: "Hammerfest, Barents Sea",
+        description: "Menangkap CO₂ dari pengolahan gas alam LNG dan menginjeksikannya ke reservoir bawah laut sejak 2008.",
+        status: "Operational",
+        latitude: 71.60,
+        longitude: 22.00,
+        source: "https://www.equinor.com/energy/snohvit",
     },
     {
         country: "Norway",
@@ -70,18 +213,242 @@ const projects = [
         location: "Øygarden, Western Norway",
         description: "Fasilitas transportasi dan penyimpanan CO₂ lintas negara. Penyimpanan CO₂ pertama dimulai pada Agustus 2025.",
         status: "Operational",
-        x: 51.36,
-        y: 16.39,
+        latitude: 60.56,
+        longitude: 4.85,
         source: "https://www.equinor.com/energy/northern-lights",
     },
+    {
+        country: "Norway",
+        name: "Heidelberg Materials Brevik",
+        location: "Brevik, Telemark",
+        description: "Fasilitas penangkapan CO₂ dari produksi semen yang terhubung dengan rantai transportasi dan penyimpanan Northern Lights.",
+        status: "Operational",
+        latitude: 59.05,
+        longitude: 9.70,
+        source: "https://www.heidelbergmaterials.com/",
+    },
+
+    // ==========================================
+    // EUROPE — ICELAND
+    // ==========================================
+    {
+        country: "Iceland",
+        name: "Carbfix Hellisheidi",
+        location: "Hellisheidi, Iceland",
+        description: "Menyimpan CO₂ melalui mineralisasi dengan menginjeksikannya ke batuan basalt hingga membentuk mineral karbonat.",
+        status: "Operational",
+        latitude: 64.04,
+        longitude: -21.40,
+        source: "https://www.carbfix.com/",
+    },
+    {
+        country: "Iceland",
+        name: "Climeworks Orca",
+        location: "Hellisheidi, Iceland",
+        description: "Fasilitas Direct Air Capture yang mengambil CO₂ langsung dari atmosfer dan menyimpannya melalui mineralisasi batuan basalt.",
+        status: "Operational",
+        latitude: 64.04,
+        longitude: -21.40,
+        source: "https://climeworks.com/plant-orca",
+    },
+    {
+        country: "Iceland",
+        name: "Climeworks Mammoth",
+        location: "Hellisheidi, Iceland",
+        description: "Fasilitas Direct Air Capture yang terintegrasi dengan teknologi penyimpanan mineralisasi Carbfix.",
+        status: "Operational",
+        latitude: 64.04,
+        longitude: -21.40,
+        source: "https://climeworks.com/plant-mammoth",
+    },
+
+    // ==========================================
+    // EUROPE — OTHER COUNTRIES
+    // ==========================================
+    {
+        country: "Italy",
+        name: "Ravenna CCS",
+        location: "Ravenna, Adriatic Sea",
+        description: "Proyek penyimpanan CO₂ pada reservoir gas yang telah habis di lepas pantai Laut Adriatik.",
+        status: "Operational",
+        latitude: 44.42,
+        longitude: 12.20,
+        source: "https://www.eni.com/",
+    },
+    {
+        country: "Denmark",
+        name: "Project Greensand",
+        location: "North Sea, Denmark",
+        description: "Proyek demonstrasi penyimpanan CO₂ offshore pada reservoir minyak dan gas yang telah habis.",
+        status: "Demonstration",
+        latitude: 55.30,
+        longitude: 4.50,
+        source: "https://www.projectgreensand.com/",
+    },
+    {
+        country: "Netherlands",
+        name: "Porthos",
+        location: "Rotterdam, Netherlands",
+        description: "Jaringan transportasi dan penyimpanan CO₂ di reservoir gas yang telah habis di bawah Laut Utara.",
+        status: "Construction",
+        latitude: 51.92,
+        longitude: 4.48,
+        source: "https://www.porthosco2.nl/",
+    },
+    {
+        country: "United Kingdom",
+        name: "Northern Endurance Partnership",
+        location: "North Sea, United Kingdom",
+        description: "Infrastruktur transportasi dan penyimpanan CO₂ untuk mendukung industri di kawasan East Coast Cluster.",
+        status: "Construction",
+        latitude: 54.70,
+        longitude: 0.80,
+        source: "https://nepl.co.uk/",
+    },
+    {
+        country: "United Kingdom",
+        name: "Net Zero Teesside Power",
+        location: "Teesside, England",
+        description: "Proyek pembangkit listrik dengan penangkapan CO₂ yang dirancang untuk mengirimkan karbon ke penyimpanan offshore.",
+        status: "Construction",
+        latitude: 54.60,
+        longitude: -1.15,
+        source: "https://www.netzeroteesside.co.uk/",
+    },
+    {
+        country: "Sweden",
+        name: "Stockholm Exergi BECCS",
+        location: "Stockholm, Sweden",
+        description: "Proyek Bioenergy with Carbon Capture and Storage untuk menangkap CO₂ biogenik dari fasilitas energi dan menyimpannya secara permanen.",
+        status: "Construction",
+        latitude: 59.33,
+        longitude: 18.07,
+        source: "https://www.stockholmexergi.se/",
+    },
+
+    // ==========================================
+    // MIDDLE EAST
+    // ==========================================
+    {
+        country: "Saudi Arabia",
+        name: "Saudi Aramco Uthmaniyah",
+        location: "Uthmaniyah, Eastern Province",
+        description: "Menangkap CO₂ dari fasilitas pemrosesan gas alam dan menggunakannya untuk enhanced oil recovery.",
+        status: "Operational",
+        latitude: 25.30,
+        longitude: 49.30,
+        source: "https://www.aramco.com/",
+    },
+    {
+        country: "United Arab Emirates",
+        name: "ADNOC Al-Reyadah",
+        location: "Abu Dhabi, UAE",
+        description: "Menangkap CO₂ dari industri besi dan baja untuk kemudian disalurkan ke reservoir minyak.",
+        status: "Operational",
+        latitude: 24.35,
+        longitude: 54.50,
+        source: "https://www.adnoc.ae/",
+    },
+    {
+        country: "Qatar",
+        name: "QatarEnergy Ras Laffan CCS",
+        location: "Ras Laffan, Qatar",
+        description: "Menangkap CO₂ dari proses produksi LNG dan menyimpannya dalam formasi geologi bawah tanah.",
+        status: "Operational",
+        latitude: 25.92,
+        longitude: 51.53,
+        source: "https://www.qatarenergy.qa/",
+    },
+
+    // ==========================================
+    // ASIA — CHINA
+    // ==========================================
+    {
+        country: "China",
+        name: "Yanchang Petroleum Integrated Demonstration",
+        location: "Shaanxi Province",
+        description: "Proyek demonstrasi yang menangkap CO₂ dari industri kimia dan menggunakannya untuk enhanced oil recovery.",
+        status: "Demonstration",
+        latitude: 36.60,
+        longitude: 109.50,
+        source: "https://www.globalccsinstitute.com/",
+    },
+    {
+        country: "China",
+        name: "Sinopec Qilu-Shengli",
+        location: "Zibo and Dongying, Shandong",
+        description: "Menangkap CO₂ dari industri kimia dan menginjeksikannya ke lapangan minyak Shengli untuk enhanced oil recovery.",
+        status: "Operational",
+        latitude: 37.45,
+        longitude: 118.50,
+        source: "https://www.sinopec.com/",
+    },
+    {
+        country: "China",
+        name: "CNPC Jilin Oil Field",
+        location: "Songyuan, Jilin",
+        description: "Proyek injeksi CO₂ pada lapangan minyak Jilin untuk enhanced oil recovery.",
+        status: "Operational",
+        latitude: 45.13,
+        longitude: 124.82,
+        source: "https://www.cnpc.com.cn/",
+    },
+    {
+        country: "China",
+        name: "CNOOC Enping Storage Demonstration",
+        location: "Enping Oilfield, South China Sea",
+        description: "Demonstrasi penyimpanan CO₂ offshore dengan injeksi karbon ke formasi geologi bawah laut.",
+        status: "Demonstration",
+        latitude: 21.80,
+        longitude: 114.90,
+        source: "https://www.cnooc.com.cn/",
+    },
+
+    // ==========================================
+    // SOUTHEAST ASIA
+    // ==========================================
+    {
+        country: "Indonesia",
+        name: "Tangguh CCS",
+        location: "Teluk Bintuni, Papua Barat",
+        description: "Proyek penangkapan dan penyimpanan CO₂ dari fasilitas LNG Tangguh dengan injeksi ke reservoir bawah tanah.",
+        status: "Construction",
+        latitude: -2.45,
+        longitude: 133.45,
+        source: "https://www.bp.com/",
+    },
+    {
+        country: "Malaysia",
+        name: "PETRONAS Kasawari CCS",
+        location: "Offshore Sarawak, South China Sea",
+        description: "Menangkap CO₂ berkadar tinggi dari produksi gas alam dan menginjeksikannya ke reservoir bawah laut.",
+        status: "Construction",
+        latitude: 5.10,
+        longitude: 112.50,
+        source: "https://www.petronas.com/",
+    },
+    {
+        country: "Thailand",
+        name: "PTTEP Arthit CCS",
+        location: "Arthit Field, Gulf of Thailand",
+        description: "Proyek penangkapan dan penyimpanan CO₂ dari produksi gas alam di Teluk Thailand.",
+        status: "Construction",
+        latitude: 9.50,
+        longitude: 101.50,
+        source: "https://www.pttep.com/",
+    },
+
+    // ==========================================
+    // AUSTRALIA
+    // ==========================================
     {
         country: "Australia",
         name: "Gorgon CCS",
         location: "Barrow Island, Western Australia",
-        description: "CO₂ diinjeksikan ke formasi geologi Dupuy sekitar dua kilometer di bawah Barrow Island.",
+        description: "CO₂ dipisahkan dari produksi gas alam dan diinjeksikan ke formasi geologi Dupuy sekitar dua kilometer di bawah Barrow Island.",
         status: "Operational",
-        x: 81.92,
-        y: 61.39,
+        latitude: -20.80,
+        longitude: 115.40,
         source: "https://australia.chevron.com/what-we-do/gorgon-project/carbon-capture-and-storage",
     },
     {
@@ -90,21 +457,24 @@ const projects = [
         location: "Cooper Basin, South Australia",
         description: "Fasilitas penangkapan dan penyimpanan CO₂ yang mulai melakukan injeksi pada September 2024.",
         status: "Operational",
-        x: 88.94,
-        y: 65.78,
-        source: "https://www.ga.gov.au/aecr2026/carbon-capture-and-storage",
+        latitude: -28.10,
+        longitude: 140.20,
+        source: "https://www.santos.com/",
     },
-    {
-        country: "China",
-        name: "Enping Storage Demonstration",
-        location: "South China Sea",
-        description: "Demonstrasi penyimpanan CO₂ offshore yang tercatat dalam daftar fasilitas CCS Global CCS Institute.",
-        status: "Demonstration",
-        x: 81.75,
-        y: 39.17,
-        source: "https://www.globalccsinstitute.com/wp-content/uploads/2025/10/Global-Status-of-CCS-2025-report-9-October.pdf",
-    },
-];
+].map((project) =>
+{
+    const { x, y } = toMapCoordinates(
+        project.latitude,
+        project.longitude
+    );
+
+    return {
+        ...project,
+        x,
+        y,
+    };
+});
+
 const news = [
     {
         number: "01",

@@ -1,0 +1,1432 @@
+
+/* =========================================================
+   CCS ARTICLE DETAIL
+   File: app/styles/article-detail.css
+
+   All styles are scoped to .articleDetailPage.
+========================================================= */
+
+/* ---------------------------------------------------------
+   1. DESIGN TOKENS
+--------------------------------------------------------- */
+
+.articleDetailPage
+{
+    --detail-navy: #073b65;
+    --detail-navy-dark: #062d4d;
+    --detail-blue: #1685bd;
+    --detail-lime: #b8e64a;
+    --detail-green: #789e36;
+
+    --detail-ink: #193b57;
+    --detail-muted: #728694;
+    --detail-border: #e1eaf0;
+
+    --detail-background: #f4f9fc;
+    --detail-surface: #ffffff;
+    --detail-soft: #eaf5fa;
+
+    width: 100%;
+    min-height: 100vh;
+    overflow: clip;
+
+    background: var(--detail-background);
+    color: var(--detail-ink);
+
+    font-family: inherit;
+}
+
+.articleDetailPage *,
+.articleDetailPage *::before,
+.articleDetailPage *::after
+{
+    box-sizing: border-box;
+}
+
+.articleDetailPage a
+{
+    color: inherit;
+    text-decoration: none;
+}
+
+.articleDetailPage img
+{
+    display: block;
+    max-width: 100%;
+}
+
+.articleDetailPage .detailContainer
+{
+    width: min(1160px, calc(100% - 64px));
+    margin-inline: auto;
+}
+
+/* ---------------------------------------------------------
+   2. ARTICLE HEADER
+--------------------------------------------------------- */
+
+.articleDetailPage .detailHeader
+{
+    position: relative;
+
+    padding: 47px 0 43px;
+
+    background:
+        radial-gradient(
+            circle at 90% 0%,
+            rgba(22, 133, 189, 0.08),
+            transparent 30%
+        ),
+        var(--detail-background);
+}
+
+.articleDetailPage .detailBack
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 43px;
+    margin-bottom: 34px;
+
+    color: var(--detail-blue);
+
+    font-size: 13px;
+    font-weight: 900;
+
+    transition:
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.articleDetailPage .detailBack:hover
+{
+    transform: translateX(-3px);
+    color: var(--detail-navy);
+}
+
+.articleDetailPage .detailBackArrow
+{
+    display: grid;
+
+    width: 35px;
+    height: 35px;
+    flex: 0 0 35px;
+
+    place-items: center;
+
+    border: 1px solid rgba(22, 133, 189, 0.15);
+    border-radius: 50%;
+
+    background: #e7f3f9;
+    color: var(--detail-blue);
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.articleDetailPage .detailBackArrow svg
+{
+    width: 17px;
+    height: 17px;
+}
+
+.articleDetailPage .detailBack:hover .detailBackArrow
+{
+    background: var(--detail-blue);
+    color: #ffffff;
+}
+
+.articleDetailPage .detailMeta
+{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 11px;
+
+    color: var(--detail-muted);
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.articleDetailPage .detailCategory
+{
+    color: var(--detail-green);
+    font-weight: 900;
+}
+
+.articleDetailPage .detailMetaDot
+{
+    width: 5px;
+    height: 5px;
+    flex: 0 0 5px;
+
+    border-radius: 50%;
+    background: #b8c7d0;
+}
+
+.articleDetailPage .detailTitle
+{
+    max-width: 1030px;
+
+    margin: 20px 0 0;
+
+    color: var(--detail-navy-dark);
+
+    font-family: Manrope, Inter, sans-serif;
+    font-size: clamp(40px, 5.3vw, 68px);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -2.6px;
+}
+
+.articleDetailPage .detailExcerpt
+{
+    max-width: 850px;
+
+    margin: 21px 0 0;
+
+    color: var(--detail-muted);
+
+    font-size: 16px;
+    line-height: 1.9;
+}
+
+/* ---------------------------------------------------------
+   3. ARTICLE COVER
+--------------------------------------------------------- */
+
+.articleDetailPage .detailCoverSection
+{
+    padding: 0 0 69px;
+    background: var(--detail-background);
+}
+
+.articleDetailPage .detailCover
+{
+    position: relative;
+
+    width: min(1320px, calc(100% - 64px));
+    aspect-ratio: 16 / 7.5;
+
+    min-height: 300px;
+    max-height: 620px;
+
+    margin-inline: auto;
+
+    overflow: hidden;
+
+    border: 1px solid rgba(17, 78, 116, 0.1);
+    border-radius: 25px;
+
+    background: var(--detail-soft);
+
+    box-shadow:
+        0 17px 48px rgba(13, 61, 92, 0.09);
+}
+
+.articleDetailPage .detailCover img
+{
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+}
+
+.articleDetailPage .detailCover::after
+{
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        180deg,
+        transparent 48%,
+        rgba(4, 32, 54, 0.5) 100%
+    );
+
+    content: "";
+    pointer-events: none;
+}
+
+.articleDetailPage .detailCoverLabel
+{
+    position: absolute;
+    z-index: 2;
+    bottom: 25px;
+    left: 29px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    color: #ffffff;
+
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.articleDetailPage .detailCoverLabel span
+{
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+    background: var(--detail-lime);
+}
+
+/* ---------------------------------------------------------
+   4. ARTICLE BODY
+--------------------------------------------------------- */
+
+.articleDetailPage .detailBodySection
+{
+    padding: 22px 0 92px;
+
+    background: var(--detail-surface);
+}
+
+.articleDetailPage .detailLayout
+{
+    display: grid;
+
+    grid-template-columns: 265px minmax(0, 1fr);
+    align-items: start;
+
+    gap: clamp(38px, 6vw, 80px);
+}
+
+/* ---------------------------------------------------------
+   5. TABLE OF CONTENTS
+--------------------------------------------------------- */
+
+.articleDetailPage .detailSidebar
+{
+    position: sticky;
+    top: 34px;
+
+    min-width: 0;
+    padding: 25px 21px 20px;
+
+    overflow: hidden;
+
+    border: 1px solid var(--detail-border);
+    border-radius: 20px;
+
+    background:
+        radial-gradient(
+            circle at 100% 0%,
+            rgba(22, 133, 189, 0.07),
+            transparent 36%
+        ),
+        var(--detail-background);
+
+    box-shadow:
+        0 10px 28px rgba(12, 54, 84, 0.045);
+}
+
+.articleDetailPage .detailSidebarHeader
+{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 9px;
+
+    padding-bottom: 21px;
+    border-bottom: 1px solid var(--detail-border);
+}
+
+.articleDetailPage .detailSidebarOverline
+{
+    color: var(--detail-green);
+
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1.7px;
+}
+
+.articleDetailPage .detailSidebarHeader strong
+{
+    color: var(--detail-navy-dark);
+
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.4px;
+}
+
+.articleDetailPage .detailSidebarCount
+{
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 24px;
+    padding: 0 10px;
+
+    border-radius: 999px;
+
+    background: #e2f0f7;
+    color: var(--detail-blue);
+
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.articleDetailPage .detailSidebar nav
+{
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+
+    padding: 17px 0;
+}
+
+.articleDetailPage .detailSidebarLink
+{
+    position: relative;
+
+    display: grid;
+    grid-template-columns: 31px minmax(0, 1fr) 8px;
+    align-items: start;
+
+    gap: 8px;
+
+    min-height: 56px;
+    padding: 11px 9px;
+
+    border-radius: 11px;
+
+    color: var(--detail-muted);
+
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.55;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.articleDetailPage .detailSidebarLink:hover
+{
+    transform: translateX(2px);
+
+    background: #eaf4f9;
+    color: var(--detail-navy);
+}
+
+.articleDetailPage .detailSidebarNumber
+{
+    display: grid;
+
+    width: 27px;
+    height: 27px;
+
+    place-items: center;
+
+    border: 1px solid rgba(22, 133, 189, 0.17);
+    border-radius: 9px;
+
+    background: #ffffff;
+    color: var(--detail-blue);
+
+    font-size: 9px;
+    font-weight: 900;
+}
+
+.articleDetailPage .detailSidebarText
+{
+    min-width: 0;
+}
+
+.articleDetailPage .detailSidebarIndicator
+{
+    width: 6px;
+    height: 6px;
+
+    margin-top: 10px;
+
+    border-radius: 50%;
+    background: transparent;
+
+    transition: background 0.2s ease;
+}
+
+.articleDetailPage .detailSidebarLink:hover .detailSidebarIndicator
+{
+    background: var(--detail-lime);
+}
+
+.articleDetailPage .detailSidebarBack
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 13px;
+
+    padding-top: 17px;
+    border-top: 1px solid var(--detail-border);
+
+    color: var(--detail-navy);
+
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.articleDetailPage .detailSidebarBackArrow
+{
+    display: grid;
+
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: var(--detail-navy);
+    color: #ffffff;
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+}
+
+.articleDetailPage .detailSidebarBackArrow svg
+{
+    width: 15px;
+    height: 15px;
+}
+
+.articleDetailPage .detailSidebarBack:hover .detailSidebarBackArrow
+{
+    transform: translateX(-3px);
+    background: var(--detail-blue);
+}
+
+/* ---------------------------------------------------------
+   6. ARTICLE TEXT
+--------------------------------------------------------- */
+
+.articleDetailPage .detailContent
+{
+    min-width: 0;
+    max-width: 800px;
+}
+
+.articleDetailPage .detailIntroduction
+{
+    position: relative;
+
+    margin: 0 0 43px;
+    padding: 24px 26px 24px 30px;
+
+    overflow: hidden;
+
+    border: 1px solid var(--detail-border);
+    border-radius: 0 17px 17px 0;
+
+    background: var(--detail-background);
+}
+
+.articleDetailPage .detailIntroductionAccent
+{
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+
+    width: 5px;
+
+    background: var(--detail-lime);
+}
+
+.articleDetailPage .detailIntroduction p
+{
+    margin: 0;
+
+    color: var(--detail-navy);
+
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.85;
+}
+
+.articleDetailPage .detailSection
+{
+    padding: 0 0 36px;
+    scroll-margin-top: 35px;
+}
+
+.articleDetailPage .detailSection + .detailSection
+{
+    padding-top: 29px;
+    border-top: 1px solid var(--detail-border);
+}
+
+.articleDetailPage .detailSectionNumber
+{
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 26px;
+    margin-bottom: 14px;
+    padding: 0 11px;
+
+    border: 1px solid rgba(120, 158, 54, 0.2);
+    border-radius: 999px;
+
+    background: rgba(184, 230, 74, 0.15);
+    color: var(--detail-green);
+
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 1.3px;
+}
+
+.articleDetailPage .detailSection h2
+{
+    margin: 0 0 19px;
+
+    color: var(--detail-navy-dark);
+
+    font-family: Manrope, Inter, sans-serif;
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: -0.9px;
+}
+
+.articleDetailPage .detailSection p
+{
+    margin: 0 0 17px;
+
+    color: var(--detail-ink);
+
+    font-size: 14px;
+    line-height: 1.95;
+}
+
+.articleDetailPage .detailSection ul
+{
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    margin: 23px 0 25px;
+    padding: 0;
+
+    list-style: none;
+}
+
+.articleDetailPage .detailSection li
+{
+    position: relative;
+
+    padding: 13px 16px 13px 42px;
+
+    border: 1px solid var(--detail-border);
+    border-radius: 12px;
+
+    background: var(--detail-background);
+    color: var(--detail-ink);
+
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+.articleDetailPage .detailSection li::before
+{
+    position: absolute;
+    top: 19px;
+    left: 17px;
+
+    width: 10px;
+    height: 10px;
+
+    border: 3px solid rgba(184, 230, 74, 0.5);
+    border-radius: 50%;
+
+    background: var(--detail-green);
+
+    content: "";
+}
+
+/* ---------------------------------------------------------
+   7. ARTICLE ENDING
+--------------------------------------------------------- */
+
+.articleDetailPage .detailEnd
+{
+    display: flex;
+    align-items: flex-start;
+    gap: 17px;
+
+    margin-top: 12px;
+    padding: 25px;
+
+    border: 1px solid rgba(22, 133, 189, 0.15);
+    border-radius: 18px;
+
+    background:
+        linear-gradient(
+            120deg,
+            #eef8fc,
+            #f7fbfd
+        );
+}
+
+.articleDetailPage .detailEndIcon
+{
+    display: grid;
+
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+
+    place-items: center;
+
+    border-radius: 13px;
+
+    background: var(--detail-navy);
+    color: var(--detail-lime);
+
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+}
+
+.articleDetailPage .detailEnd strong
+{
+    display: block;
+
+    color: var(--detail-navy-dark);
+
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.articleDetailPage .detailEnd p
+{
+    margin: 8px 0 0;
+
+    color: var(--detail-muted);
+
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* BACK TO GALLERY BUTTON */
+
+.articleDetailPage .detailBottomBack
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 49px;
+    margin-top: 28px;
+    padding: 6px 18px 6px 7px;
+
+    border: 1px solid rgba(22, 133, 189, 0.18);
+    border-radius: 999px;
+
+    background: #edf6fa;
+    color: var(--detail-navy);
+
+    font-size: 11px;
+    font-weight: 900;
+
+    transition:
+        transform 0.22s ease,
+        background 0.22s ease,
+        box-shadow 0.22s ease;
+}
+
+.articleDetailPage .detailBottomBack:hover
+{
+    transform: translateY(-2px);
+    background: #e1f1f8;
+
+    box-shadow:
+        0 8px 20px rgba(22, 133, 189, 0.1);
+}
+
+.articleDetailPage .detailBottomBackArrow
+{
+    display: grid;
+
+    width: 35px;
+    height: 35px;
+    flex: 0 0 35px;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: var(--detail-navy);
+    color: #ffffff;
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+}
+
+.articleDetailPage .detailBottomBackArrow svg
+{
+    width: 17px;
+    height: 17px;
+}
+
+.articleDetailPage .detailBottomBack:hover .detailBottomBackArrow
+{
+    transform: translateX(-3px);
+    background: var(--detail-blue);
+}
+
+/* ---------------------------------------------------------
+   8. RELATED ARTICLES
+--------------------------------------------------------- */
+
+.articleDetailPage .relatedSection
+{
+    position: relative;
+
+    padding: 80px 0 95px;
+
+    background:
+        radial-gradient(
+            circle at 100% 0%,
+            rgba(22, 133, 189, 0.08),
+            transparent 30%
+        ),
+        var(--detail-background);
+}
+
+.articleDetailPage .relatedHeading
+{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.articleDetailPage .relatedEyebrow
+{
+    display: inline-block;
+
+    margin-bottom: 12px;
+
+    color: var(--detail-green);
+
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1.8px;
+}
+
+.articleDetailPage .relatedHeading h2
+{
+    margin: 0;
+
+    color: var(--detail-navy-dark);
+
+    font-family: Manrope, Inter, sans-serif;
+    font-size: clamp(34px, 4.3vw, 48px);
+    font-weight: 900;
+    letter-spacing: -1.8px;
+}
+
+.articleDetailPage .relatedHeading p
+{
+    max-width: 520px;
+    margin: 12px 0 0;
+
+    color: var(--detail-muted);
+
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+/* VIEW ALL BUTTON */
+
+.articleDetailPage .relatedAllButton
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 17px;
+
+    min-height: 48px;
+    flex: 0 0 auto;
+
+    padding: 6px 7px 6px 18px;
+
+    border: 1px solid var(--detail-navy);
+    border-radius: 999px;
+
+    background: var(--detail-navy);
+    color: #ffffff;
+
+    font-size: 11px;
+    font-weight: 900;
+
+    box-shadow:
+        0 8px 20px rgba(7, 59, 101, 0.13);
+
+    transition:
+        transform 0.22s ease,
+        background 0.22s ease,
+        box-shadow 0.22s ease;
+}
+
+.articleDetailPage .relatedAllButton:hover
+{
+    transform: translateY(-3px);
+    background: var(--detail-navy-dark);
+
+    box-shadow:
+        0 12px 25px rgba(7, 59, 101, 0.2);
+}
+
+.articleDetailPage .relatedAllArrow
+{
+    display: grid;
+
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: var(--detail-lime);
+    color: var(--detail-navy-dark);
+
+    transition: transform 0.22s ease;
+}
+
+.articleDetailPage .relatedAllArrow svg
+{
+    width: 17px;
+    height: 17px;
+}
+
+.articleDetailPage .relatedAllButton:hover .relatedAllArrow
+{
+    transform: translateX(3px);
+}
+
+/* RELATED GRID */
+
+.articleDetailPage .relatedGrid
+{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    align-items: stretch;
+
+    gap: 22px;
+}
+
+.articleDetailPage .relatedCard
+{
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    overflow: hidden;
+
+    border: 1px solid var(--detail-border);
+    border-radius: 19px;
+
+    background: var(--detail-surface);
+
+    box-shadow:
+        0 7px 23px rgba(16, 58, 87, 0.035);
+
+    transition:
+        transform 0.28s ease,
+        box-shadow 0.28s ease,
+        border-color 0.28s ease;
+}
+
+.articleDetailPage .relatedCard:hover
+{
+    transform: translateY(-5px);
+
+    border-color: rgba(22, 133, 189, 0.28);
+
+    box-shadow:
+        0 17px 36px rgba(16, 58, 87, 0.09);
+}
+
+.articleDetailPage .relatedImage
+{
+    position: relative;
+
+    aspect-ratio: 16 / 10;
+
+    overflow: hidden;
+
+    background: var(--detail-soft);
+}
+
+.articleDetailPage .relatedImage img
+{
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition: transform 0.5s ease;
+}
+
+.articleDetailPage .relatedCard:hover .relatedImage img
+{
+    transform: scale(1.05);
+}
+
+.articleDetailPage .relatedImageNumber
+{
+    position: absolute;
+    top: 15px;
+    left: 15px;
+
+    display: grid;
+
+    width: 34px;
+    height: 34px;
+
+    place-items: center;
+
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+
+    background: rgba(7, 48, 77, 0.7);
+    color: #ffffff;
+
+    font-size: 10px;
+    font-weight: 900;
+
+    backdrop-filter: blur(8px);
+}
+
+.articleDetailPage .relatedContent
+{
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+
+    padding: 22px;
+}
+
+.articleDetailPage .relatedCategory
+{
+    display: inline-block;
+
+    margin-bottom: 11px;
+
+    color: var(--detail-green);
+
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.articleDetailPage .relatedContent h3
+{
+    margin: 0;
+
+    color: var(--detail-navy-dark);
+
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1.45;
+    letter-spacing: -0.35px;
+}
+
+/* RELATED CARD BUTTON */
+
+.articleDetailPage .relatedRead
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 17px;
+
+    min-height: 40px;
+    margin-top: 22px;
+    padding: 5px 6px 5px 14px;
+
+    border: 1px solid rgba(22, 133, 189, 0.18);
+    border-radius: 999px;
+
+    background: #edf6fa;
+    color: var(--detail-navy);
+
+    font-size: 10px;
+    font-weight: 900;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.articleDetailPage .relatedReadArrow
+{
+    display: grid;
+
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: var(--detail-blue);
+    color: #ffffff;
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+}
+
+.articleDetailPage .relatedReadArrow svg
+{
+    width: 15px;
+    height: 15px;
+}
+
+.articleDetailPage .relatedCard:hover .relatedRead
+{
+    background: var(--detail-navy);
+    color: #ffffff;
+}
+
+.articleDetailPage .relatedCard:hover .relatedReadArrow
+{
+    transform: translateX(3px);
+    background: var(--detail-lime);
+    color: var(--detail-navy-dark);
+}
+
+/* ---------------------------------------------------------
+   9. DARK MODE
+--------------------------------------------------------- */
+
+html[data-theme="dark"] .articleDetailPage
+{
+    --detail-navy: #1b5b89;
+    --detail-navy-dark: #e6f1f7;
+    --detail-blue: #68b9df;
+    --detail-lime: #b8e64a;
+    --detail-green: #b6d96d;
+
+    --detail-ink: #dce9f0;
+    --detail-muted: #a6bac7;
+    --detail-border: #294658;
+
+    --detail-background: #0c202e;
+    --detail-surface: #142d3d;
+    --detail-soft: #1b3a4d;
+}
+
+html[data-theme="dark"] .articleDetailPage .detailTitle,
+html[data-theme="dark"] .articleDetailPage .detailSidebarHeader strong,
+html[data-theme="dark"] .articleDetailPage .detailSection h2,
+html[data-theme="dark"] .articleDetailPage .detailIntroduction p,
+html[data-theme="dark"] .articleDetailPage .detailEnd strong,
+html[data-theme="dark"] .articleDetailPage .relatedHeading h2,
+html[data-theme="dark"] .articleDetailPage .relatedContent h3
+{
+    color: #e6f1f7;
+}
+
+html[data-theme="dark"] .articleDetailPage .detailSidebar
+{
+    background: #142d3d;
+}
+
+html[data-theme="dark"] .articleDetailPage .detailSidebarLink:hover
+{
+    background: #1c4054;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .articleDetailPage .detailSidebarNumber
+{
+    border-color: #35566a;
+    background: #1c3d50;
+    color: #7ac5e6;
+}
+
+html[data-theme="dark"] .articleDetailPage .detailIntroduction,
+html[data-theme="dark"] .articleDetailPage .detailSection li
+{
+    background: #142d3d;
+}
+
+html[data-theme="dark"] .articleDetailPage .detailEnd
+{
+    border-color: #294b61;
+    background: #173347;
+}
+
+html[data-theme="dark"] .articleDetailPage .detailBottomBack,
+html[data-theme="dark"] .articleDetailPage .relatedRead
+{
+    border-color: #35566b;
+    background: #1b3c50;
+    color: #e5f1f8;
+}
+
+html[data-theme="dark"] .articleDetailPage .relatedCard:hover .relatedRead
+{
+    background: #1b5b89;
+    color: #ffffff;
+}
+
+/* ---------------------------------------------------------
+   10. TABLET
+--------------------------------------------------------- */
+
+@media (max-width: 950px)
+{
+    .articleDetailPage .detailContainer
+    {
+        width: calc(100% - 56px);
+    }
+
+    .articleDetailPage .detailLayout
+    {
+        grid-template-columns: 230px minmax(0, 1fr);
+        gap: 35px;
+    }
+
+    .articleDetailPage .relatedGrid
+    {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ---------------------------------------------------------
+   11. MOBILE
+--------------------------------------------------------- */
+
+@media (max-width: 700px)
+{
+    .articleDetailPage .detailContainer
+    {
+        width: calc(100% - 40px);
+    }
+
+    .articleDetailPage .detailHeader
+    {
+        padding: 37px 0 33px;
+    }
+
+    .articleDetailPage .detailBack
+    {
+        margin-bottom: 27px;
+        font-size: 11px;
+    }
+
+    .articleDetailPage .detailTitle
+    {
+        margin-top: 17px;
+        font-size: clamp(34px, 9.5vw, 47px);
+        letter-spacing: -1.7px;
+    }
+
+    .articleDetailPage .detailExcerpt
+    {
+        margin-top: 16px;
+        font-size: 13px;
+    }
+
+    .articleDetailPage .detailCoverSection
+    {
+        padding-bottom: 42px;
+    }
+
+    .articleDetailPage .detailCover
+    {
+        width: calc(100% - 32px);
+
+        min-height: 230px;
+        aspect-ratio: 4 / 3;
+
+        border-radius: 18px;
+    }
+
+    .articleDetailPage .detailCoverLabel
+    {
+        bottom: 17px;
+        left: 17px;
+        font-size: 9px;
+    }
+
+    .articleDetailPage .detailBodySection
+    {
+        padding: 12px 0 62px;
+    }
+
+    .articleDetailPage .detailLayout
+    {
+        grid-template-columns: 1fr;
+        gap: 31px;
+    }
+
+    .articleDetailPage .detailSidebar
+    {
+        position: static;
+        padding: 22px 18px 17px;
+    }
+
+    .articleDetailPage .detailSidebarHeader
+    {
+        padding-bottom: 17px;
+    }
+
+    .articleDetailPage .detailSidebar nav
+    {
+        gap: 3px;
+    }
+
+    .articleDetailPage .detailSidebarLink
+    {
+        min-height: 49px;
+        font-size: 11px;
+    }
+
+    .articleDetailPage .detailIntroduction
+    {
+        margin-bottom: 33px;
+        padding: 19px 18px 19px 22px;
+    }
+
+    .articleDetailPage .detailIntroduction p
+    {
+        font-size: 13px;
+    }
+
+    .articleDetailPage .detailSection
+    {
+        padding-bottom: 28px;
+    }
+
+    .articleDetailPage .detailSection + .detailSection
+    {
+        padding-top: 24px;
+    }
+
+    .articleDetailPage .detailSection h2
+    {
+        font-size: 25px;
+    }
+
+    .articleDetailPage .detailSection p
+    {
+        font-size: 13px;
+        line-height: 1.85;
+    }
+
+    .articleDetailPage .detailSection li
+    {
+        padding: 12px 13px 12px 36px;
+        font-size: 12px;
+    }
+
+    .articleDetailPage .detailSection li::before
+    {
+        left: 13px;
+    }
+
+    .articleDetailPage .detailEnd
+    {
+        gap: 13px;
+        padding: 19px;
+    }
+
+    .articleDetailPage .detailEndIcon
+    {
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
+    }
+
+    .articleDetailPage .detailEnd strong
+    {
+        font-size: 12px;
+    }
+
+    .articleDetailPage .detailEnd p
+    {
+        font-size: 11px;
+    }
+
+    .articleDetailPage .relatedSection
+    {
+        padding: 56px 0 67px;
+    }
+
+    .articleDetailPage .relatedHeading
+    {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 21px;
+    }
+
+    .articleDetailPage .relatedHeading h2
+    {
+        font-size: 36px;
+    }
+
+    .articleDetailPage .relatedGrid
+    {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .articleDetailPage .relatedImage
+    {
+        aspect-ratio: 16 / 9;
+    }
+
+    .articleDetailPage .relatedContent
+    {
+        padding: 19px;
+    }
+}
+
+/* ---------------------------------------------------------
+   12. REDUCED MOTION
+--------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce)
+{
+    .articleDetailPage *,
+    .articleDetailPage *::before,
+    .articleDetailPage *::after
+    {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

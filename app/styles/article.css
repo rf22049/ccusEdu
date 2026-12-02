@@ -1,0 +1,2136 @@
+
+/* =========================================================
+   CCS ARTICLE PAGE
+   File: app/styles/article.css
+
+   All selectors are scoped to .articlePage.
+   No global styles are modified.
+========================================================= */
+
+/* ---------------------------------------------------------
+   1. DESIGN TOKENS & BASE
+--------------------------------------------------------- */
+
+.articlePage
+{
+    --article-navy: #073b65;
+    --article-navy-dark: #062d4d;
+    --article-blue: #1685bd;
+    --article-blue-light: #e4f3fa;
+    --article-lime: #b8e64a;
+    --article-green: #789e36;
+
+    --article-ink: #123b5c;
+    --article-muted: #738795;
+    --article-border: #e0eaf0;
+
+    --article-background: #f3f9fc;
+    --article-surface: #ffffff;
+    --article-soft: #eaf5fa;
+
+    width: 100%;
+    min-height: 100vh;
+    overflow: clip;
+    color: var(--article-ink);
+    background: var(--article-background);
+    font-family: inherit;
+}
+
+.articlePage *,
+.articlePage *::before,
+.articlePage *::after
+{
+    box-sizing: border-box;
+}
+
+.articlePage img
+{
+    display: block;
+    max-width: 100%;
+}
+
+.articlePage a
+{
+    color: inherit;
+    text-decoration: none;
+}
+
+.articlePage button,
+.articlePage input
+{
+    font: inherit;
+}
+
+.articlePage button
+{
+    cursor: pointer;
+}
+
+.articlePage .articleContainer
+{
+    width: min(1360px, calc(100% - 80px));
+    margin-inline: auto;
+}
+
+
+/* =========================================================
+   2. FULLSCREEN TWO-SESSION SPOTLIGHT
+========================================================= */
+.articlePage .spotlightSection
+{
+    position: relative;
+    isolation: isolate;
+
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-height: 100svh;
+
+    margin-top: -84px;
+    padding: 124px 0 68px;
+
+    overflow: hidden;
+
+    background-color: #f3faff;
+    background-image:
+        linear-gradient(
+            rgba(243, 250, 255, 0.70),
+            rgba(243, 250, 255, 0.70)
+        ),
+        url("/images/BG.png");
+
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+.articlePage .spotlightSection::before
+{
+    position: absolute;
+    z-index: 0;
+    top: -330px;
+    right: -150px;
+
+    width: 720px;
+    height: 720px;
+
+    border: 1px solid rgba(22, 113, 164, 0.08);
+    border-radius: 50%;
+
+    content: "";
+    pointer-events: none;
+}
+
+/* FADE INTO THE ARTICLE GALLERY */
+
+.articlePage .spotlightSection::after
+{
+    position: absolute;
+    z-index: 1;
+
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    width: 100%;
+    height: 160px;
+
+    border: 0;
+    border-radius: 0;
+
+    background: linear-gradient(
+        to bottom,
+        rgba(243, 250, 255, 0) 0%,
+        rgba(243, 250, 255, 0.40) 42%,
+        rgba(243, 249, 252, 0.82) 77%,
+        var(--article-background) 100%
+    );
+
+    content: "";
+    pointer-events: none;
+}
+
+.articlePage .spotlightSection > .articleContainer
+{
+    position: relative;
+    z-index: 2;
+}
+
+
+/* ---------------------------------------------------------
+   CAROUSEL
+--------------------------------------------------------- */
+
+.articlePage .spotlightCarousel
+{
+    position: relative;
+
+    width: 100%;
+    min-height: calc(100svh - 192px);
+
+    overflow: hidden;
+
+    touch-action: pan-y;
+    cursor: default;
+    outline: none;
+    user-select: auto;
+}
+
+.articlePage .spotlightCarousel:focus-visible
+{
+    outline: none;
+}
+
+.articlePage .spotlightTrack
+{
+    display: flex;
+
+    width: 300%;
+    min-height: inherit;
+
+    transition:
+        transform 850ms cubic-bezier(0.65, 0, 0.35, 1);
+
+    will-change: transform;
+}
+
+.articlePage .spotlightSlide
+{
+    position: relative;
+
+    display: flex;
+    flex: 0 0 33.333333%;
+
+    min-width: 0;
+    min-height: calc(100svh - 192px);
+}
+
+.articlePage .spotlightSlide.is-clone
+{
+    pointer-events: none;
+    user-select: none;
+}
+
+.articlePage .spotlightIntroSlide,
+.articlePage .spotlightFeatureHeader
+{
+    cursor: pointer;
+}
+
+.articlePage .spotlightCarousel img
+{
+    -webkit-user-drag: none;
+    user-select: none;
+}
+
+/* ---------------------------------------------------------
+   SESSION 01 — INTRODUCTION
+--------------------------------------------------------- */
+
+.articlePage .spotlightIntroSlide
+{
+    align-items: center;
+
+    padding: 0 14px;
+}
+
+.articlePage .spotlightIntroContent
+{
+    position: relative;
+    z-index: 2;
+
+    width: min(62%, 840px);
+    margin-top: 14px;
+}
+
+.articlePage .spotlightKicker
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 48px;
+    margin-bottom: 28px;
+    padding: 10px 19px;
+
+    border: 1px solid rgba(120, 158, 54, 0.2);
+    border-radius: 999px;
+
+    background: rgba(184, 230, 74, 0.17);
+    color: #47751b;
+
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1.3;
+
+    transition:
+        transform 0.25s ease,
+        background 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.articlePage .spotlightKicker:hover
+{
+    transform: translateY(-3px);
+
+    border-color: rgba(120, 158, 54, 0.42);
+    background: rgba(184, 230, 74, 0.27);
+
+    box-shadow:
+        0 9px 22px rgba(120, 158, 54, 0.1);
+}
+
+.articlePage .spotlightKickerDot
+{
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+
+    border-radius: 50%;
+    background: var(--article-lime);
+
+    box-shadow:
+        0 0 0 5px rgba(184, 230, 74, 0.17);
+}
+
+.articlePage .spotlightIntroTitle
+{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    width: max-content;
+    max-width: 100%;
+
+    margin: 0;
+
+    color: #062d4d;
+
+    font-family: Manrope, Inter, sans-serif;
+    font-size: clamp(72px, 7.8vw, 116px);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.075em;
+
+    text-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.12);
+}
+
+.articlePage .spotlightIntroTitle span
+{
+    display: block;
+    white-space: nowrap;
+}
+
+.articlePage .spotlightIntroTitle span:last-child
+{
+    color: #5f8d25;
+}
+
+.articlePage .spotlightIntroContent > p
+{
+    max-width: 620px;
+    margin: 25px 0 0;
+
+    color: #29495f;
+
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.85;
+}
+
+/* INTRO FOOTER */
+
+.articlePage .spotlightIntroFooter
+{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    margin-top: 36px;
+
+    color: var(--article-muted);
+
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1.8px;
+}
+
+.articlePage .spotlightIntroFooterLine
+{
+    width: 48px;
+    height: 2px;
+
+    border-radius: 999px;
+
+    background: var(--article-green);
+}
+
+.articlePage .spotlightSwipeHint
+{
+    margin-left: 15px;
+
+    color: rgba(115, 135, 149, 0.8);
+
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+
+
+/* ---------------------------------------------------------
+   FLOATING COCO PRESS
+--------------------------------------------------------- */
+
+.articlePage .spotlightCoco
+{
+    position: absolute;
+    z-index: 1;
+
+    top: 50%;
+    right: 2%;
+
+    width: clamp(260px, 25vw, 350px);
+    aspect-ratio: 1;
+
+    transform: translate3d(0, -50%, 0);
+
+    overflow: visible;
+    pointer-events: none;
+
+    animation: articleCocoFloat 5s ease-in-out infinite;
+}
+
+.articlePage .spotlightCoco img
+{
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+@keyframes articleCocoFloat
+{
+    0%,
+    100%
+    {
+        transform: translate3d(0, -50%, 0);
+    }
+
+    50%
+    {
+        transform: translate3d(0, calc(-50% - 15px), 0);
+    }
+}
+
+
+/* ---------------------------------------------------------
+   SESSION 02 — FEATURED ARTICLE
+--------------------------------------------------------- */
+
+.articlePage .spotlightFeatureSlide
+{
+    flex-direction: column;
+    justify-content: center;
+
+    gap: 17px;
+
+    padding: 0 2px;
+}
+
+.articlePage .spotlightFeatureHeader
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+    width: 100%;
+}
+
+.articlePage .spotlightFeatureEyebrow
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    color: var(--article-green);
+
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.7px;
+}
+
+.articlePage .spotlightFeatureEyebrow::before
+{
+    width: 23px;
+    height: 2px;
+
+    background: var(--article-green);
+
+    content: "";
+}
+
+.articlePage .spotlightFeatureCounter
+{
+    color: var(--article-muted);
+
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+}
+
+.articlePage .spotlightFeatureCounter span
+{
+    margin-inline: 5px;
+    color: var(--article-green);
+}
+
+/* FEATURE CARD */
+
+.articlePage .spotlightCard
+{
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+
+    width: 100%;
+    min-height: clamp(400px, 54svh, 520px);
+
+    overflow: hidden;
+
+    border: 1px solid rgba(16, 68, 103, 0.1);
+    border-radius: 27px;
+
+    background: var(--article-surface);
+
+    box-shadow:
+        0 22px 65px rgba(14, 62, 94, 0.09),
+        0 3px 12px rgba(14, 62, 94, 0.035);
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.articlePage .spotlightCard:hover
+{
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 28px 70px rgba(14, 62, 94, 0.13);
+}
+
+/* FEATURE IMAGE */
+
+.articlePage .spotlightImage
+{
+    position: relative;
+
+    display: block;
+
+    min-width: 0;
+    min-height: clamp(400px, 54svh, 520px);
+
+    overflow: hidden;
+
+    background: #e5f3fa;
+}
+
+.articlePage .spotlightImage img
+{
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    transition:
+        transform 0.65s cubic-bezier(.2, .7, .2, 1);
+}
+
+.articlePage .spotlightCard:hover .spotlightImage img
+{
+    transform: scale(1.045);
+}
+
+.articlePage .spotlightImageOverlay
+{
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(5, 36, 60, 0.03) 45%,
+            rgba(5, 36, 60, 0.42) 100%
+        );
+
+    pointer-events: none;
+}
+
+.articlePage .spotlightImageBadge
+{
+    position: absolute;
+    z-index: 2;
+    bottom: 23px;
+    left: 24px;
+
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 35px;
+    padding: 0 15px;
+
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 999px;
+
+    background: rgba(6, 49, 79, 0.73);
+    color: #ffffff;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    backdrop-filter: blur(12px);
+}
+
+.articlePage .spotlightImageNumber
+{
+    position: absolute;
+    z-index: 2;
+    top: 22px;
+    left: 24px;
+
+    color: rgba(255, 255, 255, 0.9);
+
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+/* FEATURE CONTENT */
+
+.articlePage .spotlightContent
+{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+
+    min-width: 0;
+    padding: clamp(34px, 4.5vw, 62px);
+}
+
+.articlePage .spotlightMeta
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 11px;
+
+    color: var(--article-muted);
+
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.articlePage .spotlightCategory
+{
+    color: var(--article-green);
+    font-weight: 900;
+}
+
+.articlePage .metaDot
+{
+    width: 5px;
+    height: 5px;
+    flex: 0 0 5px;
+
+    border-radius: 50%;
+    background: #b8c7d0;
+}
+
+.articlePage .spotlightContent h2
+{
+    margin: 23px 0 0;
+
+    color: var(--article-navy-dark);
+
+    font-family: Manrope, Inter, sans-serif;
+    font-size: clamp(29px, 3.1vw, 41px);
+    font-weight: 900;
+    line-height: 1.17;
+    letter-spacing: -1.4px;
+}
+
+.articlePage .spotlightContent > p
+{
+    margin: 20px 0 30px;
+
+    color: var(--article-muted);
+
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+/* HOMEPAGE-STYLE ACTION BUTTON */
+
+.articlePage .spotlightButton,
+.articlePage .cardReadLink,
+.articlePage .emptyResetButton,
+.articlePage .resetFilters
+{
+    font-family: inherit;
+}
+
+.articlePage .spotlightButton
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+
+    min-height: 52px;
+    padding: 7px 8px 7px 21px;
+
+    border: 1px solid var(--article-navy);
+    border-radius: 999px;
+
+    background: var(--article-navy);
+    color: #ffffff;
+
+    font-size: 12px;
+    font-weight: 900;
+
+    box-shadow:
+        0 8px 20px rgba(7, 59, 101, 0.17);
+
+    transition:
+        transform 0.23s ease,
+        background 0.23s ease,
+        box-shadow 0.23s ease;
+}
+
+.articlePage .spotlightButton:hover
+{
+    transform: translateY(-3px);
+
+    background: var(--article-navy-dark);
+
+    box-shadow:
+        0 13px 25px rgba(7, 59, 101, 0.23);
+}
+
+.articlePage .actionArrow
+{
+    display: grid;
+
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: var(--article-lime);
+    color: var(--article-navy-dark);
+
+    transition:
+        transform 0.23s ease,
+        background 0.23s ease;
+}
+
+.articlePage .actionArrow svg
+{
+    width: 18px;
+    height: 18px;
+}
+
+.articlePage .spotlightButton:hover .actionArrow,
+.articlePage .cardReadLink:hover .actionArrow,
+.articlePage .emptyResetButton:hover .actionArrow
+{
+    transform: translateX(3px);
+    background: #cdf66a;
+}
+
+.articlePage .spotlightNavPrevious svg
+{
+    transform: rotate(180deg);
+}
+
+
+/* ---------------------------------------------------------
+   3. SEARCH & FILTER SECTION
+--------------------------------------------------------- */
+
+.articlePage .gallerySection
+{
+    position: relative;
+
+    padding: 35px 0 105px;
+
+    background: var(--article-background);
+
+    scroll-margin-top: 30px;
+}
+
+.articlePage .toolbar
+{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 235px 255px;
+    align-items: stretch;
+
+    gap: 14px;
+    width: 100%;
+}
+
+/* SEARCH FIELD */
+
+.articlePage .searchBox
+{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    min-width: 0;
+    min-height: 72px;
+    padding: 0 22px;
+
+    border: 1px solid var(--article-border);
+    border-radius: 17px;
+
+    background: var(--article-surface);
+
+    box-shadow:
+        0 5px 20px rgba(15, 58, 88, 0.035);
+
+    transition:
+        border-color 0.22s ease,
+        box-shadow 0.22s ease,
+        transform 0.22s ease;
+}
+
+.articlePage .searchBox:focus-within
+{
+    transform: translateY(-1px);
+
+    border-color: var(--article-blue);
+
+    box-shadow:
+        0 0 0 4px rgba(22, 133, 189, 0.09),
+        0 9px 22px rgba(15, 58, 88, 0.05);
+}
+
+.articlePage .searchIcon
+{
+    display: grid;
+
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+
+    place-items: center;
+
+    color: #8296a4;
+}
+
+.articlePage .searchIcon svg
+{
+    width: 22px;
+    height: 22px;
+}
+
+.articlePage .searchBox input
+{
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+
+    padding: 0;
+
+    border: 0;
+    outline: 0;
+
+    background: transparent;
+    color: var(--article-ink);
+
+    font-size: 14px;
+}
+
+.articlePage .searchBox input::placeholder
+{
+    color: #9aaab5;
+}
+
+.articlePage .searchBox input::-webkit-search-cancel-button
+{
+    display: none;
+}
+
+.articlePage .clearSearch
+{
+    display: grid;
+
+    width: 31px;
+    height: 31px;
+    flex: 0 0 31px;
+
+    place-items: center;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: #edf4f8;
+    color: #617b8c;
+
+    font-size: 20px;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.articlePage .clearSearch:hover
+{
+    background: #dbeaf2;
+    color: var(--article-navy);
+}
+
+/* ---------------------------------------------------------
+   4. CUSTOM DROPDOWN
+--------------------------------------------------------- */
+
+.articlePage .filterGroup
+{
+    display: contents;
+}
+
+.articlePage .articleDropdown
+{
+    position: relative;
+    z-index: 5;
+
+    min-width: 0;
+}
+
+.articlePage .dropdownTrigger
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 72px;
+
+    padding: 11px 16px 11px 18px;
+
+    border: 1px solid var(--article-border);
+    border-radius: 17px;
+
+    background: var(--article-surface);
+    color: var(--article-ink);
+
+    text-align: left;
+
+    box-shadow:
+        0 5px 20px rgba(15, 58, 88, 0.035);
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+.articlePage .dropdownTrigger:hover
+{
+    border-color: rgba(22, 133, 189, 0.45);
+}
+
+.articlePage .articleDropdown.is-open
+{
+    z-index: 30;
+}
+
+.articlePage .articleDropdown.is-open .dropdownTrigger
+{
+    border-color: var(--article-blue);
+
+    box-shadow:
+        0 0 0 4px rgba(22, 133, 189, 0.08);
+}
+
+.articlePage .dropdownTriggerContent
+{
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 6px;
+}
+
+.articlePage .dropdownLabel
+{
+    color: #8b9ca7;
+
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+.articlePage .dropdownTriggerContent strong
+{
+    overflow: hidden;
+
+    color: var(--article-navy-dark);
+
+    font-size: 13px;
+    font-weight: 850;
+    line-height: 1.35;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.articlePage .dropdownChevron
+{
+    display: grid;
+
+    width: 31px;
+    height: 31px;
+    flex: 0 0 31px;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: #edf5f9;
+    color: var(--article-blue);
+
+    transition:
+        transform 0.22s ease,
+        background 0.22s ease;
+}
+
+.articlePage .dropdownChevron svg
+{
+    width: 16px;
+    height: 16px;
+}
+
+.articlePage .articleDropdown.is-open .dropdownChevron
+{
+    transform: rotate(180deg);
+    background: #e1f1f8;
+}
+
+/* DROPDOWN MENU */
+
+.articlePage .dropdownMenu
+{
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 10px);
+    right: 0;
+    left: 0;
+
+    min-width: 220px;
+    max-height: 320px;
+
+    overflow-y: auto;
+
+    padding: 8px;
+
+    border: 1px solid var(--article-border);
+    border-radius: 17px;
+
+    background: var(--article-surface);
+
+    box-shadow:
+        0 20px 45px rgba(7, 44, 73, 0.15),
+        0 3px 10px rgba(7, 44, 73, 0.05);
+
+    animation: articleDropdownIn 0.18s ease both;
+}
+
+@keyframes articleDropdownIn
+{
+    from
+    {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to
+    {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.articlePage .dropdownOption
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    width: 100%;
+    min-height: 43px;
+
+    padding: 0 12px;
+
+    border: 0;
+    border-radius: 11px;
+
+    background: transparent;
+    color: var(--article-ink);
+
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+
+    transition:
+        background 0.18s ease,
+        color 0.18s ease;
+}
+
+.articlePage .dropdownOption:hover
+{
+    background: #edf6fa;
+    color: var(--article-blue);
+}
+
+.articlePage .dropdownOption.is-selected
+{
+    background: #e8f4f8;
+    color: var(--article-navy);
+    font-weight: 900;
+}
+
+.articlePage .dropdownCheck
+{
+    display: grid;
+
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: transparent;
+    color: transparent;
+
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.articlePage .dropdownOption.is-selected .dropdownCheck
+{
+    background: var(--article-lime);
+    color: var(--article-navy-dark);
+}
+
+/* ---------------------------------------------------------
+   5. GALLERY INFORMATION
+--------------------------------------------------------- */
+
+.articlePage .galleryInfo
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    min-height: 54px;
+    margin: 4px 0 18px;
+
+    color: var(--article-muted);
+
+    font-size: 12px;
+}
+
+.articlePage .galleryInfo strong
+{
+    margin-inline: 4px;
+    color: var(--article-navy);
+    font-weight: 900;
+}
+
+.articlePage .resetFilters
+{
+    min-height: 34px;
+    padding: 0 13px;
+
+    border: 1px solid var(--article-border);
+    border-radius: 999px;
+
+    background: var(--article-surface);
+    color: var(--article-blue);
+
+    font-size: 10px;
+    font-weight: 850;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.articlePage .resetFilters:hover
+{
+    border-color: var(--article-blue);
+    background: #edf7fb;
+}
+
+/* ---------------------------------------------------------
+   6. ARTICLE GRID
+--------------------------------------------------------- */
+
+.articlePage .articleGrid
+{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 25px;
+}
+
+.articlePage .articleCard
+{
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    overflow: hidden;
+
+    border: 1px solid var(--article-border);
+    border-radius: 21px;
+
+    background: var(--article-surface);
+
+    box-shadow:
+        0 8px 25px rgba(16, 58, 87, 0.035);
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.articlePage .articleCard:hover
+{
+    transform: translateY(-6px);
+
+    border-color: rgba(22, 133, 189, 0.28);
+
+    box-shadow:
+        0 20px 40px rgba(16, 58, 87, 0.1);
+}
+
+/* CARD IMAGE */
+
+.articlePage .cardImage
+{
+    position: relative;
+
+    display: block;
+
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+
+    background: var(--article-soft);
+}
+
+.articlePage .cardImage img
+{
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition:
+        transform 0.55s cubic-bezier(.2, .7, .2, 1);
+}
+
+.articlePage .articleCard:hover .cardImage img
+{
+    transform: scale(1.055);
+}
+
+.articlePage .cardImage::after
+{
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        180deg,
+        rgba(4, 34, 57, 0.05),
+        transparent 48%,
+        rgba(4, 34, 57, 0.24)
+    );
+
+    content: "";
+    pointer-events: none;
+}
+
+.articlePage .cardNumber
+{
+    position: absolute;
+    z-index: 2;
+    top: 17px;
+    left: 17px;
+
+    display: grid;
+
+    width: 37px;
+    height: 37px;
+
+    place-items: center;
+
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 50%;
+
+    background: rgba(7, 48, 77, 0.62);
+    color: #ffffff;
+
+    font-size: 10px;
+    font-weight: 900;
+
+    backdrop-filter: blur(10px);
+}
+
+.articlePage .cardCategory
+{
+    position: absolute;
+    z-index: 2;
+    bottom: 16px;
+    left: 17px;
+
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 30px;
+    padding: 0 12px;
+
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+
+    background: rgba(7, 48, 77, 0.74);
+    color: #ffffff;
+
+    font-size: 10px;
+    font-weight: 850;
+
+    backdrop-filter: blur(9px);
+}
+
+/* CARD CONTENT */
+
+.articlePage .cardContent
+{
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+
+    min-width: 0;
+    padding: 23px 23px 22px;
+}
+
+.articlePage .articleMeta
+{
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-bottom: 13px;
+
+    color: var(--article-muted);
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.articlePage .cardContent h2
+{
+    margin: 0;
+
+    color: var(--article-navy-dark);
+
+    font-family: Manrope, Inter, sans-serif;
+    font-size: 19px;
+    font-weight: 900;
+    line-height: 1.4;
+    letter-spacing: -0.4px;
+}
+
+.articlePage .cardContent h2 a
+{
+    transition: color 0.2s ease;
+}
+
+.articlePage .cardContent h2 a:hover
+{
+    color: var(--article-blue);
+}
+
+.articlePage .cardContent > p
+{
+    display: -webkit-box;
+
+    min-height: 66px;
+    overflow: hidden;
+
+    margin: 12px 0 24px;
+
+    color: var(--article-muted);
+
+    font-size: 13px;
+    line-height: 1.75;
+
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.articlePage .cardFooter
+{
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+
+    width: 100%;
+    margin-top: auto;
+}
+
+.articlePage .cardReadLink
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    min-height: 45px;
+    padding: 6px 7px 6px 17px;
+
+    border: 1px solid var(--article-navy);
+    border-radius: 999px;
+
+    background: var(--article-navy);
+    color: #ffffff;
+
+    font-size: 11px;
+    font-weight: 900;
+
+    transition:
+        transform 0.22s ease,
+        background 0.22s ease,
+        box-shadow 0.22s ease;
+}
+
+.articlePage .cardReadLink:hover
+{
+    transform: translateY(-2px);
+    background: var(--article-navy-dark);
+
+    box-shadow:
+        0 8px 18px rgba(7, 59, 101, 0.17);
+}
+
+.articlePage .cardReadLink .actionArrow
+{
+    width: 31px;
+    height: 31px;
+    flex-basis: 31px;
+}
+
+/* ---------------------------------------------------------
+   7. EMPTY STATE
+--------------------------------------------------------- */
+
+.articlePage .emptyState
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 350px;
+    padding: 45px 25px;
+
+    border: 1px dashed #cbdce6;
+    border-radius: 24px;
+
+    background: var(--article-surface);
+
+    text-align: center;
+}
+
+.articlePage .emptyIcon
+{
+    display: grid;
+
+    width: 62px;
+    height: 62px;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: var(--article-soft);
+    color: var(--article-blue);
+}
+
+.articlePage .emptyIcon svg
+{
+    width: 27px;
+    height: 27px;
+}
+
+.articlePage .emptyState h2
+{
+    margin: 20px 0 9px;
+
+    color: var(--article-navy-dark);
+
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.articlePage .emptyState p
+{
+    max-width: 410px;
+    margin: 0;
+
+    color: var(--article-muted);
+
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.articlePage .emptyResetButton
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+
+    min-height: 48px;
+    margin-top: 24px;
+    padding: 6px 7px 6px 18px;
+
+    border: 1px solid var(--article-navy);
+    border-radius: 999px;
+
+    background: var(--article-navy);
+    color: #ffffff;
+
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.articlePage .emptyResetButton .actionArrow
+{
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+}
+
+/* ---------------------------------------------------------
+   8. DARK MODE
+--------------------------------------------------------- */
+
+html[data-theme="dark"] .articlePage
+{
+    --article-navy: #1b5b89;
+    --article-navy-dark: #e5f1f8;
+    --article-blue: #63b8df;
+    --article-blue-light: #1b3c50;
+    --article-lime: #b8e64a;
+    --article-green: #b6d96d;
+
+    --article-ink: #e0edf4;
+    --article-muted: #a6bac7;
+    --article-border: #2a4658;
+
+    --article-background: #0c202e;
+    --article-surface: #142d3d;
+    --article-soft: #1b3a4d;
+}
+
+html[data-theme="dark"] .articlePage .spotlightSection
+{
+    background-color: #0c202e;
+
+    background-image:
+    linear-gradient(
+        to bottom,
+        rgba(243, 250, 255, 0.70) 0%,
+        rgba(243, 250, 255, 0.70) 72%,
+        rgba(243, 249, 252, 0.90) 91%,
+        #f3f9fc 100%
+    ),
+    url("/images/BG.png");
+
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+html[data-theme="dark"] .articlePage .spotlightHeading h1,
+html[data-theme="dark"] .articlePage .spotlightContent h2,
+html[data-theme="dark"] .articlePage .cardContent h2,
+html[data-theme="dark"] .articlePage .emptyState h2
+{
+    color: #e5f1f8;
+}
+
+html[data-theme="dark"] .articlePage .spotlightKicker
+{
+    border-color: rgba(184, 230, 74, 0.24);
+    background: rgba(184, 230, 74, 0.12);
+    color: var(--article-lime);
+}
+
+html[data-theme="dark"] .articlePage .spotlightStatus
+{
+    border-color: #34566b;
+    background: #19374a;
+    color: #dcecf5;
+}
+
+
+html[data-theme="dark"] .articlePage .spotlightSection
+{
+    background-color: #0c202e;
+
+    background-image:
+    linear-gradient(
+        to bottom,
+        rgba(8, 29, 44, 0.72) 0%,
+        rgba(8, 29, 44, 0.72) 72%,
+        rgba(12, 32, 46, 0.92) 91%,
+        var(--article-background) 100%
+    ),
+    url("/images/BG.png");
+
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+html[data-theme="dark"] .articlePage .spotlightIntroTitle,
+html[data-theme="dark"] .articlePage .spotlightContent h2
+{
+    color: #e5f1f8;
+}
+
+html[data-theme="dark"] .articlePage .spotlightKicker
+{
+    border-color: rgba(184, 230, 74, 0.24);
+    background: rgba(184, 230, 74, 0.12);
+    color: var(--article-lime);
+}
+
+html[data-theme="dark"] .articlePage .spotlightFeatureCounter
+{
+    color: #a6bac7;
+}
+
+
+html[data-theme="dark"] .articlePage .dropdownTrigger,
+html[data-theme="dark"] .articlePage .dropdownMenu,
+html[data-theme="dark"] .articlePage .searchBox,
+html[data-theme="dark"] .articlePage .resetFilters
+{
+    background: #142d3d;
+    color: #e0edf4;
+}
+
+html[data-theme="dark"] .articlePage .dropdownTriggerContent strong
+{
+    color: #e5f1f8;
+}
+
+html[data-theme="dark"] .articlePage .dropdownChevron
+{
+    background: #1d3f53;
+    color: #7ac5e6;
+}
+
+html[data-theme="dark"] .articlePage .dropdownOption
+{
+    color: #e0edf4;
+}
+
+html[data-theme="dark"] .articlePage .dropdownOption:hover,
+html[data-theme="dark"] .articlePage .dropdownOption.is-selected
+{
+    background: #1d4055;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .articlePage .dropdownOption.is-selected .dropdownCheck
+{
+    background: var(--article-lime);
+    color: #17334a;
+}
+
+html[data-theme="dark"] .articlePage .cardReadLink
+{
+    border-color: #3578a2;
+    background: #1b5278;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .articlePage .cardReadLink:hover
+{
+    background: #246b99;
+}
+
+html[data-theme="dark"] .articlePage .resetFilters:hover
+{
+    background: #1c4054;
+}
+
+html[data-theme="dark"] .articlePage .clearSearch
+{
+    background: #25465a;
+    color: #e0edf4;
+}
+
+
+/* ---------------------------------------------------------
+   9. TABLET
+--------------------------------------------------------- */
+
+@media (max-width: 1050px)
+{
+    .articlePage .articleContainer
+    {
+        width: calc(100% - 56px);
+    }
+
+    .articlePage .spotlightCarousel,
+    .articlePage .spotlightSlide
+    {
+        min-height: calc(100svh - 192px);
+    }
+
+    .articlePage .spotlightIntroContent
+    {
+        width: min(62%, 780px);
+    }
+
+    .articlePage .spotlightIntroTitle
+    {
+        font-size: clamp(70px, 8vw, 105px);
+    }
+
+    .articlePage .spotlightCoco
+    {
+        right: 1%;
+        width: clamp(220px, 25vw, 310px);
+    }
+
+    .articlePage .spotlightCard
+    {
+        grid-template-columns: 1fr 0.95fr;
+        min-height: 390px;
+    }
+
+    .articlePage .spotlightImage
+    {
+        min-height: 390px;
+    }
+
+    .articlePage .spotlightContent
+    {
+        padding: 32px;
+    }
+
+    .articlePage .spotlightContent h2
+    {
+        font-size: 30px;
+    }
+
+    .articlePage .toolbar
+    {
+        grid-template-columns: minmax(0, 1fr) 215px 225px;
+    }
+
+    .articlePage .articleGrid
+    {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ---------------------------------------------------------
+   10. MOBILE
+--------------------------------------------------------- */
+
+@media (max-width: 700px)
+{
+    .articlePage .articleContainer
+    {
+        width: calc(100% - 40px);
+    }
+    
+    .articlePage .spotlightSection
+    {
+        min-height: 100svh;
+
+        margin-top: -70px;
+        padding: 112px 0 55px;
+
+        align-items: flex-start;
+    }
+
+    .articlePage .spotlightSection::after
+    {
+        height: 115px;
+    }
+
+    .articlePage .spotlightCarousel,
+    .articlePage .spotlightSlide
+    {
+        min-height: calc(100svh - 167px);
+    }
+
+    .articlePage .spotlightIntroSlide
+    {
+        align-items: center;
+        padding: 0;
+    }
+
+    .articlePage .spotlightIntroContent
+    {
+        width: 100%;
+        margin-top: -25px;
+    }
+
+    .articlePage .spotlightKicker
+    {
+        min-height: 40px;
+        margin-bottom: 23px;
+        padding: 9px 15px;
+
+        font-size: 9px;
+        letter-spacing: 1.5px;
+    }
+
+    .articlePage .spotlightIntroTitle
+    {
+        font-size: clamp(48px, 12vw, 76px);
+        line-height: 1;
+        letter-spacing: -0.075em;
+    }
+
+    .articlePage .spotlightIntroContent > p
+    {
+        max-width: 440px;
+        margin-top: 21px;
+
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .articlePage .spotlightIntroFooter
+    {
+        gap: 10px;
+        margin-top: 27px;
+
+        font-size: 8px;
+        letter-spacing: 1.2px;
+    }
+
+    .articlePage .spotlightIntroFooterLine
+    {
+        width: 34px;
+    }
+
+    .articlePage .spotlightSwipeHint
+    {
+        display: none;
+    }
+
+    .articlePage .spotlightCoco
+    {
+        top: auto;
+        right: -15px;
+        bottom: 0;
+
+        width: min(42vw, 175px);
+
+        transform: none;
+        animation: articleCocoFloatMobile 5s ease-in-out infinite;
+
+        opacity: 0.92;
+    }
+
+    @keyframes articleCocoFloatMobile
+    {
+        0%,
+        100%
+        {
+            transform: translateY(0);
+        }
+
+        50%
+        {
+            transform: translateY(-12px);
+        }
+    }
+
+    .articlePage .spotlightFeatureSlide
+    {
+        min-height: calc(100svh - 167px);
+
+        justify-content: center;
+        gap: 14px;
+
+        padding: 5px 0 0;
+    }
+
+    .articlePage .spotlightFeatureHeader
+    {
+        min-height: 30px;
+    }
+
+    .articlePage .spotlightFeatureEyebrow
+    {
+        font-size: 9px;
+        letter-spacing: 1.2px;
+    }
+
+    .articlePage .spotlightCard
+    {
+        grid-template-columns: 1fr;
+        min-height: 0;
+
+        border-radius: 20px;
+    }
+
+    .articlePage .spotlightImage
+    {
+        min-height: 250px;
+        aspect-ratio: 16 / 10;
+    }
+
+    .articlePage .spotlightImageBadge
+    {
+        bottom: 15px;
+        left: 16px;
+
+        min-height: 29px;
+        padding-inline: 12px;
+
+        font-size: 9px;
+    }
+
+    .articlePage .spotlightContent
+    {
+        padding: 24px 22px 27px;
+    }
+
+    .articlePage .spotlightContent h2
+    {
+        margin-top: 16px;
+        font-size: 26px;
+        letter-spacing: -0.8px;
+    }
+
+    .articlePage .spotlightContent > p
+    {
+        margin: 14px 0 22px;
+        font-size: 13px;
+    }
+
+    /* GALLERY */
+    .articlePage .gallerySection
+    {
+        padding: 45px 0 70px;
+    }
+
+    .articlePage .toolbar
+    {
+        grid-template-columns: 1fr;
+        gap: 11px;
+    }
+
+    .articlePage .searchBox
+    {
+        min-height: 59px;
+        padding-inline: 16px;
+        border-radius: 14px;
+    }
+
+    .articlePage .searchBox input
+    {
+        font-size: 12px;
+    }
+
+    .articlePage .filterGroup
+    {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .articlePage .dropdownTrigger
+    {
+        min-height: 65px;
+        padding: 9px 10px 9px 12px;
+        border-radius: 14px;
+    }
+
+    .articlePage .dropdownLabel
+    {
+        font-size: 8px;
+        letter-spacing: 0.5px;
+    }
+
+    .articlePage .dropdownTriggerContent strong
+    {
+        font-size: 11px;
+    }
+
+    .articlePage .dropdownChevron
+    {
+        width: 27px;
+        height: 27px;
+        flex-basis: 27px;
+    }
+
+    .articlePage .dropdownMenu
+    {
+        min-width: 0;
+        max-height: 260px;
+    }
+
+    .articlePage .dropdownOption
+    {
+        min-height: 41px;
+        font-size: 11px;
+    }
+
+    .articlePage .galleryInfo
+    {
+        min-height: 42px;
+        margin: 8px 0 14px;
+        font-size: 10px;
+    }
+
+    .articlePage .resetFilters
+    {
+        font-size: 9px;
+    }
+
+    .articlePage .articleGrid
+    {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .articlePage .cardImage
+    {
+        aspect-ratio: 16 / 9;
+    }
+
+    .articlePage .cardContent
+    {
+        padding: 20px 20px 19px;
+    }
+
+    .articlePage .cardContent h2
+    {
+        font-size: 18px;
+    }
+
+    .articlePage .cardContent > p
+    {
+        min-height: 0;
+        margin-bottom: 20px;
+    }
+
+    .articlePage .emptyState
+    {
+        min-height: 300px;
+        padding: 35px 19px;
+    }
+}
+
+/* ---------------------------------------------------------
+   11. SMALL MOBILE
+--------------------------------------------------------- */
+
+@media (max-width: 380px)
+{
+    .articlePage .articleContainer
+    {
+        width: calc(100% - 32px);
+    }
+
+    .articlePage .spotlightIntroTitle
+    {
+        font-size: clamp(48px, 12.5vw, 58px);
+    }
+
+    .articlePage .spotlightCoco
+    {
+        width: 165px;
+        right: -15px;
+    }
+
+    .articlePage .spotlightCarousel,
+    .articlePage .spotlightSlide,
+    .articlePage .spotlightFeatureSlide
+    {
+        min-height: calc(100svh - 167px);
+    }
+
+    .articlePage .spotlightImage
+    {
+        min-height: 220px;
+    }
+
+    .articlePage .spotlightContent
+    {
+        padding: 21px;
+    }
+
+    .articlePage .filterGroup
+    {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   12. REDUCED MOTION
+--------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce)
+{
+    .articlePage *,
+    .articlePage *::before,
+    .articlePage *::after
+    {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
