@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import SiteSelect from "@/components/site-select";
 import {
   isAdminAnalyticsSummary,
   type AdminAnalyticsSummary,
@@ -489,7 +490,7 @@ function AdminDashboardContent({ username }: { username: string }) {
                 <div className="admin-editor-card">
                   <div className="admin-editor-topline"><strong>MATERI {String(activeLesson.number).padStart(2, "0")} / {activeLesson.category}</strong></div>
                   <div className="admin-form-grid">
-                    <label><span>Label/Kategori</span><select value={activeLesson.category} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, category: event.target.value } : item) }))}><option>{activeLesson.category}</option><option>Pengenalan</option><option>Penangkapan</option><option>Pemanfaatan</option><option>Penyimpanan</option></select></label>
+                    <div className="admin-form-select"><span>Label/Kategori</span><SiteSelect ariaLabel="Label/Kategori" value={activeLesson.category} options={Array.from(new Set([activeLesson.category, "Pengenalan", "Penangkapan", "Pemanfaatan", "Penyimpanan"])).map((category) => ({ value: category, label: category }))} onChange={(category) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, category } : item) }))} /></div>
                     <label><span>Jabatan/Kode</span><input value={activeLesson.slug} readOnly /></label>
                     <label><span>Judul Materi</span><input value={activeLesson.title} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, title: event.target.value } : item) }))} /></label>
                     <label><span>Durasi</span><input value={activeLesson.duration} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, duration: event.target.value } : item) }))} /></label>
@@ -528,8 +529,8 @@ function AdminDashboardContent({ username }: { username: string }) {
                   <div className="admin-form-grid">
                     <label><span>Judul File</span><input value={activeResource.title} onChange={(event) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, title: event.target.value } : item) }))} /></label>
                     <label><span>Nama Berkas</span><input value={activeResource.filename} onChange={(event) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, filename: event.target.value } : item) }))} /></label>
-                    <label><span>Kategori</span><select value={activeResource.category} onChange={(event) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, category: event.target.value as ResourceCategory } : item) }))}><option value="modul">Modul</option><option value="infografik">Infografik</option><option value="video">Video</option></select></label>
-                    <label><span>Format</span><select value={activeResource.format} onChange={(event) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, format: event.target.value as ResourceFormat } : item) }))}><option value="pdf">PDF</option><option value="ppt">PPT</option><option value="mp4">MP4</option></select></label>
+                    <div className="admin-form-select"><span>Kategori</span><SiteSelect ariaLabel="Kategori materi" value={activeResource.category} options={[{ value: "modul", label: "Modul" }, { value: "infografik", label: "Infografik" }, { value: "video", label: "Video" }]} onChange={(category) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, category: category as ResourceCategory } : item) }))} /></div>
+                    <div className="admin-form-select"><span>Format</span><SiteSelect ariaLabel="Format file" value={activeResource.format} options={[{ value: "pdf", label: "PDF" }, { value: "ppt", label: "PPT" }, { value: "mp4", label: "MP4" }]} onChange={(format) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, format: format as ResourceFormat } : item) }))} /></div>
                     <label className="full"><span>Deskripsi</span><textarea rows={4} value={activeResource.description} onChange={(event) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, description: event.target.value } : item) }))} /></label>
                     <label className="full"><span>Kata kunci/topik pencarian</span><input value={activeResource.topics} onChange={(event) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, topics: event.target.value } : item) }))} /></label>
                   </div>
@@ -573,16 +574,33 @@ function AdminDashboardContent({ username }: { username: string }) {
               </form>
             </aside>
             <div className="admin-question-editor">
+              <section className="admin-editor-card admin-quiz-settings-card">
+                <div>
+                  <h2>Pengaturan Uji Pemahaman</h2>
+                  <p>Atur apakah urutan pilihan jawaban diacak untuk semua peserta.</p>
+                </div>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={content.randomizeAnswers ?? false}
+                    onChange={(event) => setContent((current) => ({
+                      ...current,
+                      randomizeAnswers: event.target.checked,
+                    }))}
+                  />
+                  <span>Acak urutan pilihan jawaban</span>
+                </label>
+                <button type="button" className="admin-button primary" onClick={save}>Simpan Pengaturan</button>
+              </section>
               {activeQuestion && (
                 <>
                   <div className="admin-card-heading"><div><span>{categoryLabels.get(activeQuestion.category) ?? "Tanpa kategori"}</span><h2>Edit Soal</h2></div><b className="admin-live-badge">Draf aktif</b></div>
                   <div className="admin-editor-card">
                     <div className="admin-form-grid">
-                      <label><span>Kategori Materi</span><select value={activeQuestion.category} onChange={(event) => {
-                        const nextCategory = event.target.value;
+                      <div className="admin-form-select"><span>Kategori Materi</span><SiteSelect ariaLabel="Kategori Materi" value={activeQuestion.category} options={questionCategories.map((category) => ({ value: category.id, label: category.name }))} onChange={(nextCategory) => {
                         setQuestionCategory(nextCategory);
                         setContent((current) => ({ ...current, questions: current.questions.map((item, index) => index === questionIndex ? { ...item, category: nextCategory } : item) }));
-                      }}>{questionCategories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
+                      }} /></div>
                       <label className="full"><span>Pertanyaan</span><textarea rows={3} value={activeQuestion.question} onChange={(event) => setContent((current) => ({ ...current, questions: current.questions.map((item, index) => index === questionIndex ? { ...item, question: event.target.value } : item) }))} /></label>
                     </div>
                     <div className="admin-options-editor">

@@ -488,6 +488,40 @@
   gap: 16px;
 }
 
+.admin-quiz-settings-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.admin-quiz-settings-card h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.admin-quiz-settings-card p {
+  margin: 0;
+  color: #78877d;
+  font-size: 11px;
+}
+
+.admin-quiz-settings-card label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #405d4c;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.admin-quiz-settings-card input {
+  width: 16px;
+  height: 16px;
+  accent-color: #287452;
+}
+
 .admin-content-heading {
   margin: 0;
   border: 1px solid #e0e9e2;
@@ -530,6 +564,7 @@
 }
 
 .admin-form-grid label,
+.admin-form-select,
 .admin-slide-fields label,
 .admin-takeaway,
 .admin-explanation,
@@ -541,6 +576,7 @@
 }
 
 .admin-form-grid label > span,
+.admin-form-select > span,
 .admin-slide-fields label > span,
 .admin-takeaway > span,
 .admin-explanation > span,
@@ -556,7 +592,6 @@
 }
 
 .admin-form-grid input,
-.admin-form-grid select,
 .admin-form-grid textarea,
 .admin-slide-fields input,
 .admin-slide-fields textarea,
@@ -990,6 +1025,7 @@ html[data-theme="dark"] .admin-metric > strong {
 
 html[data-theme="dark"] .admin-hero p,
 html[data-theme="dark"] .admin-card-heading p,
+html[data-theme="dark"] .admin-quiz-settings-card p,
 html[data-theme="dark"] .admin-table-card > p,
 html[data-theme="dark"] .admin-download-card > p,
 html[data-theme="dark"] .admin-empty {
@@ -997,10 +1033,10 @@ html[data-theme="dark"] .admin-empty {
 }
 
 html[data-theme="dark"] .admin-metric,
+html[data-theme="dark"] .admin-quiz-settings-card label,
 html[data-theme="dark"] .admin-mini-metrics > span,
 html[data-theme="dark"] .admin-button.secondary,
 html[data-theme="dark"] .admin-form-grid input,
-html[data-theme="dark"] .admin-form-grid select,
 html[data-theme="dark"] .admin-form-grid textarea,
 html[data-theme="dark"] .admin-slide-fields input,
 html[data-theme="dark"] .admin-slide-fields textarea,
@@ -1126,6 +1162,11 @@ html[data-theme="dark"] .admin-sidebar > button.active {
 
   .admin-upload-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-quiz-settings-card {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 

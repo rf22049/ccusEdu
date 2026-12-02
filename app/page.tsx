@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import SiteSelect from "@/components/site-select";
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 const ASSET = "/assets/homepage-carbon-journey";
 const IMAGES= "/images"
@@ -478,42 +479,42 @@ const projects = [
 const news = [
     {
         number: "01",
-        category: "DASAR CCS",
-        title: "CCS dan Perannya dalam Mendorong Masa Depan Rendah Karbon",
-        description: "Mengenal peran CCS dalam mempercepat transisi menuju emisi rendah.",
-        href: "/belajar-ccs",
+        category: "LINGKUNGAN",
+        title: "Mengapa Pengurangan Emisi Karbon Penting?",
+        description: "Mengenal hubungan emisi karbon, perubahan iklim, dan pentingnya pengembangan teknologi rendah karbon.",
+        href: "/artikel/6",
         visual: "earth",
     },
     {
         number: "02",
         category: "TEKNOLOGI",
-        title: "Teknologi Penangkapan Karbon untuk Sektor Industri",
-        description: "Mengenal teknologi penangkapan CO₂ dari proses industri.",
-        href: "/belajar-ccs/carbon-capture",
+        title: "Mengenal Teknologi Penangkapan Karbon untuk Sektor Industri",
+        description: "Bagaimana teknologi Carbon Capture membantu mengurangi emisi karbon dari berbagai aktivitas industri.",
+        href: "/artikel/1",
         visual: "industry",
     },
     {
         number: "03",
         category: "LINGKUNGAN",
         title: "Penyimpanan Karbon sebagai Bagian dari Solusi Iklim",
-        description: "Memahami penyimpanan karbon untuk solusi iklim jangka panjang.",
-        href: "/belajar-ccs",
+        description: "Memahami bagaimana karbon disimpan jauh di bawah permukaan bumi untuk mendukung pengurangan emisi.",
+        href: "/artikel/2",
         visual: "leaf",
     },
     {
         number: "04",
         category: "PEMANFAATAN",
-        title: "Pemanfaatan CO₂: Mengubah Emisi Menjadi Produk Bernilai",
-        description: "Mengolah CO₂ menjadi bahan dan produk yang bermanfaat.",
-        href: "/belajar-ccs",
+        title: "Pemanfaatan CO₂ untuk Menghasilkan Produk Bernilai",
+        description: "Mengenal berbagai peluang pemanfaatan karbon dalam proses industri dan pengembangan teknologi.",
+        href: "/artikel/4",
         visual: "molecule",
     },
     {
         number: "05",
         category: "MASA DEPAN",
-        title: "Peluang Pengembangan Teknologi CCS di Indonesia",
-        description: "Melihat peluang CCS untuk masa depan energi yang lebih bersih.",
-        href: "/belajar-ccs",
+        title: "Perkembangan Proyek CCS di Berbagai Negara",
+        description: "Menjelajahi penerapan teknologi penangkapan dan penyimpanan karbon di berbagai belahan dunia.",
+        href: "/artikel/5",
         visual: "future",
     },
 ];
@@ -1083,32 +1084,26 @@ export default function Home()
                             {/* STORAGE CAPACITY */}
                             <div className="lab-control-group">
 
-                                <label htmlFor="storage-capacity">
+                                <span className="lab-control-label">
                                     Kapasitas Penyimpanan
-                                </label>
+                                </span>
 
-                                <select id="storage-capacity" value={storageCapacity} onChange={(event) =>
+                                <SiteSelect
+                                    ariaLabel="Kapasitas Penyimpanan"
+                                    value={storageCapacity}
+                                    options={[
+                                        { value: "50", label: "50 ton CO₂ / hari" },
+                                        { value: "75", label: "75 ton CO₂ / hari" },
+                                        { value: "100", label: "100 ton CO₂ / hari" },
+                                        { value: "125", label: "125 ton CO₂ / hari" },
+                                    ]}
+                                    onChange={(nextCapacity) =>
                                 {
-                                    setStorageCapacity(event.target.value);
+                                    setStorageCapacity(nextCapacity);
                                     setSimulationResult(null);
                                     setSimulationRun(0);
-                                }}>
-                                    <option value="50">
-                                        50 ton CO₂ / hari
-                                    </option>
-
-                                    <option value="75">
-                                        75 ton CO₂ / hari
-                                    </option>
-
-                                    <option value="100">
-                                        100 ton CO₂ / hari
-                                    </option>
-
-                                    <option value="125">
-                                        125 ton CO₂ / hari
-                                    </option>
-                                </select>
+                                }}
+                                />
 
                                 <p>
                                     Menentukan batas kapasitas CO₂ yang
@@ -1955,15 +1950,17 @@ export default function Home()
                             : "Geser untuk membaca berita lainnya."}
                     </span>
 
-                    <button type="button" className="news-explore-button" onClick={() => moveNews(1)}>
-                        <span>
-                            Jelajahi berita
-                        </span>
-
-                        <span className="news-explore-arrow">
-                            <ArrowIcon size={16} />
-                        </span>
-                    </button>
+                    <div className="news-footer-actions">
+                        <button type="button" className="news-explore-button" onClick={() => moveNews(1)}>
+                            <span>Berita berikutnya</span>
+                            <span className="news-explore-arrow">
+                                <ArrowIcon size={16} />
+                            </span>
+                        </button>
+                        <Link className="news-archive-link" href="/artikel">
+                            Semua berita <ArrowIcon size={16} />
+                        </Link>
+                    </div>
                 </div>
             </div>
         </section>

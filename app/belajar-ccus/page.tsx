@@ -22,6 +22,10 @@ const materialIllustrations: Record<string, string> = {
 const DEFAULT_MATERIAL_IMAGE =
     "/images/ccus_edu_asset_library/ccus_process_nature/ccus_process_nature_01.png";
 
+function toCcsLabel(value: string) {
+    return value.replace(/\bCCUS\b/g, "CCS");
+}
+
 export default function LearningIndexPage()
 {
     const { lessons } = useSiteContent();
@@ -51,17 +55,17 @@ export default function LearningIndexPage()
                 <div className="container learn-hero-inner">
                     <div className="learn-hero-copy">
                         <span className="section-kicker green-kicker">
-                            BELAJAR CCUS
+                            BELAJAR CCS
                         </span>
 
                         <h1>
-                            Pahami CCUS
+                            Pahami CCS
                             <br />
                             Langkah demi Langkah
                         </h1>
 
                         <p>
-                            Pelajari konsep, proses, teknologi, dan penerapan CCUS melalui
+                            Pelajari konsep, proses, teknologi, dan penerapan CCS melalui
                             materi yang tersusun sistematis dan interaktif.
                         </p>
 
@@ -77,7 +81,7 @@ export default function LearningIndexPage()
 
                         <Image
                             src="/images/ccus_edu_asset_library/coco_game_education/coco_game_education_01.png"
-                            alt="Coco sedang belajar CCUS"
+                            alt="Coco sedang belajar CCS"
                             width={210}
                             height={210}
                             loading="eager"
@@ -118,7 +122,7 @@ export default function LearningIndexPage()
                                         {isCompleted ? "✓" : "◉"}
                                     </span>
 
-                                    {material.short_title}
+                                    {toCcsLabel(material.short_title)}
                                 </a>
                             );
                         })}
@@ -131,7 +135,7 @@ export default function LearningIndexPage()
                                     DAFTAR MATERI
                                 </span>
 
-                                <h2>Materi Belajar CCUS</h2>
+                                <h2>Materi Belajar CCS</h2>
 
                                 <p>
                                     Pilih materi yang ingin kamu pelajari. Seluruh materi tersedia
@@ -171,7 +175,7 @@ export default function LearningIndexPage()
                                                 materialIllustrations[material.slug] ??
                                                 DEFAULT_MATERIAL_IMAGE
                                             }
-                                            alt={`Ilustrasi ${material.title}`}
+                                            alt={`Ilustrasi ${toCcsLabel(material.title)}`}
                                             width={640}
                                             height={360}
                                         />
@@ -189,8 +193,8 @@ export default function LearningIndexPage()
                                                 )}
                                             </span>
 
-                                            <h3>{material.title}</h3>
-                                            <p>{material.description}</p>
+                                            <h3>{toCcsLabel(material.title)}</h3>
+                                            <p>{toCcsLabel(material.description)}</p>
 
                                             <Link
                                                 href={`/belajar-ccus/${material.slug}`}

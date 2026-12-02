@@ -30,7 +30,7 @@ function getServerThemeSnapshot(): Theme {
 
 const links = [
   { href: "/#beranda", label: "Beranda", active: (path: string) => path === "/" },
-  { href: "/belajar-ccus", label: "Belajar CCUS", active: (path: string) => path.startsWith("/belajar-ccus") },
+  { href: "/belajar-ccus", label: "Belajar CCS", active: (path: string) => path.startsWith("/belajar-ccus") },
   { href: "/materi-modul", label: "Materi & Modul", active: (path: string) => path.startsWith("/materi-modul") },
   { href: "/artikel", label: "Berita", active: (path: string) => path.startsWith("/artikel"), },
   { href: "/#game", label: "Game & Kuis", active: () => false },

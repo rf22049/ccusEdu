@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
+import SiteSelect from "@/components/site-select";
 import { recordResourceDownload } from "@/lib/analytics";
 import { getResourceFile } from "@/lib/resource-files";
 import {
+  type DownloadableMaterial,
   type ResourceCategory,
   type ResourceFormat,
 } from "@/lib/site-content";
@@ -20,6 +22,16 @@ const formats: Record<ResourceFormat, string> = {
   pdf: "PDF",
   ppt: "PPT",
   mp4: "MP4",
+};
+
+const staticModuleResource: DownloadableMaterial = {
+  slug: "modul-dasar-ccus",
+  title: "Modul Dasar CCS 2026",
+  description: "Materi pembelajaran dasar tentang penangkapan dan penyimpanan karbon (CCS).",
+  category: "modul",
+  format: "pdf",
+  topics: "carbon capture storage ccs konsep dasar emisi karbon",
+  filename: "Uperaisal 2026 Modul CCS-1.pdf",
 };
 
 export default function MaterialsPage() {
@@ -54,14 +66,28 @@ export default function MaterialsPage() {
       cancelled = true;
     };
   }, [resources]);
+  const availableResources = useMemo(() => {
+    const savedModule = resources.find((resource) => resource.slug === staticModuleResource.slug);
+    const moduleResource = savedModule
+      ? { ...savedModule, ...staticModuleResource }
+      : staticModuleResource;
+    const otherAvailableResources = resources.filter((resource) => (
+      resource.slug !== staticModuleResource.slug
+      && (
+        Boolean(uploadedFiles[resource.slug])
+        || !resource.filename.toLocaleLowerCase("id").includes("placeholder")
+      )
+    ));
+    return [moduleResource, ...otherAvailableResources];
+  }, [resources, uploadedFiles]);
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("id");
-    return resources.filter((material) => (
+    return availableResources.filter((material) => (
       (category === "all" || material.category === category)
       && (format === "all" || material.format === format)
       && `${material.title} ${material.description} ${material.topics}`.toLocaleLowerCase("id").includes(term)
     ));
-  }, [category, format, resources, search]);
+  }, [availableResources, category, format, search]);
 
   return (
     <main className="materials-page" data-materials-page>
@@ -71,7 +97,7 @@ export default function MaterialsPage() {
             <span className="materials-kicker">PUSAT UNDUHAN</span>
             <h1>Materi &amp; Modul</h1>
             <p>
-              Akses berbagai bahan belajar CCUS dalam beragam format, siap
+              Akses materi pembelajaran CCS dalam beragam format, siap
               diunduh dan dipelajari kapan saja.
             </p>
           </div>
@@ -85,7 +111,7 @@ export default function MaterialsPage() {
           </div>
         </header>
 
-        <section className="materials-catalog" aria-label="Katalog materi CCUS">
+        <section className="materials-catalog" aria-label="Katalog materi CCS">
           <div className="materials-toolbar">
             <label className="materials-search">
               <span className="sr-only">Cari materi</span>
@@ -101,27 +127,35 @@ export default function MaterialsPage() {
                 onChange={(event) => setSearch(event.target.value)}
               />
             </label>
-            <label className="materials-filter">
-              <span className="sr-only">Filter kategori</span>
-              <select value={category} onChange={(event) => setCategory(event.target.value)}>
-                <option value="all">Semua Kategori</option>
-                {Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </label>
-            <label className="materials-filter">
-              <span className="sr-only">Filter format</span>
-              <select value={format} onChange={(event) => setFormat(event.target.value)}>
-                <option value="all">Semua Format</option>
-                {Object.entries(formats).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </label>
+            <div className="materials-filter">
+              <SiteSelect
+                ariaLabel="Filter kategori"
+                value={category}
+                options={[
+                  { value: "all", label: "Semua Kategori" },
+                  ...Object.entries(categories).map(([value, label]) => ({ value, label })),
+                ]}
+                onChange={setCategory}
+              />
+            </div>
+            <div className="materials-filter">
+              <SiteSelect
+                ariaLabel="Filter format"
+                value={format}
+                options={[
+                  { value: "all", label: "Semua Format" },
+                  ...Object.entries(formats).map(([value, label]) => ({ value, label })),
+                ]}
+                onChange={setFormat}
+              />
+            </div>
           </div>
-          <p className="materials-placeholder-notice" role="note">
-            File yang diunggah admin tersedia untuk semua pengguna. Materi tanpa unggahan tetap menggunakan file placeholder.
+          <p className="materials-info-notice" role="note">
+            Materi yang tersedia dapat diunduh langsung. Berkas yang diunggah admin juga tampil di sini.
           </p>
-          {fileError && <p className="materials-placeholder-notice" role="alert">{fileError}</p>}
+          {fileError && <p className="materials-info-notice" role="alert">{fileError}</p>}
           <p className="materials-result-count" aria-live="polite">
-            Menampilkan {filtered.length} dari {resources.length} materi
+            Menampilkan {filtered.length} dari {availableResources.length} materi
           </p>
           <div className="materials-grid">
             {filtered.map((material) => (
@@ -163,15 +197,17 @@ export default function MaterialsPage() {
                 <div className="material-card-body">
                   <div className="material-card-meta">
                     <span className="material-category-badge">{categories[material.category]}</span>
-                    <span className={`material-placeholder-badge${uploadedFiles[material.slug] ? " is-uploaded" : ""}`}>{uploadedFiles[material.slug] ? "Diunggah" : "Placeholder"}</span>
+                    <span className={`material-availability-badge${uploadedFiles[material.slug] ? " is-uploaded" : ""}`}>
+                      {uploadedFiles[material.slug] ? "Diunggah" : "Tersedia"}
+                    </span>
                   </div>
                   <h2>{material.title}</h2>
                   <p>{material.description}</p>
                   <div className="material-card-footer">
-                    <span className="material-file-note">{uploadedFiles[material.slug]?.name ?? "File placeholder"}</span>
+                    <span className="material-file-note">{uploadedFiles[material.slug]?.name ?? material.filename}</span>
                     <a
                       className="material-download-button"
-                      href={uploadedFiles[material.slug]?.url ?? `/downloads/materials/${material.filename}`}
+                      href={uploadedFiles[material.slug]?.url ?? `/downloads/materials/${encodeURIComponent(material.filename)}`}
                       download={uploadedFiles[material.slug]?.name ?? material.filename}
                       aria-label={`Unduh ${material.title}`}
                       onClick={() => recordResourceDownload(material.slug)}

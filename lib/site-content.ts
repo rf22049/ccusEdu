@@ -32,6 +32,7 @@ export type SiteContent = {
   resources: DownloadableMaterial[];
   questions: QuizQuestion[];
   questionCategories: QuestionCategory[];
+  randomizeAnswers?: boolean;
 };
 
 const defaultQuestionCategories: QuestionCategory[] = [
@@ -42,33 +43,16 @@ const defaultQuestionCategories: QuestionCategory[] = [
 const defaultSiteContent: SiteContent = {
   lessons: learningMaterials,
   questionCategories: defaultQuestionCategories,
+  randomizeAnswers: false,
   resources: [
     {
       slug: "modul-dasar-ccus",
-      title: "Modul Dasar CCUS",
-      description: "Pengenalan tentang konsep, proses, dan manfaat CCUS.",
+      title: "Modul Dasar CCS 2026",
+      description: "Materi pembelajaran dasar tentang penangkapan dan penyimpanan karbon (CCS).",
       category: "modul",
       format: "pdf",
-      topics: "carbon capture utilization storage konsep dasar emisi karbon",
-      filename: "modul-dasar-ccus-placeholder.txt",
-    },
-    {
-      slug: "infografik-proses-ccus",
-      title: "Infografik Proses CCUS",
-      description: "Visualisasi ringkas tahapan Capture–Utilization–Storage.",
-      category: "infografik",
-      format: "ppt",
-      topics: "capture utilization storage penangkapan pemanfaatan penyimpanan",
-      filename: "infografik-proses-ccus-placeholder.txt",
-    },
-    {
-      slug: "video-ccus-kehidupan-nyata",
-      title: "Video: CCUS dalam Kehidupan Nyata",
-      description: "Penjelasan penerapan CCUS di industri secara sederhana.",
-      category: "video",
-      format: "mp4",
-      topics: "industri penerapan studi kasus teknologi",
-      filename: "video-ccus-kehidupan-nyata-placeholder.txt",
+      topics: "carbon capture storage ccs konsep dasar emisi karbon",
+      filename: "Uperaisal 2026 Modul CCS-1.pdf",
     },
   ],
   questions: [
@@ -215,7 +199,8 @@ function isStoredSiteContent(value: unknown): value is StoredSiteContent {
     && value.questions.every(isQuestion)
     && (value.questionCategories === undefined
       || (Array.isArray(value.questionCategories)
-        && value.questionCategories.every(isQuestionCategory)));
+        && value.questionCategories.every(isQuestionCategory)))
+    && (value.randomizeAnswers === undefined || typeof value.randomizeAnswers === "boolean");
 }
 
 export function isSiteContent(value: unknown): value is SiteContent {

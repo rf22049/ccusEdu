@@ -45,7 +45,9 @@ logout.
 
 The admin area is at `/admin`. It requires the generated credentials and a
 configured database. Admin content writes, resets, file uploads, analytics, and
-session management are checked on the server. Uploaded PDF, PPT/PPTX, and MP4
+session management are checked on the server. Answer-choice randomization is
+configured by the admin from the question bank; learners cannot change it.
+Uploaded PDF, PPT/PPTX, and MP4
 files are stored in MySQL (maximum 15 MB each). Analytics summaries cover
 the last 30 days and refresh every 30 seconds; they contain pseudonymous browser
 IDs, not names or email addresses.
