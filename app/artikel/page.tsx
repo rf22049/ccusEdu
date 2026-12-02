@@ -9,7 +9,6 @@ import {
     useCallback,
     useEffect,
     useMemo,
-    useRef,
     useState,
     type TransitionEvent as ReactTransitionEvent,
     type MouseEvent as ReactMouseEvent,
@@ -26,140 +25,7 @@ import {
 import "../styles/article.css";
 import type { Article } from "./articles";
 
-type DropdownOption =
-{
-    value: string;
-    label: string;
-};
-
-type ArticleFilterDropdownProps =
-{
-    label: string;
-    value: string;
-    options: DropdownOption[];
-    onChange: (value: string) => void;
-};
-
-function ArticleFilterDropdown({
-    label,
-    value,
-    options,
-    onChange
-}: ArticleFilterDropdownProps)
-{
-    const [isOpen, setIsOpen] = useState(false);
-    const dropdownRef = useRef<HTMLDivElement>(null);
-
-    const selectedOption = options.find(
-        (option) => option.value === value
-    );
-
-    useEffect(() =>
-    {
-        function handleOutsideClick(event: PointerEvent)
-        {
-            if (
-                dropdownRef.current &&
-                !dropdownRef.current.contains(event.target as Node)
-            )
-            {
-                setIsOpen(false);
-            }
-        }
-
-        function handleEscape(event: KeyboardEvent)
-        {
-            if (event.key === "Escape")
-            {
-                setIsOpen(false);
-            }
-        }
-
-        document.addEventListener("pointerdown", handleOutsideClick);
-        document.addEventListener("keydown", handleEscape);
-
-        return () =>
-        {
-            document.removeEventListener("pointerdown", handleOutsideClick);
-            document.removeEventListener("keydown", handleEscape);
-        };
-    }, []);
-
-    return (
-        <div
-            className={`articleDropdown${isOpen ? " is-open" : ""}`}
-            ref={dropdownRef}
-        >
-            <button
-                type="button"
-                className="dropdownTrigger"
-                onClick={() => setIsOpen((current) => !current)}
-                aria-expanded={isOpen}
-                aria-haspopup="listbox"
-            >
-                <span className="dropdownTriggerContent">
-                    <span className="dropdownLabel">
-                        {label}
-                    </span>
-
-                    <strong>
-                        {selectedOption?.label ?? "Pilih"}
-                    </strong>
-                </span>
-
-                <span className="dropdownChevron" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path
-                            d="M6 9L12 15L18 9"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        />
-                    </svg>
-                </span>
-            </button>
-
-            {isOpen && (
-                <div
-                    className="dropdownMenu"
-                    role="listbox"
-                    aria-label={label}
-                >
-                    {options.map((option) =>
-                    {
-                        const isSelected = option.value === value;
-
-                        return (
-                            <button
-                                key={option.value}
-                                type="button"
-                                role="option"
-                                aria-selected={isSelected}
-                                className={`dropdownOption${isSelected ? " is-selected" : ""}`}
-                                onClick={() =>
-                                {
-                                    onChange(option.value);
-                                    setIsOpen(false);
-                                }}
-                            >
-                                <span>
-                                    {option.label}
-                                </span>
-
-                                <span className="dropdownCheck">
-                                    {isSelected ? "✓" : ""}
-                                </span>
-                            </button>
-                        );
-                    })}
-                </div>
-            )}
-        </div>
-    );
-}
-
-const sortOptions: DropdownOption[] = [
+const sortOptions: SiteSelectOption[] = [
     {
         value: "newest",
         label: "Terbaru"
@@ -174,7 +40,7 @@ const sortOptions: DropdownOption[] = [
     }
 ];
 
-const categoryOptions: DropdownOption[] = articleCategories.map(
+const categoryOptions: SiteSelectOption[] = articleCategories.map(
     (category) => ({
         value: category,
         label: category
@@ -913,18 +779,20 @@ function handleSpotlightKeyDown(
 
                         <div className="filterGroup">
 
-                            <ArticleFilterDropdown
+                            <SiteSelect
                                 label="Urutkan berdasarkan"
                                 value={sort}
                                 options={sortOptions}
                                 onChange={setSort}
+                                className="articleDropdown"
                             />
 
-                            <ArticleFilterDropdown
+                            <SiteSelect
                                 label="Kategori berita"
                                 value={category}
                                 options={categoryOptions}
                                 onChange={setCategory}
+                                className="articleDropdown"
                             />
 
                         </div>

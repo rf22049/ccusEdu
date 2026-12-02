@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import type { LearningMaterial } from "@/lib/materials";
-import { useSiteContent } from "@/lib/site-content";
+import { useSiteContent } from "@/lib/use-site-content";
 import {
     getProgressSnapshot,
     getServerProgressSnapshot,

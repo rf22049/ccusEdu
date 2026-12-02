@@ -90,12 +90,12 @@
     min-width: 0;
     min-height: 43px;
     align-items: center;
-    border: 1px solid #d5e4d8;
-    border-radius: 11px;
-    background: #fff;
 }
 
 .materials-search {
+    border: 1px solid #d5e4d8;
+    border-radius: 11px;
+    background: #fff;
     gap: 9px;
     padding: 0 12px;
 }
@@ -107,8 +107,7 @@
     color: #557467;
 }
 
-.materials-search input,
-.materials-filter select {
+.materials-search input {
     width: 100%;
     min-width: 0;
     height: 41px;
@@ -125,20 +124,15 @@
 }
 
 .materials-filter {
-    padding: 0 10px 0 12px;
+    padding: 0;
 }
 
-.materials-filter select {
-    cursor: pointer;
-}
-
-.materials-search:focus-within,
-.materials-filter:focus-within {
+.materials-search:focus-within {
     border-color: #16815d;
     box-shadow: 0 0 0 3px rgba(38, 142, 92, .13);
 }
 
-.materials-placeholder-notice {
+.materials-info-notice {
     margin: 10px 1px 14px;
     color: #61776b;
     font-size: 10px;
@@ -284,7 +278,7 @@
 }
 
 .material-category-badge,
-.material-placeholder-badge {
+.material-availability-badge {
     display: inline-flex;
     align-items: center;
     padding: 4px 7px;
@@ -295,12 +289,7 @@
     font-weight: 800;
 }
 
-.material-placeholder-badge {
-    color: #88641a;
-    background: #fff3d4;
-}
-
-.material-placeholder-badge.is-uploaded {
+.material-availability-badge {
     color: #17684d;
     background: #dcefe1;
 }
@@ -393,7 +382,7 @@ html[data-theme="dark"] .material-card-body h2 {
 }
 
 html[data-theme="dark"] .materials-heading p,
-html[data-theme="dark"] .materials-placeholder-notice,
+html[data-theme="dark"] .materials-info-notice,
 html[data-theme="dark"] .materials-result-count,
 html[data-theme="dark"] .material-card-body > p,
 html[data-theme="dark"] .material-file-note,
@@ -406,15 +395,13 @@ html[data-theme="dark"] .materials-catalog {
     background: rgba(23, 55, 47, .96);
 }
 
-html[data-theme="dark"] .materials-search,
-html[data-theme="dark"] .materials-filter {
+html[data-theme="dark"] .materials-search {
     border-color: #365d4d;
     background: #1c4035;
 }
 
 html[data-theme="dark"] .materials-search svg,
-html[data-theme="dark"] .materials-search input,
-html[data-theme="dark"] .materials-filter select {
+html[data-theme="dark"] .materials-search input {
     color: #e8f5ee;
 }
 
@@ -442,12 +429,7 @@ html[data-theme="dark"] .material-category-badge {
     background: #285342;
 }
 
-html[data-theme="dark"] .material-placeholder-badge {
-    color: #f2d794;
-    background: #55482b;
-}
-
-html[data-theme="dark"] .material-placeholder-badge.is-uploaded {
+html[data-theme="dark"] .material-availability-badge {
     color: #c8efd5;
     background: #285342;
 }
@@ -527,7 +509,7 @@ html[data-theme="dark"] .material-card-footer {
     }
 
     .material-category-badge,
-    .material-placeholder-badge {
+    .material-availability-badge {
         padding: 4px 5px;
         font-size: 8px;
     }

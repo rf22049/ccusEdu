@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
+import SiteSelect from "@/components/site-select";
 import { recordQuizResult } from "@/lib/analytics";
-import { useSiteContent, type QuizQuestion } from "@/lib/site-content";
+import type { QuizQuestion } from "@/lib/site-content";
+import { useSiteContent } from "@/lib/use-site-content";
 
 type QuizMode = "practice" | "evaluation";
 
@@ -11,13 +13,16 @@ export default function Quiz() {
   const [category, setCategory] = useState("all");
   const [count, setCount] = useState(5);
   const [mode, setMode] = useState<QuizMode>("practice");
-  const [randomizeAnswers, setRandomizeAnswers] = useState(false);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [current, setCurrent] = useState(0);
   const [finished, setFinished] = useState(false);
   const [showReview, setShowReview] = useState(false);
-  const { questions: questionBank, questionCategories } = useSiteContent();
+  const {
+    questions: questionBank,
+    questionCategories,
+    randomizeAnswers = false,
+  } = useSiteContent();
 
   const available = useMemo(
     () => questionBank.filter((question) => category === "all" || question.category === category),
@@ -57,7 +62,6 @@ export default function Quiz() {
     setCategory("all");
     setCount(5);
     setMode("practice");
-    setRandomizeAnswers(false);
     setFinished(false);
     setQuestions([]);
     setAnswers([]);
@@ -90,26 +94,37 @@ export default function Quiz() {
             <form onSubmit={startQuiz}>
               <div className="quiz-settings">
                 <div className="quiz-fields">
-                  <label className="quiz-field">
+                  <div className="quiz-field">
                     <span>Pilih Kategori Materi</span>
-                    <select value={category} onChange={(event) => {
-                      setCategory(event.target.value);
-                      if (event.target.value !== "all") setCount(5);
-                    }}>
-                      <option value="all">Semua Materi</option>
-                      {questionCategories.map((questionCategory) => (
-                        <option value={questionCategory.id} key={questionCategory.id}>{questionCategory.name}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="quiz-field">
+                    <SiteSelect
+                      ariaLabel="Pilih Kategori Materi"
+                      value={category}
+                      options={[
+                        { value: "all", label: "Semua Materi" },
+                        ...questionCategories.map((questionCategory) => ({
+                          value: questionCategory.id,
+                          label: questionCategory.name,
+                        })),
+                      ]}
+                      onChange={(nextCategory) => {
+                        setCategory(nextCategory);
+                        if (nextCategory !== "all") setCount(5);
+                      }}
+                    />
+                  </div>
+                  <div className="quiz-field">
                     <span>Jumlah Soal</span>
-                    <select value={count} onChange={(event) => setCount(Number(event.target.value))}>
-                      <option value={5}>5 Soal</option>
-                      <option value={10} disabled={available.length < 10}>10 Soal</option>
-                    </select>
+                    <SiteSelect
+                      ariaLabel="Jumlah Soal"
+                      value={String(count)}
+                      options={[
+                        { value: "5", label: "5 Soal" },
+                        { value: "10", label: "10 Soal", disabled: available.length < 10 },
+                      ]}
+                      onChange={(nextCount) => setCount(Number(nextCount))}
+                    />
                     {available.length < count && <small>Hanya {available.length} soal tersedia. Semua soal yang tersedia akan digunakan.</small>}
-                  </label>
+                  </div>
                 </div>
                 <fieldset className="quiz-mode">
                   <legend>Mode</legend>
@@ -125,14 +140,6 @@ export default function Quiz() {
                   </label>
                 </fieldset>
               </div>
-              <label className="quiz-randomize-option">
-                <input
-                  type="checkbox"
-                  checked={randomizeAnswers}
-                  onChange={(event) => setRandomizeAnswers(event.target.checked)}
-                />
-                <span>Acak urutan pilihan jawaban</span>
-              </label>
               <button className="quiz-button quiz-button-primary quiz-start-button" type="submit">
                 Mulai Ujian <span aria-hidden="true">→</span>
               </button>

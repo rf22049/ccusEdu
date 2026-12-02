@@ -1,4 +1,3 @@
-import { useMemo, useSyncExternalStore } from "react";
 import { learningMaterials, type LearningMaterial } from "@/lib/materials";
 
 export type ResourceCategory = "modul" | "infografik" | "video";
@@ -33,10 +32,8 @@ export type SiteContent = {
   resources: DownloadableMaterial[];
   questions: QuizQuestion[];
   questionCategories: QuestionCategory[];
+  randomizeAnswers?: boolean;
 };
-
-const CONTENT_STORAGE_KEY = "ccus-site-content-v1";
-const CONTENT_CHANGE_EVENT = "ccus-site-content-change";
 
 const defaultQuestionCategories: QuestionCategory[] = [
   { id: "basics", name: "Konsep Dasar CCUS" },
@@ -46,33 +43,16 @@ const defaultQuestionCategories: QuestionCategory[] = [
 const defaultSiteContent: SiteContent = {
   lessons: learningMaterials,
   questionCategories: defaultQuestionCategories,
+  randomizeAnswers: false,
   resources: [
     {
       slug: "modul-dasar-ccus",
-      title: "Modul Dasar CCUS",
-      description: "Pengenalan tentang konsep, proses, dan manfaat CCUS.",
+      title: "Modul Dasar CCS 2026",
+      description: "Materi pembelajaran dasar tentang penangkapan dan penyimpanan karbon (CCS).",
       category: "modul",
       format: "pdf",
-      topics: "carbon capture utilization storage konsep dasar emisi karbon",
-      filename: "modul-dasar-ccus-placeholder.txt",
-    },
-    {
-      slug: "infografik-proses-ccus",
-      title: "Infografik Proses CCUS",
-      description: "Visualisasi ringkas tahapan Capture–Utilization–Storage.",
-      category: "infografik",
-      format: "ppt",
-      topics: "capture utilization storage penangkapan pemanfaatan penyimpanan",
-      filename: "infografik-proses-ccus-placeholder.txt",
-    },
-    {
-      slug: "video-ccus-kehidupan-nyata",
-      title: "Video: CCUS dalam Kehidupan Nyata",
-      description: "Penjelasan penerapan CCUS di industri secara sederhana.",
-      category: "video",
-      format: "mp4",
-      topics: "industri penerapan studi kasus teknologi",
-      filename: "video-ccus-kehidupan-nyata-placeholder.txt",
+      topics: "carbon capture storage ccs konsep dasar emisi karbon",
+      filename: "Uperaisal 2026 Modul CCS-1.pdf",
     },
   ],
   questions: [
@@ -149,8 +129,6 @@ const defaultSiteContent: SiteContent = {
   ],
 };
 
-const defaultContentSnapshot = JSON.stringify(defaultSiteContent);
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -221,10 +199,11 @@ function isStoredSiteContent(value: unknown): value is StoredSiteContent {
     && value.questions.every(isQuestion)
     && (value.questionCategories === undefined
       || (Array.isArray(value.questionCategories)
-        && value.questionCategories.every(isQuestionCategory)));
+        && value.questionCategories.every(isQuestionCategory)))
+    && (value.randomizeAnswers === undefined || typeof value.randomizeAnswers === "boolean");
 }
 
-function isSiteContent(value: unknown): value is SiteContent {
+export function isSiteContent(value: unknown): value is SiteContent {
   if (!isStoredSiteContent(value) || !value.questionCategories) return false;
   const categoryIds = new Set(value.questionCategories.map((category) => category.id));
   return value.questionCategories.length > 0
@@ -232,75 +211,6 @@ function isSiteContent(value: unknown): value is SiteContent {
     && value.questions.every((question) => categoryIds.has(question.category));
 }
 
-function subscribeToContent(onChange: () => void) {
-  window.addEventListener(CONTENT_CHANGE_EVENT, onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener(CONTENT_CHANGE_EVENT, onChange);
-    window.removeEventListener("storage", onChange);
-  };
-}
-
-function getContentSnapshot() {
-  return window.localStorage.getItem(CONTENT_STORAGE_KEY) ?? defaultContentSnapshot;
-}
-
-function getServerContentSnapshot() {
-  return defaultContentSnapshot;
-}
-
-function parseContentSnapshot(snapshot: string): SiteContent {
-  try {
-    const parsed: unknown = JSON.parse(snapshot);
-    if (!isStoredSiteContent(parsed)) {
-      throw new Error("Struktur konten tersimpan tidak valid.");
-    }
-    const questionCategories = parsed.questionCategories?.length
-      ? parsed.questionCategories
-      : structuredClone(defaultQuestionCategories);
-    const categoryIds = new Set(questionCategories.map((category) => category.id));
-    const missingCategories = [...new Set(parsed.questions
-      .map((question) => question.category)
-      .filter((category) => !categoryIds.has(category)))];
-    return {
-      ...parsed,
-      questionCategories: [
-        ...questionCategories,
-        ...missingCategories.map((id) => ({ id, name: id })),
-      ],
-    };
-  } catch (error) {
-    console.error("Konten tersimpan tidak dapat dibaca; konten bawaan digunakan.", error);
-    return structuredClone(defaultSiteContent);
-  }
-}
-
-function notifyContentChanged() {
-  window.dispatchEvent(new Event(CONTENT_CHANGE_EVENT));
-}
-
-export function useSiteContent() {
-  const snapshot = useSyncExternalStore(
-    subscribeToContent,
-    getContentSnapshot,
-    getServerContentSnapshot,
-  );
-  return useMemo(() => parseContentSnapshot(snapshot), [snapshot]);
-}
-
 export function getDefaultSiteContent() {
   return structuredClone(defaultSiteContent);
-}
-
-export function saveSiteContent(content: SiteContent) {
-  if (!isSiteContent(content)) {
-    throw new Error("Periksa kembali konten sebelum menyimpan.");
-  }
-  window.localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(content));
-  notifyContentChanged();
-}
-
-export function resetSiteContent() {
-  window.localStorage.removeItem(CONTENT_STORAGE_KEY);
-  notifyContentChanged();
 }

@@ -1201,7 +1201,8 @@ CARBON LAB — INTERACTIVE SIMULATION
   gap: 10px;
               }
 
-              .lab-control-group label {
+              .lab-control-group label,
+              .lab-control-group .lab-control-label {
   display: block;
 
   color: #164767;
@@ -1253,7 +1254,7 @@ CARBON LAB — INTERACTIVE SIMULATION
   line-height: 1.6;
               }
 
-              .lab-control-group select {
+              .lab-control-group .site-select-trigger {
   width: 100%;
   min-height: 45px;
 
@@ -1274,7 +1275,7 @@ CARBON LAB — INTERACTIVE SIMULATION
   cursor: pointer;
               }
 
-              .lab-control-group select:focus-visible,
+              .lab-control-group .site-select-trigger:focus-visible,
               .lab-control-group input:focus-visible {
   outline: 3px solid rgba(22,133,197,.2);
   outline-offset: 3px;
@@ -3599,11 +3600,42 @@ GAME & COMPREHENSION CARDS
 
 .news-footer {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 15px;
     margin-top: 10px;
     color: #829ba7;
     font-size: 10px;
+}
+
+.news-footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.news-archive-link {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border: 1px solid #d1e8f0;
+    border-radius: 999px;
+    color: #0b679a;
+    background: rgba(255, 255, 255, .72);
+    font-size: 10px;
+    font-weight: 900;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.news-archive-link:hover {
+    transform: translateY(-2px);
+    border-color: #b8e64a;
+    color: #073b65;
+    background: #e7f6c7;
 }
 
 .news-explore-button {
@@ -3808,7 +3840,8 @@ html[data-theme="dark"] .lab-controls {
 }
 
 html[data-theme="dark"] .lab-controls-heading strong,
-html[data-theme="dark"] .lab-control-group label {
+html[data-theme="dark"] .lab-control-group label,
+html[data-theme="dark"] .lab-control-group .lab-control-label {
     color: #EAF6FC;
 }
 
@@ -3818,7 +3851,7 @@ html[data-theme="dark"] .lab-control-note p {
     color: #B0CAD7;
 }
 
-html[data-theme="dark"] .lab-control-group select {
+html[data-theme="dark"] .lab-control-group .site-select-trigger {
     border-color: #436B82;
     color: #EAF6FC;
     background: #102F47;
@@ -4022,6 +4055,18 @@ html[data-theme="dark"] .news-card-content > a {
 
 html[data-theme="dark"] .news-footer {
     color: #A8C2D0;
+}
+
+html[data-theme="dark"] .news-archive-link {
+    border-color: #365d70;
+    color: #b9e3f2;
+    background: #153f59;
+}
+
+html[data-theme="dark"] .news-archive-link:hover {
+    border-color: #b8e64a;
+    color: #082c48;
+    background: #b8e64a;
 }
 
 html[data-theme="dark"] .news-explore-button {

@@ -1,0 +1,687 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import SiteSelect from "@/components/site-select";
+import {
+  isAdminAnalyticsSummary,
+  type AdminAnalyticsSummary,
+} from "@/lib/analytics";
+import { deleteResourceFile, getResourceFile, saveResourceFile } from "@/lib/resource-files";
+import {
+  type QuizQuestion,
+  type ResourceCategory,
+  type ResourceFormat,
+  type SiteContent,
+} from "@/lib/site-content";
+import {
+  resetSiteContent,
+  saveSiteContent,
+  useSiteContent,
+  useSiteContentLoaded,
+} from "@/lib/use-site-content";
+
+type AdminView = "ringkasan" | "konten" | "soal" | "hasil";
+
+const EMPTY_ANALYTICS: AdminAnalyticsSummary = {
+  totalPageViews: 0,
+  totalVisitors: 0,
+  activeVisitors: 0,
+  activeSessions: 0,
+  durationCount: 0,
+  averageDuration: 0,
+  retainedVisitors: 0,
+  retentionRate: 0,
+  quizCount: 0,
+  evaluationCount: 0,
+  averageScore: 0,
+  topPages: [],
+  questionPerformance: [],
+  downloadsBySlug: {},
+  quizHistory: [],
+  lessonProgress: {},
+};
+
+function Icon({ name }: { name: string }) {
+  const paths: Record<string, React.ReactNode> = {
+    grid: <><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></>,
+    book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v15h4.5A2.5 2.5 0 0 1 20 20.5z" /></>,
+    quiz: <><circle cx="12" cy="12" r="9" /><path d="M9.7 9a2.4 2.4 0 1 1 3.8 2c-1.1.7-1.5 1.2-1.5 2.3" /><circle cx="12" cy="16.5" r=".7" fill="currentColor" /></>,
+    chart: <><path d="M5 20V10m7 10V4m7 16v-7" /><path d="M3 20h18" /></>,
+    users: <><circle cx="9" cy="8" r="3" /><path d="M3.5 19c.5-3.5 2.3-5.3 5.5-5.3s5 1.8 5.5 5.3" /><circle cx="17" cy="9" r="2" /><path d="M15.5 14c3 0 4.7 1.7 5 4.7" /></>,
+    download: <><path d="M12 3v12m0 0 5-5m-5 5-5-5" /><path d="M5 21h14" /></>,
+    clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  };
+  return <svg className="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+}
+
+export default function AdminDashboard({ username }: { username: string }) {
+  return (
+    <Suspense fallback={<main className="admin-page"><div className="container admin-shell" /></main>}>
+      <AdminDashboardContent username={username} />
+    </Suspense>
+  );
+}
+
+function AdminDashboardContent({ username }: { username: string }) {
+  const liveContent = useSiteContent();
+  const isContentLoaded = useSiteContentLoaded();
+  const [draftContent, setDraftContent] = useState<SiteContent | null>(null);
+  const content = draftContent ?? liveContent;
+  function setContent(update: React.SetStateAction<SiteContent>) {
+    setDraftContent((current) => (
+      typeof update === "function" ? update(current ?? liveContent) : update
+    ));
+  }
+  const router = useRouter();
+  const [analyticsSummary, setAnalyticsSummary] = useState<AdminAnalyticsSummary | null>(null);
+  const [analyticsError, setAnalyticsError] = useState("");
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    let cancelled = false;
+    async function loadAnalytics() {
+      try {
+        const response = await fetch("/api/admin/analytics", { cache: "no-store" });
+        if (response.status === 401) {
+          router.replace("/admin/login");
+          return;
+        }
+        if (!response.ok) {
+          throw new Error(`Analitik global gagal dimuat (HTTP ${response.status}).`);
+        }
+        const result: unknown = await response.json();
+        if (!isAdminAnalyticsSummary(result)) {
+          throw new Error("Respons analitik global tidak valid.");
+        }
+        if (!cancelled) {
+          setAnalyticsSummary(result);
+          setAnalyticsError("");
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Analitik admin tidak dapat dimuat.", error);
+          setAnalyticsError(error instanceof Error ? error.message : "Analitik global gagal dimuat.");
+        }
+      }
+    }
+
+    void loadAnalytics();
+    const timer = window.setInterval(() => void loadAnalytics(), 30_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [router]);
+
+  const summary = analyticsSummary ?? EMPTY_ANALYTICS;
+  const quizResults = summary.quizHistory;
+  const averageScore = summary.averageScore;
+  const viewParam = searchParams.get("view");
+  const view: AdminView = viewParam === "konten" || viewParam === "soal" || viewParam === "hasil" || viewParam === "ringkasan"
+    ? viewParam
+    : "ringkasan";
+  const setView = (nextView: AdminView) => router.push(`/admin?view=${nextView}`);
+  const editorSection: "lessons" | "resources" = searchParams.get("section") === "resources" ? "resources" : "lessons";
+  const setEditorSection = (section: "lessons" | "resources", slug?: string) => {
+    const items = section === "resources" ? content.resources : content.lessons;
+    const params = new URLSearchParams({ view: "konten", section });
+    const targetSlug = slug ?? items[0]?.slug;
+    if (targetSlug) params.set("item", targetSlug);
+    router.push(`/admin?${params.toString()}`);
+  };
+  const [selectedSlide, setSelectedSlide] = useState(0);
+  const [selectedQuestion, setSelectedQuestion] = useState(0);
+  const [questionCategory, setQuestionCategory] = useState("all");
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [resultsCategory, setResultsCategory] = useState("all");
+  const [status, setStatus] = useState("");
+  const [storedFileNames, setStoredFileNames] = useState<Record<string, string>>({});
+
+  async function save() {
+    try {
+      await saveSiteContent(content);
+      setDraftContent(null);
+      setStatus("Perubahan berhasil disimpan.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Perubahan gagal disimpan.");
+    }
+  }
+
+  async function reset() {
+    if (!window.confirm("Kembalikan semua konten ke pengaturan bawaan?")) return;
+    try {
+      await resetSiteContent();
+      setDraftContent(null);
+      setStatus("Konten bawaan berhasil dipulihkan.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Konten bawaan gagal dipulihkan.");
+    }
+  }
+
+  async function signOut() {
+    try {
+      const response = await fetch("/api/admin/logout", { method: "POST" });
+      if (!response.ok) throw new Error(`Keluar gagal (HTTP ${response.status}).`);
+      router.replace("/admin/login");
+      router.refresh();
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Sesi admin tidak dapat diakhiri.");
+    }
+  }
+
+  const lessons = content.lessons;
+  const resources = content.resources;
+  const questions = content.questions;
+  const sectionItems = editorSection === "resources" ? resources : lessons;
+  const selectedSlug = searchParams.get("item");
+  const selectedItemIndex = sectionItems.findIndex((item) => item.slug === selectedSlug);
+  const selectedIndex = selectedItemIndex >= 0 ? selectedItemIndex : 0;
+  const questionCategories = content.questionCategories;
+  const categoryLabels = new Map(questionCategories.map((category) => [category.id, category.name]));
+  const lessonIndex = Math.min(selectedIndex, lessons.length - 1);
+  const activeLesson = lessons[Math.max(0, lessonIndex)];
+  const activeSlideIndex = activeLesson?.slides.length
+    ? Math.min(selectedSlide, activeLesson.slides.length - 1)
+    : 0;
+  const resourceIndex = Math.min(selectedIndex, resources.length - 1);
+  const activeResource = resources[Math.max(0, resourceIndex)];
+  const activeResourceSlug = activeResource?.slug;
+  const storedFileName = editorSection === "resources" && activeResourceSlug
+    ? storedFileNames[activeResourceSlug] ?? ""
+    : "";
+  const filteredQuestions = questionCategory === "all"
+    ? questions
+    : questions.filter((question) => question.category === questionCategory);
+  const preferredQuestion = questions[selectedQuestion];
+  const preferredQuestionIndex = preferredQuestion ? filteredQuestions.indexOf(preferredQuestion) : -1;
+  const questionIndex = preferredQuestionIndex >= 0
+    ? questions.indexOf(preferredQuestion)
+    : filteredQuestions.length
+      ? questions.indexOf(filteredQuestions[0])
+      : -1;
+  const activeQuestion = questions[questionIndex];
+  const progressValues = lessons.map((lesson) => summary.lessonProgress[lesson.slug]?.percent ?? 0);
+  const topPages = summary.topPages.map((page) => [page.path, page.visits] as const);
+  const questionResults = new Map(summary.questionPerformance.map((result) => [
+    result.question,
+    { correct: result.correct, total: result.attempts },
+  ]));
+  const questionPerformance = questions
+    .map((question, index) => {
+      const result = questionResults.get(question.question) ?? { correct: 0, total: 0 };
+      return {
+        question,
+        index,
+        correctRate: result.total ? Math.round((result.correct / result.total) * 100) : null,
+        attempts: result.total,
+      };
+    })
+    .sort((first, second) => (first.correctRate ?? 101) - (second.correctRate ?? 101));
+  const visibleQuestionPerformance = resultsCategory === "all"
+    ? questionPerformance
+    : questionPerformance.filter(({ question }) => question.category === resultsCategory);
+  const completedLessons = lessons.filter(
+    (lesson) => (summary.lessonProgress[lesson.slug]?.completedUsers ?? 0) > 0,
+  ).length;
+  const averageProgress = lessons.length
+    ? Math.round(progressValues.reduce((total, value) => total + value, 0) / lessons.length)
+    : 0;
+
+  function showNextFilteredQuestion() {
+    if (!activeQuestion || filteredQuestions.length === 0) return;
+    const activeFilteredIndex = filteredQuestions.indexOf(activeQuestion);
+    const nextQuestion = filteredQuestions[(activeFilteredIndex + 1) % filteredQuestions.length];
+    setSelectedQuestion(questions.indexOf(nextQuestion));
+  }
+
+  function addQuestion() {
+    const question: QuizQuestion = {
+      category: questionCategory === "all"
+        ? questionCategories[0]?.id ?? "basics"
+        : questionCategory,
+      question: "Pertanyaan baru",
+      options: ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"],
+      correctIndex: 0,
+      explanation: "Tambahkan pembahasan untuk pertanyaan ini.",
+    };
+    setContent((current) => ({ ...current, questions: [...current.questions, question] }));
+    setSelectedQuestion(questions.length);
+    setStatus("Soal baru ditambahkan. Lengkapi lalu simpan perubahan.");
+  }
+
+  function addQuestionCategory() {
+    const name = newCategoryName.trim();
+    if (!name) {
+      setStatus("Isi nama kategori terlebih dahulu.");
+      return;
+    }
+    const existing = questionCategories.find((category) => category.name.toLocaleLowerCase("id") === name.toLocaleLowerCase("id"));
+    if (existing) {
+      setQuestionCategory(existing.id);
+      setStatus("Kategori dengan nama tersebut sudah ada.");
+      return;
+    }
+    const id = `custom-${window.crypto.randomUUID()}`;
+    setContent((current) => ({
+      ...current,
+      questionCategories: [...current.questionCategories, { id, name }],
+    }));
+    setQuestionCategory(id);
+    setNewCategoryName("");
+    setStatus(`Kategori "${name}" berhasil dibuat. Tambahkan soal ke kategori ini.`);
+  }
+
+  function deleteQuestion() {
+    if (questions.length <= 1) {
+      setStatus("Bank soal harus memiliki setidaknya satu soal.");
+      return;
+    }
+    if (!window.confirm("Hapus soal ini dari bank soal?")) return;
+    const nextQuestions = questions.filter((_, index) => index !== questionIndex);
+    setContent((current) => ({ ...current, questions: nextQuestions }));
+    setSelectedQuestion(Math.min(questionIndex, nextQuestions.length - 1));
+    setStatus("Soal dihapus dari draf. Simpan perubahan untuk menerapkannya.");
+  }
+
+  async function uploadResource(file: File) {
+    if (!activeResource) return;
+    const expectedExtensions = activeResource.format === "ppt" ? [".ppt", ".pptx"] : [`.${activeResource.format}`];
+    if (!expectedExtensions.some((extension) => file.name.toLowerCase().endsWith(extension))) {
+      setStatus(`Format berkas harus ${activeResource.format.toUpperCase()}.`);
+      return;
+    }
+    try {
+      await saveResourceFile(activeResource.slug, file);
+      setStoredFileNames((current) => ({ ...current, [activeResource.slug]: file.name }));
+      setContent((current) => ({
+        ...current,
+        resources: current.resources.map((resource, index) => (
+          index === resourceIndex ? { ...resource, filename: file.name } : resource
+        )),
+      }));
+      setStatus(`Berkas ${file.name} tersimpan dan tersedia untuk semua pengguna.`);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Berkas tidak dapat disimpan.");
+    }
+  }
+
+  function addResource() {
+    const slug = `resource-${window.crypto.randomUUID()}`;
+    const resource = {
+      slug,
+      title: "Materi Baru",
+      description: "",
+      category: "modul" as ResourceCategory,
+      format: "pdf" as ResourceFormat,
+      topics: "",
+      filename: "",
+    };
+    setContent((current) => ({ ...current, resources: [...current.resources, resource] }));
+    setEditorSection("resources", slug);
+    setStatus("Materi baru ditambahkan. Lengkapi detail dan unggah file.");
+  }
+
+  async function deleteResource() {
+    if (!activeResource || !window.confirm(`Hapus "${activeResource.title}"?`)) return;
+    const nextResources = resources.filter((_, index) => index !== resourceIndex);
+    const nextContent = { ...content, resources: nextResources };
+    try {
+      await saveSiteContent(nextContent);
+      setDraftContent(null);
+      setEditorSection("resources", nextResources[Math.max(0, resourceIndex - 1)]?.slug);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Materi tidak dapat dihapus.");
+      return;
+    }
+    try {
+      await deleteResourceFile(activeResource.slug);
+      setStatus("Materi dan file berhasil dihapus.");
+    } catch (error) {
+      setStatus(`Materi dihapus, tetapi file gagal dihapus: ${error instanceof Error ? error.message : "kesalahan tidak diketahui."}`);
+    }
+  }
+
+  const downloadsBySlug = new Map(Object.entries(summary.downloadsBySlug));
+  useEffect(() => {
+    let cancelled = false;
+    if (editorSection !== "resources" || !activeResourceSlug) return;
+    getResourceFile(activeResourceSlug)
+      .then((file) => {
+        if (!cancelled) {
+          setStoredFileNames((current) => ({ ...current, [activeResourceSlug]: file?.name ?? "" }));
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setStatus(error instanceof Error ? error.message : "Berkas tidak dapat dibaca.");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeResourceSlug, editorSection]);
+
+  if (!isContentLoaded) {
+    return (
+      <main className="admin-page">
+        <div className="container admin-shell">
+          <p className="admin-data-scope" role="status">Memuat konten bersama...</p>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="admin-page">
+      <div className="container admin-shell">
+        <section className="admin-hero">
+          <span className="admin-kicker">{view === "ringkasan" ? "PANEL ADMINISTRATOR" : view === "konten" ? "EDITOR KONTEN" : view === "soal" ? "BANK SOAL" : "HASIL PEMAHAMAN"} · {username}</span>
+          <div className="admin-hero-row">
+            <div>
+              <h1>{view === "ringkasan" ? "Aktivitas Belajar & Retensi Pelajar" : view === "konten" ? "Kelola Konten & Pantau Belajar CCUS Edu" : view === "soal" ? "Kelola Soal Pilihan Ganda CCUS" : "Analitik Uji Pemahaman & Bank Soal"}</h1>
+              <p>{view === "ringkasan" ? "Pantau perkembangan konten, tingkat penyelesaian, dan unduhan materi." : view === "konten" ? "Edit semua materi pembelajaran, pantau isi modul, serta ganti file unduhan." : view === "soal" ? "Tambah, edit, dan periksa soal pilihan ganda serta pembahasan." : "Ringkasan hasil pengerjaan, tingkat kemahiran, dan soal dengan skor terendah."}</p>
+            </div>
+            <div className="admin-hero-actions">
+              {view === "soal" && <button type="button" className="admin-button primary" onClick={addQuestion}>Tambah Soal Baru</button>}
+              {view === "konten" && <button type="button" className="admin-button secondary" onClick={() => void reset()}>Reset Konten</button>}
+              {view === "konten" && editorSection === "resources" && <button type="button" className="admin-button secondary" onClick={addResource}>Tambah Materi</button>}
+              <button type="button" className="admin-button secondary" onClick={() => void signOut()} title={`Keluar dari akun ${username}`}>Keluar</button>
+            </div>
+          </div>
+          {view === "ringkasan" && (
+            <div className="admin-metrics">
+              <div className="admin-metric"><span><Icon name="users" /> Pengunjung Aktif · semua pengguna</span><strong>{summary.activeVisitors}</strong><small>{summary.activeSessions} sesi · 30 menit</small></div>
+              <div className="admin-metric"><span><Icon name="clock" /> Rata-rata Durasi</span><strong>{Math.floor(summary.averageDuration / 60)}m {summary.averageDuration % 60}d</strong><small>{summary.durationCount} durasi tercatat</small></div>
+              <div className="admin-metric"><span><Icon name="chart" /> Retensi Pengunjung</span><strong>{summary.retentionRate}%</strong><small>{summary.totalVisitors} pengunjung · 30 hari</small></div>
+              <div className="admin-metric"><span><Icon name="quiz" /> Percobaan Kuis</span><strong>{summary.quizCount}</strong><small>30 hari terakhir</small></div>
+              <p className="admin-data-scope">Data seluruh pengguna · diperbarui otomatis setiap 30 detik</p>
+            </div>
+          )}
+          {view === "konten" && (
+            <div className="admin-mini-metrics">
+              <span><Icon name="book" /> {lessons.length} Materi Aktif</span>
+              <span><Icon name="download" /> {resources.length} Modul/Tautan</span>
+              <span><Icon name="quiz" /> {questions.length} Soal Uji</span>
+            </div>
+          )}
+          {view === "soal" && (
+            <div className="admin-mini-metrics">
+              <span><Icon name="quiz" /> {questions.length} Total Soal</span>
+              <span><Icon name="users" /> {summary.quizCount} Percobaan Tercatat</span>
+              <span><Icon name="chart" /> Rata-rata {averageScore}%</span>
+            </div>
+          )}
+          {view === "hasil" && (
+            <div className="admin-mini-metrics">
+              <span><Icon name="quiz" /> {summary.quizCount} Total Percobaan</span>
+              <span><Icon name="users" /> {summary.evaluationCount} Mode Evaluasi</span>
+              <span><Icon name="chart" /> {averageScore}% Rata-rata</span>
+            </div>
+          )}
+        </section>
+        {analyticsSummary === null && !analyticsError && (
+          <p className="admin-data-scope" role="status">Memuat analitik global...</p>
+        )}
+        {analyticsError && <p className="admin-data-error" role="alert">{analyticsError}</p>}
+
+        {view === "ringkasan" && (
+          <section className="admin-dashboard-grid">
+            <aside className="admin-status-card">
+              <h2>Ringkasan Materi</h2>
+              {lessons.map((lesson, index) => {
+                const percentage = progressValues[index] ?? 0;
+                return (
+                  <button type="button" className={index === selectedIndex ? "active" : ""} key={lesson.slug} onClick={() => { setSelectedSlide(0); setEditorSection("lessons", lesson.slug); }}>
+                    <span>{lesson.short_title}</span><strong>{percentage}%</strong>
+                  </button>
+                );
+              })}
+            </aside>
+            <div className="admin-progress-card">
+              <div className="admin-card-heading"><div><h2>Progress Belajar CCUS</h2><p>Rata-rata progress pengguna aktif selama 30 hari terakhir.</p></div><span>Semua pengguna</span></div>
+              {lessons.map((lesson, index) => {
+                const percent = progressValues[index] ?? 0;
+                return (
+                  <div className="admin-progress-row" key={lesson.slug}>
+                    <span>{index + 1}. {lesson.short_title}</span><strong>{percent}%</strong>
+                    <div><span style={{ width: `${percent}%` }} /></div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="admin-table-card">
+              <h2>Halaman Paling Sering Dikunjungi</h2>
+              <p>Kunjungan seluruh pengguna selama 30 hari terakhir.</p>
+              <div className="admin-table">
+                {topPages.map(([path, count]) => (
+                  <div key={path}><span>{path}</span><strong>{count}</strong><small>kunjungan</small></div>
+                ))}
+                {topPages.length === 0 && <p className="admin-empty">Belum ada kunjungan tercatat.</p>}
+              </div>
+            </div>
+            <aside className="admin-download-card">
+              <h2>Unduhan Materi & Modul</h2><p>Unduhan melalui katalog oleh semua pengguna.</p>
+              {resources.map((resource) => (
+                <div key={resource.slug}><span><strong>{resource.title}</strong><small>{resource.format.toUpperCase()}</small></span><b>{downloadsBySlug.get(resource.slug) ?? 0}</b></div>
+              ))}
+              <Link className="admin-card-button" href="/admin?view=konten&section=resources">Kelola File Unduhan <span>→</span></Link>
+            </aside>
+          </section>
+        )}
+
+        {view === "konten" && (
+          <section className="admin-content-layout">
+            <aside className="admin-sidebar">
+              <h2>Menu Admin</h2>
+              <button type="button" className={editorSection === "lessons" ? "active" : ""} onClick={() => { setEditorSection("lessons"); setSelectedSlide(0); }}><Icon name="book" /> Pengaturan Materi</button>
+              <button type="button" onClick={() => setView("ringkasan")}><Icon name="chart" /> Ringkasan Belajar</button>
+              <button type="button" className={editorSection === "resources" ? "active" : ""} onClick={() => setEditorSection("resources")}><Icon name="download" /> Materi & Modul</button>
+              <button type="button" onClick={() => setView("hasil")}><Icon name="quiz" /> Analitik Uji Pemahaman</button>
+              <button type="button" onClick={() => setView("soal")}><Icon name="book" /> Bank Soal</button>
+              <div className="admin-completion"><strong>Progress Semua Pengguna</strong><b>{averageProgress}%</b><div><span style={{ width: `${averageProgress}%` }} /></div><small>{completedLessons} materi pernah diselesaikan</small></div>
+            </aside>
+
+            {editorSection === "lessons" && activeLesson ? (
+              <div className="admin-content-main">
+                <div className="admin-card-heading admin-content-heading">
+                  <div><span>{activeLesson.category}</span><h2>{activeLesson.number}. {activeLesson.title}</h2></div>
+                </div>
+                <div className="admin-editor-card">
+                  <div className="admin-editor-topline"><strong>MATERI {String(activeLesson.number).padStart(2, "0")} / {activeLesson.category}</strong></div>
+                  <div className="admin-form-grid">
+                    <div className="admin-form-select"><span>Label/Kategori</span><SiteSelect ariaLabel="Label/Kategori" value={activeLesson.category} options={Array.from(new Set([activeLesson.category, "Pengenalan", "Penangkapan", "Pemanfaatan", "Penyimpanan"])).map((category) => ({ value: category, label: category }))} onChange={(category) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, category } : item) }))} /></div>
+                    <label><span>Jabatan/Kode</span><input value={activeLesson.slug} readOnly /></label>
+                    <label><span>Judul Materi</span><input value={activeLesson.title} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, title: event.target.value } : item) }))} /></label>
+                    <label><span>Durasi</span><input value={activeLesson.duration} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, duration: event.target.value } : item) }))} /></label>
+                    <label className="full"><span>Deskripsi Singkat</span><textarea rows={2} value={activeLesson.description} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, description: event.target.value } : item) }))} /></label>
+                  </div>
+
+                  <div className="admin-slide-tabs">
+                    {activeLesson.slides.map((slide, index) => (
+                      <button type="button" className={activeSlideIndex === index ? "active" : ""} onClick={() => setSelectedSlide(index)} key={slide.title}>Slide {index + 1}</button>
+                    ))}
+                    <button type="button" onClick={() => setStatus("Penambahan slide baru menyusul.")}>+ Tambah Slide</button>
+                  </div>
+                  {activeLesson.slides[activeSlideIndex] && (
+                    <div className="admin-slide-fields">
+                      <label><span>Judul Bagian Slide</span><input value={activeLesson.slides[activeSlideIndex].title} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, slides: item.slides.map((slide, slideIndex) => slideIndex === activeSlideIndex ? { ...slide, title: event.target.value } : slide) } : item) }))} /></label>
+                      <label><span>Teks Penjelasan Utama</span><textarea rows={4} value={activeLesson.slides[activeSlideIndex].body} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, slides: item.slides.map((slide, slideIndex) => slideIndex === activeSlideIndex ? { ...slide, body: event.target.value } : slide) } : item) }))} /></label>
+                      <div className="admin-takeaway"><span>Poin/Panduan Pembelajaran</span><input value={activeLesson.slides[activeSlideIndex].takeaway} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, slides: item.slides.map((slide, slideIndex) => slideIndex === activeSlideIndex ? { ...slide, takeaway: event.target.value } : slide) } : item) }))} /></div>
+                    </div>
+                  )}
+                  <div className="admin-editor-footer"><small>Slide {activeSlideIndex + 1} dari {activeLesson.slides.length}</small><button type="button" className="admin-button primary" onClick={save}>Simpan Perubahan</button></div>
+                </div>
+
+                <div className="admin-resource-strip">
+                  <div><strong>Kelola File Materi & Modul</strong><p>Cetak atau unduh file sesuai kategori.</p></div>
+                  <div className="admin-resource-cards">
+                    {resources.map((resource) => (
+                      <button type="button" key={resource.slug} onClick={() => setEditorSection("resources", resource.slug)}><b>{resource.format.toUpperCase()}</b><strong>{resource.title}</strong><span>Lihat & Edit</span></button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : activeResource ? (
+              <div className="admin-content-main">
+                <div className="admin-card-heading"><div><span>BERKAS UNDUHAN</span><h2>{activeResource.title}</h2></div><button type="button" className="admin-button secondary" onClick={deleteResource}>Hapus Materi</button></div>
+                <div className="admin-editor-card">
+                  <div className="admin-form-grid">
+                    <label><span>Judul File</span><input value={activeResource.title} onChange={(event) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, title: event.target.value } : item) }))} /></label>
+                    <label><span>Nama Berkas</span><input value={activeResource.filename} onChange={(event) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, filename: event.target.value } : item) }))} /></label>
+                    <div className="admin-form-select"><span>Kategori</span><SiteSelect ariaLabel="Kategori materi" value={activeResource.category} options={[{ value: "modul", label: "Modul" }, { value: "infografik", label: "Infografik" }, { value: "video", label: "Video" }]} onChange={(category) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, category: category as ResourceCategory } : item) }))} /></div>
+                    <div className="admin-form-select"><span>Format</span><SiteSelect ariaLabel="Format file" value={activeResource.format} options={[{ value: "pdf", label: "PDF" }, { value: "ppt", label: "PPT" }, { value: "mp4", label: "MP4" }]} onChange={(format) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, format: format as ResourceFormat } : item) }))} /></div>
+                    <label className="full"><span>Deskripsi</span><textarea rows={4} value={activeResource.description} onChange={(event) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, description: event.target.value } : item) }))} /></label>
+                    <label className="full"><span>Kata kunci/topik pencarian</span><input value={activeResource.topics} onChange={(event) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, topics: event.target.value } : item) }))} /></label>
+                  </div>
+                  <div className="admin-upload-row">
+                    <label><span>Unggah file {activeResource.format === "ppt" ? ".ppt atau .pptx" : `.${activeResource.format}`} (maks. 15 MB)</span><input type="file" accept={activeResource.format === "ppt" ? ".ppt,.pptx" : `.${activeResource.format}`} onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) void uploadResource(file);
+                      event.currentTarget.value = "";
+                    }} /></label>
+                    <p>{storedFileName ? `Tersimpan untuk semua pengguna: ${storedFileName}` : "Belum ada file yang diunggah."} File akan tersedia bagi semua pengunjung.</p>
+                  </div>
+                  <div className="admin-editor-footer">
+                    <small>Perubahan metadata belum disimpan.</small>
+                    <button type="button" className="admin-button primary" onClick={save}>Simpan Materi</button>
+                  </div>
+                  <div className="admin-resource-cards large">
+                    {resources.map((resource, index) => <button type="button" className={resourceIndex === index ? "active" : ""} onClick={() => setEditorSection("resources", resource.slug)} key={resource.slug}><b>{resource.format.toUpperCase()}</b><strong>{resource.title}</strong><span>{resource.filename || "Belum ada file"}</span></button>)}
+                  </div>
+                </div>
+              </div>
+            ) : <div className="admin-content-main"><div className="admin-editor-card"><p>Belum ada materi. Gunakan “Tambah Materi” untuk membuat item baru.</p></div></div>}
+          </section>
+        )}
+
+        {view === "soal" && (
+          <section className="admin-bank-layout">
+            <aside className="admin-category-card">
+              <h2>Kategori Soal</h2>
+              <button type="button" className={questionCategory === "all" ? "active" : ""} onClick={() => setQuestionCategory("all")}><span>Semua Kategori</span><b>{questions.length}</b></button>
+              {questionCategories.map((category) => (
+                <button type="button" className={questionCategory === category.id ? "active" : ""} onClick={() => {
+                  setQuestionCategory(category.id);
+                  const firstQuestionIndex = questions.findIndex((question) => question.category === category.id);
+                  if (firstQuestionIndex >= 0) setSelectedQuestion(firstQuestionIndex);
+                }} key={category.id}><span>{category.name}</span><b>{questions.filter((question) => question.category === category.id).length}</b></button>
+              ))}
+              <form className="admin-new-category" onSubmit={(event) => { event.preventDefault(); addQuestionCategory(); }}>
+                <label htmlFor="admin-new-category-name">Buat kategori baru</label>
+                <input id="admin-new-category-name" value={newCategoryName} onChange={(event) => setNewCategoryName(event.target.value)} placeholder="Contoh: Transportasi CO₂" />
+                <button type="submit" className="admin-button secondary">+ Tambah Kategori</button>
+              </form>
+            </aside>
+            <div className="admin-question-editor">
+              <section className="admin-editor-card admin-quiz-settings-card">
+                <div>
+                  <h2>Pengaturan Uji Pemahaman</h2>
+                  <p>Atur apakah urutan pilihan jawaban diacak untuk semua peserta.</p>
+                </div>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={content.randomizeAnswers ?? false}
+                    onChange={(event) => setContent((current) => ({
+                      ...current,
+                      randomizeAnswers: event.target.checked,
+                    }))}
+                  />
+                  <span>Acak urutan pilihan jawaban</span>
+                </label>
+                <button type="button" className="admin-button primary" onClick={save}>Simpan Pengaturan</button>
+              </section>
+              {activeQuestion && (
+                <>
+                  <div className="admin-card-heading"><div><span>{categoryLabels.get(activeQuestion.category) ?? "Tanpa kategori"}</span><h2>Edit Soal</h2></div><b className="admin-live-badge">Draf aktif</b></div>
+                  <div className="admin-editor-card">
+                    <div className="admin-form-grid">
+                      <div className="admin-form-select"><span>Kategori Materi</span><SiteSelect ariaLabel="Kategori Materi" value={activeQuestion.category} options={questionCategories.map((category) => ({ value: category.id, label: category.name }))} onChange={(nextCategory) => {
+                        setQuestionCategory(nextCategory);
+                        setContent((current) => ({ ...current, questions: current.questions.map((item, index) => index === questionIndex ? { ...item, category: nextCategory } : item) }));
+                      }} /></div>
+                      <label className="full"><span>Pertanyaan</span><textarea rows={3} value={activeQuestion.question} onChange={(event) => setContent((current) => ({ ...current, questions: current.questions.map((item, index) => index === questionIndex ? { ...item, question: event.target.value } : item) }))} /></label>
+                    </div>
+                    <div className="admin-options-editor">
+                      {activeQuestion.options.map((option, index) => (
+                        <label className={activeQuestion.correctIndex === index ? "correct" : ""} key={index}>
+                          <input type="radio" checked={activeQuestion.correctIndex === index} onChange={() => setContent((current) => ({ ...current, questions: current.questions.map((item, itemIndex) => itemIndex === questionIndex ? { ...item, correctIndex: index } : item) }))} />
+                          <b>{String.fromCharCode(65 + index)}</b>
+                          <input value={option} onChange={(event) => setContent((current) => ({ ...current, questions: current.questions.map((item, itemIndex) => itemIndex === questionIndex ? { ...item, options: item.options.map((value, optionIndex) => optionIndex === index ? event.target.value : value) } : item) }))} />
+                          {activeQuestion.correctIndex === index && <small>Benar</small>}
+                        </label>
+                      ))}
+                    </div>
+                    <label className="admin-explanation"><span>Pembahasan/Butir Latihan</span><textarea rows={3} value={activeQuestion.explanation} onChange={(event) => setContent((current) => ({ ...current, questions: current.questions.map((item, index) => index === questionIndex ? { ...item, explanation: event.target.value } : item) }))} /></label>
+                    <div className="admin-editor-footer"><small>{filteredQuestions.length} soal pada kategori ini</small><button type="button" className="admin-button danger" onClick={deleteQuestion}>Hapus Soal</button><button type="button" className="admin-button secondary" onClick={showNextFilteredQuestion}>Soal Berikutnya</button><button type="button" className="admin-button primary" onClick={save}>Simpan Soal</button></div>
+                  </div>
+                  <div className="admin-question-table">
+                    <div className="admin-card-heading"><div><h2>Soal · {questionCategory === "all" ? "Semua Kategori" : categoryLabels.get(questionCategory) ?? "Kategori"}</h2></div></div>
+                    {filteredQuestions.map((question, index) => {
+                      const globalIndex = questions.indexOf(question);
+                      const result = questionResults.get(question.question);
+                      const correctRate = result?.total ? Math.round((result.correct / result.total) * 100) : null;
+                      return (
+                        <button type="button" className={selectedQuestion === globalIndex ? "active" : ""} key={`${globalIndex}-${question.question}`} onClick={() => setSelectedQuestion(globalIndex)}>
+                          <span>{String(index + 1).padStart(2, "0")}</span><strong>{question.question}</strong><b>{correctRate === null ? "—" : `${correctRate}% Benar`}</b><small>{result?.total ? `${result.total}x` : "Belum ada data"}</small>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+              {!activeQuestion && (
+                <div className="admin-editor-card admin-empty-editor">
+                  <p>Kategori ini belum memiliki soal.</p>
+                  <button type="button" className="admin-button primary" onClick={addQuestion}>Tambah soal ke kategori ini</button>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {view === "hasil" && (
+          <section className="admin-results-layout">
+            <aside className="admin-category-card">
+              <h2>Filter Kategori</h2>
+              {[
+                ["all", "Semua Materi", questions.length],
+                ...questionCategories.map((category) => [
+                  category.id,
+                  category.name,
+                  questions.filter((question) => question.category === category.id).length,
+                ]),
+              ].map(([value, label, count]) => (
+                <button type="button" className={resultsCategory === value ? "active" : ""} key={String(value)} onClick={() => setResultsCategory(String(value))}><span>{label}</span><b>{count}</b></button>
+              ))}
+              <div className="admin-difficulty"><strong>Rata-rata Nilai</strong><b>{averageScore}%</b><div><span style={{ width: `${averageScore}%` }} /></div><small>{summary.quizCount} percobaan tercatat</small></div>
+            </aside>
+            <div className="admin-results-main">
+              <div className="admin-result-metrics">
+                <div><span>Total Percobaan</span><strong>{summary.quizCount}</strong><small>30 hari terakhir</small></div>
+                <div><span>Percobaan Evaluasi</span><strong>{summary.evaluationCount}</strong><small>Mode bernilai</small></div>
+                <div><span>Rata-rata Nilai</span><strong>{averageScore}%</strong><small>{summary.quizCount ? "Semua mode" : "Belum ada data"}</small></div>
+              </div>
+              <div className="admin-top-answers">
+                <div className="admin-card-heading"><div><h2>Analitik Butir Soal</h2><p>Jawaban benar dari seluruh pengguna selama 30 hari terakhir.</p></div></div>
+                {visibleQuestionPerformance.map(({ question, index, correctRate, attempts }) => (
+                  <div className="admin-answer-row" key={`${index}-${question.question}`}><b>{String(index + 1).padStart(2, "0")}</b><div><strong>{question.question}</strong><div><span style={{ width: `${correctRate ?? 0}%` }} /></div></div><small>{correctRate === null ? "Belum ada data" : `${correctRate}% Benar · ${attempts}x`}</small><button type="button" onClick={() => { setSelectedQuestion(index); setView("soal"); }}>Edit Soal</button></div>
+                ))}
+                {visibleQuestionPerformance.length === 0 && <p className="admin-empty">Belum ada soal dalam kategori ini.</p>}
+              </div>
+              <div className="admin-history-card">
+                <h2>Riwayat Percobaan</h2>
+                {quizResults.slice(0, 10).map((result, index) => (
+                  <div key={`${result.at}-${index}`}><strong>Pengunjung anonim</strong><span>{result.total} soal</span><span>{result.mode === "evaluation" ? "Evaluasi" : "Latihan"}</span><small>{new Date(result.at).toLocaleString("id-ID")}</small><b>{result.score}%</b></div>
+                ))}
+                {summary.quizCount === 0 && <p className="admin-empty">Belum ada percobaan kuis yang tercatat.</p>}
+              </div>
+            </div>
+          </section>
+        )}
+        {status && <div className="admin-toast" role="status">{status}</div>}
+      </div>
+    </main>
+  );
+}

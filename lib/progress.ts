@@ -1,4 +1,5 @@
 import { learningMaterials } from "@/lib/materials";
+import { recordLessonProgress } from "@/lib/analytics";
 
 export function progressKey(slug: string) {
   return `ccus-progress-${slug}`;
@@ -23,7 +24,12 @@ export function getServerProgressSnapshot() {
   return learningMaterials.map(() => "0").join(",");
 }
 
-export function saveProgress(slug: string, completed: number) {
+export function saveProgress(slug: string, completed: number, total: number) {
+  if (!slug || !Number.isInteger(completed) || !Number.isInteger(total)
+    || completed < 0 || total < 1 || completed > total || total > 100) {
+    throw new Error("Progress materi tidak valid.");
+  }
   window.localStorage.setItem(progressKey(slug), String(completed));
   window.dispatchEvent(new Event("ccus-progress-change"));
+  recordLessonProgress(slug, completed, total);
 }

@@ -488,6 +488,40 @@
   gap: 16px;
 }
 
+.admin-quiz-settings-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.admin-quiz-settings-card h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.admin-quiz-settings-card p {
+  margin: 0;
+  color: #78877d;
+  font-size: 11px;
+}
+
+.admin-quiz-settings-card label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #405d4c;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.admin-quiz-settings-card input {
+  width: 16px;
+  height: 16px;
+  accent-color: #287452;
+}
+
 .admin-content-heading {
   margin: 0;
   border: 1px solid #e0e9e2;
@@ -530,6 +564,7 @@
 }
 
 .admin-form-grid label,
+.admin-form-select,
 .admin-slide-fields label,
 .admin-takeaway,
 .admin-explanation,
@@ -541,6 +576,7 @@
 }
 
 .admin-form-grid label > span,
+.admin-form-select > span,
 .admin-slide-fields label > span,
 .admin-takeaway > span,
 .admin-explanation > span,
@@ -556,7 +592,6 @@
 }
 
 .admin-form-grid input,
-.admin-form-grid select,
 .admin-form-grid textarea,
 .admin-slide-fields input,
 .admin-slide-fields textarea,
@@ -990,6 +1025,7 @@ html[data-theme="dark"] .admin-metric > strong {
 
 html[data-theme="dark"] .admin-hero p,
 html[data-theme="dark"] .admin-card-heading p,
+html[data-theme="dark"] .admin-quiz-settings-card p,
 html[data-theme="dark"] .admin-table-card > p,
 html[data-theme="dark"] .admin-download-card > p,
 html[data-theme="dark"] .admin-empty {
@@ -997,10 +1033,10 @@ html[data-theme="dark"] .admin-empty {
 }
 
 html[data-theme="dark"] .admin-metric,
+html[data-theme="dark"] .admin-quiz-settings-card label,
 html[data-theme="dark"] .admin-mini-metrics > span,
 html[data-theme="dark"] .admin-button.secondary,
 html[data-theme="dark"] .admin-form-grid input,
-html[data-theme="dark"] .admin-form-grid select,
 html[data-theme="dark"] .admin-form-grid textarea,
 html[data-theme="dark"] .admin-slide-fields input,
 html[data-theme="dark"] .admin-slide-fields textarea,
@@ -1127,6 +1163,11 @@ html[data-theme="dark"] .admin-sidebar > button.active {
   .admin-upload-row {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .admin-quiz-settings-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
 
 @media (max-width: 520px) {
@@ -1191,4 +1232,118 @@ html[data-theme="dark"] .admin-sidebar > button.active {
     grid-column: 2;
     justify-self: start;
   }
+}
+
+.admin-login-page {
+  display: grid;
+  min-height: min(720px, calc(100vh - 180px));
+  place-items: center;
+  padding: 48px 20px;
+  color: #173b2f;
+  background: #f3f8f4;
+}
+
+.admin-login-card {
+  width: min(100%, 460px);
+  border: 1px solid #dfe9e1;
+  border-radius: 22px;
+  padding: clamp(24px, 5vw, 40px);
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(30, 80, 57, .08);
+}
+
+.admin-login-card h1 {
+  margin: 8px 0;
+  color: #174e3e;
+  font: 800 clamp(28px, 4vw, 36px)/1.12 "Manrope", sans-serif;
+}
+
+.admin-login-card > p {
+  margin: 0 0 22px;
+  color: #65766d;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.admin-login-card code {
+  overflow-wrap: anywhere;
+  color: #245e42;
+  font-size: .9em;
+}
+
+.admin-login-form {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-login-form label {
+  display: grid;
+  gap: 7px;
+  color: #315d46;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.admin-login-form input {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #cfddd2;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #173b2f;
+  background: #fff;
+  font: inherit;
+}
+
+.admin-login-form input:focus-visible {
+  outline: 3px solid rgba(40, 116, 82, .2);
+  border-color: #287452;
+}
+
+.admin-login-form button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.admin-login-error,
+.admin-data-error {
+  margin: 0;
+  border: 1px solid #efb8b2;
+  border-radius: 10px;
+  padding: 11px 13px;
+  color: #8d2929;
+  background: #fff1ef;
+  font-size: 13px;
+}
+
+.admin-data-error {
+  margin: 0 0 16px;
+}
+
+html[data-theme="dark"] .admin-login-page {
+  color: #e5f1e8;
+  background: #102b25;
+}
+
+html[data-theme="dark"] .admin-login-card {
+  border-color: #315448;
+  background: #17372f;
+}
+
+html[data-theme="dark"] .admin-login-card h1 {
+  color: #e5f3e8;
+}
+
+html[data-theme="dark"] .admin-login-card > p {
+  color: #b7cfc0;
+}
+
+html[data-theme="dark"] .admin-login-form label {
+  color: #d3e6d9;
+}
+
+html[data-theme="dark"] .admin-login-form input {
+  border-color: #426456;
+  color: #e5f1e8;
+  background: #102b25;
 }
