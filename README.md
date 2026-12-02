@@ -6,10 +6,49 @@ Next.js recreation of the CCUS Edu Laravel site's learning experience.
 
 ```bash
 npm install
+npm run admin:setup
+```
+
+`npm run admin:setup` creates `.env.local` with a generated `admin` username and
+a one-time password printed in the terminal. Store the password securely; it is
+not written in plaintext. Create a MySQL database named `ccusedu` in XAMPP's
+phpMyAdmin, then add a MySQL connection string to `.env.local` before starting
+the app:
+
+```env
+DATABASE_URL=mysql://USER:PASSWORD@127.0.0.1:3306/ccusedu
+```
+
+For a local XAMPP installation with its default root account, use
+`mysql://root:@127.0.0.1:3306/ccusedu` for development only. Use a dedicated
+database user with a strong password elsewhere; URL-encode special characters
+in credentials. The database user must be allowed to create tables. MySQL 8.0+
+or MariaDB 10.2+ is required. The first server request creates the schema and
+seeds the initial site content. Analytics events older than 90 days are pruned.
+Do not commit `.env.local`.
+
+Then start the app:
+
+```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+For production, set `DATABASE_URL`, `ADMIN_USERNAME`, and
+`ADMIN_PASSWORD_HASH` in the hosting provider's environment settings. Copy the
+generated hash from `.env.local`; never copy the one-time plaintext password
+into environment variables or source control. Configure the same MySQL database
+for every deployment instance so content, files, sessions, and engagement
+events are shared. Use a MySQL host reachable from Vercel; a local XAMPP
+database is only available to your development machine. Production connections
+must support TLS. Admin sessions expire after eight hours and are revoked on
+logout.
+
+The admin area is at `/admin`. It requires the generated credentials and a
+configured database. Admin content writes, resets, file uploads, analytics, and
+session management are checked on the server. Uploaded PDF, PPT/PPTX, and MP4
+files are stored in MySQL (maximum 15 MB each). Analytics summaries cover
+the last 30 days and refresh every 30 seconds; they contain pseudonymous browser
+IDs, not names or email addresses.
 
 ## Pages
 
@@ -20,9 +59,12 @@ Open [http://localhost:3000](http://localhost:3000).
 - `/belajar-ccus` — six-step learning catalog
 - `/belajar-ccus/[slug]` — interactive lessons with sequential unlocks
 
-Lesson progress is stored in the browser's local storage. Resource downloads are
-the placeholder text files from the Laravel project; their displayed PDF, PPT,
-and MP4 formats describe the planned final resources.
+Lesson unlock progress remains in the learner's browser, while progress events,
+page engagement, quiz results, and resource downloads are sent to the shared
+database for aggregate admin reporting. Resource downloads use the placeholder
+text files from the Laravel project until an administrator uploads shared files.
+Content or files previously saved only in a browser are not automatically
+migrated; add them again through the admin editor after configuring MySQL.
 
 ## Checks
 

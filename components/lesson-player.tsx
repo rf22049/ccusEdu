@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { LearningMaterial } from "@/lib/materials";
-import { useSiteContent } from "@/lib/site-content";
+import { useSiteContent } from "@/lib/use-site-content";
 import {
   getProgressSnapshot,
   getServerProgressSnapshot,
@@ -57,7 +57,7 @@ export default function LessonPlayer({ material }: { material: LearningMaterial 
         totalSlides,
         Math.max(completedSlides, currentSlide + 1),
       );
-      saveProgress(currentMaterial.slug, nextCompleted);
+      saveProgress(currentMaterial.slug, nextCompleted, totalSlides);
       if (nextCompleted >= totalSlides) {
         setSaveStatus("🎉 Materi berhasil diselesaikan!");
       } else {
@@ -77,7 +77,7 @@ export default function LessonPlayer({ material }: { material: LearningMaterial 
   function restartLesson() {
     setSaveStatus("Mengatur ulang progress...");
     try {
-      saveProgress(currentMaterial.slug, 0);
+      saveProgress(currentMaterial.slug, 0, totalSlides);
       setSelectedSlide(0);
       setSaveStatus("Materi siap dimulai kembali");
     } catch (error) {

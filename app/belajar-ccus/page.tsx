@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { useSiteContent } from "@/lib/site-content";
+import { useSiteContent } from "@/lib/use-site-content";
 import {
   getProgressSnapshot,
   getServerProgressSnapshot,
