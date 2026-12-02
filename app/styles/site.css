@@ -214,24 +214,33 @@ button {
     letter-spacing: .15px;
 }
 
-/* INSTITUTIONAL LOGOS */
 
-.site-header .institution-brand-logos {
+
+/* ---------------------------------------------------------
+   INSTITUTIONAL LOGOS
+--------------------------------------------------------- */
+
+.site-header .institution-brand-logos
+{
     display: inline-flex;
-
     align-items: center;
     justify-content: flex-start;
 
-    gap: 11px;
-
+    gap: 12px;
     flex: 0 0 auto;
-
     min-width: 0;
+
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+    box-shadow: none;
 }
 
-.site-header .institution-logo-frame {
+.site-header .institution-logo-frame
+{
     display: grid;
-
     flex: 0 0 46px;
 
     width: 46px;
@@ -239,35 +248,72 @@ button {
 
     place-items: center;
 
-    padding: 3px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
 
-    border: 1px solid #E2EDF2;
-    border-radius: 11px;
+    background: transparent;
+    box-shadow: none;
 
-    background: #FFFFFF;
+    overflow: visible;
 }
 
-.site-header .institution-logo-frame img {
+.site-header .institution-logo-frame img
+{
     display: block;
 
     width: 100%;
     height: 100%;
 
     object-fit: contain;
+    transform: none;
+    transform-origin: center;
+
+    transition: transform 0.25s ease;
 }
 
-.site-header .uper-logo-frame {
-    flex-basis: 54px;
+/* CCS LOGO */
 
-    width: 54px;
+.site-header .app-logo-frame img
+{
+    transform: scale(1);
+}
+
+/* DIKTISAINTEK LOGO */
+
+.site-header .dikti-logo-frame img
+{
+    transform: scale(1);
+}
+
+/* UNIVERSITAS PERTAMINA LOGO */
+
+.site-header .uper-logo-frame
+{
+    flex-basis: 46px;
+
+    width: 46px;
     height: 46px;
 }
 
-.nav-links {
+.site-header .uper-logo-frame img
+{
+    transform: scale(1.25);
+}
+
+.nav-links
+{
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
+
+    /* Desktop navigation has no additional container surface. */
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 .nav-link {
@@ -1046,24 +1092,25 @@ button {
         line-height: 1.55;
     }
 
-    .site-header .institution-brand-logos {
-        gap: 7px;
+    .site-header .institution-brand-logos
+    {
+        gap: 8px;
     }
 
-    .site-header .institution-logo-frame {
-        flex-basis: 38px;
+    .site-header .institution-logo-frame,
+    .site-header .uper-logo-frame
+    {
+        flex: 0 0 38px;
 
         width: 38px;
         height: 38px;
 
-        border-radius: 9px;
-    }
+        padding: 0;
+        border: 0;
+        border-radius: 0;
 
-    .site-header .uper-logo-frame {
-        flex-basis: 45px;
-
-        width: 45px;
-        height: 38px;
+        background: transparent;
+        box-shadow: none;
     }
 
     .site-header .navbar { min-height: 64px; padding-inline: 15px; border-radius: 0 0 18px 18px; }
@@ -2328,11 +2375,6 @@ html[data-theme="dark"] .theme-icon-sun {
 html[data-theme="dark"] .theme-icon-moon {
     opacity: 1;
     transform: rotate(0) scale(1);
-}
-
-html[data-theme="dark"] .nav-links {
-    border-color: #31564a;
-    background: rgba(18, 49, 41, .97);
 }
 
 html[data-theme="dark"] .mobile-menu-toggle {
@@ -8141,9 +8183,13 @@ html[data-theme="dark"] .site-header .theme-toggle {
     background: #173D59;
 }
 
-html[data-theme="dark"] .site-header .nav-links {
-    border-color: #345C75;
-    background: rgba(9,40,63,.97);
+@media (max-width: 820px)
+{
+    html[data-theme="dark"] .site-header .nav-links
+    {
+        border-color: #345C75;
+        background: rgba(9, 40, 63, .97);
+    }
 }
 
 html[data-theme="dark"] .site-header .mobile-menu-toggle {
