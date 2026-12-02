@@ -1,5 +1,3 @@
-import { useMemo, useSyncExternalStore } from "react";
-
 export type AnalyticsEvent =
   | {
       type: "page-view";
@@ -32,12 +30,87 @@ export type AnalyticsEvent =
       sessionId: string;
       visitorId: string;
       slug: string;
+    }
+  | {
+      type: "lesson-progress";
+      at: number;
+      sessionId: string;
+      visitorId: string;
+      slug: string;
+      completed: number;
+      total: number;
     };
 
-const STORAGE_KEY = "ccus-analytics-v1";
-const CHANGE_EVENT = "ccus-analytics-change";
-const MAX_EVENTS = 5000;
-const EMPTY_SNAPSHOT = "[]";
+export type AdminAnalyticsSummary = {
+  totalPageViews: number;
+  totalVisitors: number;
+  activeVisitors: number;
+  activeSessions: number;
+  durationCount: number;
+  averageDuration: number;
+  retainedVisitors: number;
+  retentionRate: number;
+  quizCount: number;
+  evaluationCount: number;
+  averageScore: number;
+  topPages: { path: string; visits: number }[];
+  questionPerformance: { question: string; attempts: number; correct: number }[];
+  downloadsBySlug: Record<string, number>;
+  quizHistory: { at: number; mode: "practice" | "evaluation"; score: number; total: number }[];
+  lessonProgress: Record<string, { percent: number; completedUsers: number; totalUsers: number }>;
+};
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+export function isAdminAnalyticsSummary(value: unknown): value is AdminAnalyticsSummary {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const summary = value as Record<string, unknown>;
+  const scalarKeys: (keyof AdminAnalyticsSummary)[] = [
+    "totalPageViews",
+    "totalVisitors",
+    "activeVisitors",
+    "activeSessions",
+    "durationCount",
+    "averageDuration",
+    "retainedVisitors",
+    "retentionRate",
+    "quizCount",
+    "evaluationCount",
+    "averageScore",
+  ];
+  if (!scalarKeys.every((key) => isFiniteNumber(summary[key]))) return false;
+  if (!Array.isArray(summary.topPages) || !summary.topPages.every((item) => (
+    typeof item === "object" && item !== null
+      && "path" in item && typeof item.path === "string"
+      && "visits" in item && isFiniteNumber(item.visits)
+  ))) return false;
+  if (!Array.isArray(summary.questionPerformance) || !summary.questionPerformance.every((item) => (
+    typeof item === "object" && item !== null
+      && "question" in item && typeof item.question === "string"
+      && "attempts" in item && isFiniteNumber(item.attempts)
+      && "correct" in item && isFiniteNumber(item.correct)
+  ))) return false;
+  if (!Array.isArray(summary.quizHistory) || !summary.quizHistory.every((item) => (
+    typeof item === "object" && item !== null
+      && "at" in item && isFiniteNumber(item.at)
+      && "mode" in item && (item.mode === "practice" || item.mode === "evaluation")
+      && "score" in item && isFiniteNumber(item.score)
+      && "total" in item && isFiniteNumber(item.total)
+  ))) return false;
+  if (typeof summary.downloadsBySlug !== "object" || summary.downloadsBySlug === null
+    || Array.isArray(summary.downloadsBySlug)
+    || !Object.values(summary.downloadsBySlug).every(isFiniteNumber)) return false;
+  if (typeof summary.lessonProgress !== "object" || summary.lessonProgress === null
+    || Array.isArray(summary.lessonProgress)) return false;
+  return Object.values(summary.lessonProgress).every((progress) => (
+    typeof progress === "object" && progress !== null
+      && "percent" in progress && isFiniteNumber(progress.percent)
+      && "completedUsers" in progress && isFiniteNumber(progress.completedUsers)
+      && "totalUsers" in progress && isFiniteNumber(progress.totalUsers)
+  ));
+}
 
 function createId() {
   return window.crypto.randomUUID?.()
@@ -92,69 +165,29 @@ export function recordResourceDownload(slug: string) {
   recordEvent({ type: "resource-download", ...identity, slug, at: Date.now() });
 }
 
+export function recordLessonProgress(slug: string, completed: number, total: number) {
+  const identity = getIdentity();
+  recordEvent({
+    type: "lesson-progress",
+    ...identity,
+    slug,
+    completed,
+    total,
+    at: Date.now(),
+  });
+}
+
 function recordEvent(event: AnalyticsEvent) {
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    const events: AnalyticsEvent[] = stored ? JSON.parse(stored) as AnalyticsEvent[] : [];
-    if (!Array.isArray(events)) {
-      throw new Error("Struktur data analitik tersimpan tidak valid.");
+  void fetch("/api/analytics", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(event),
+    keepalive: event.type === "page-duration",
+  }).then((response) => {
+    if (!response.ok) {
+      throw new Error(`Analitik bersama gagal disimpan (HTTP ${response.status}).`);
     }
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify([...events, event].slice(-MAX_EVENTS)),
-    );
-    window.dispatchEvent(new Event(CHANGE_EVENT));
-  } catch (error) {
-    console.error("Data analitik tidak dapat disimpan.", error);
-  }
-}
-
-function subscribe(onChange: () => void) {
-  window.addEventListener(CHANGE_EVENT, onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener(CHANGE_EVENT, onChange);
-    window.removeEventListener("storage", onChange);
-  };
-}
-
-function getSnapshot() {
-  return window.localStorage.getItem(STORAGE_KEY) ?? EMPTY_SNAPSHOT;
-}
-
-function getServerSnapshot() {
-  return EMPTY_SNAPSHOT;
-}
-
-function subscribeClock(onChange: () => void) {
-  const timer = window.setInterval(onChange, 60_000);
-  return () => window.clearInterval(timer);
-}
-
-function getClockSnapshot() {
-  return Math.floor(Date.now() / 60_000) * 60_000;
-}
-
-function getServerClockSnapshot() {
-  return 0;
-}
-
-function parseSnapshot(snapshot: string): AnalyticsEvent[] {
-  try {
-    const events: unknown = JSON.parse(snapshot);
-    if (!Array.isArray(events)) throw new Error("Format analitik tidak valid.");
-    return events as AnalyticsEvent[];
-  } catch (error) {
-    console.error("Data analitik tersimpan tidak dapat dibaca.", error);
-    return [];
-  }
-}
-
-export function useAnalytics() {
-  const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  return useMemo(() => parseSnapshot(snapshot), [snapshot]);
-}
-
-export function useAnalyticsClock() {
-  return useSyncExternalStore(subscribeClock, getClockSnapshot, getServerClockSnapshot);
+  }).catch((error: unknown) => {
+    console.error("Analitik bersama tidak dapat disimpan.", error);
+  });
 }

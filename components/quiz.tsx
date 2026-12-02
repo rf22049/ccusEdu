@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { recordQuizResult } from "@/lib/analytics";
-import { useSiteContent, type QuizQuestion } from "@/lib/site-content";
+import type { QuizQuestion } from "@/lib/site-content";
+import { useSiteContent } from "@/lib/use-site-content";
 
 type QuizMode = "practice" | "evaluation";
 

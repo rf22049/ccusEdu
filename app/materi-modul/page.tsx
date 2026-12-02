@@ -5,10 +5,10 @@ import { useEffect, useMemo, useState } from "react";
 import { recordResourceDownload } from "@/lib/analytics";
 import { getResourceFile } from "@/lib/resource-files";
 import {
-  useSiteContent,
   type ResourceCategory,
   type ResourceFormat,
 } from "@/lib/site-content";
+import { useSiteContent } from "@/lib/use-site-content";
 
 const categories: Record<ResourceCategory, string> = {
   modul: "Modul",
@@ -31,7 +31,6 @@ export default function MaterialsPage() {
   const { resources } = useSiteContent();
   useEffect(() => {
     let cancelled = false;
-    const objectUrls: string[] = [];
     Promise.all(resources.map(async (resource) => {
       const file = await getResourceFile(resource.slug);
       return file ? { slug: resource.slug, file } : null;
@@ -41,9 +40,7 @@ export default function MaterialsPage() {
         const nextFiles: Record<string, { url: string; name: string }> = {};
         files.forEach((entry) => {
           if (!entry) return;
-          const url = URL.createObjectURL(entry.file.blob);
-          objectUrls.push(url);
-          nextFiles[entry.slug] = { url, name: entry.file.name };
+          nextFiles[entry.slug] = { url: entry.file.url, name: entry.file.name };
         });
         setUploadedFiles(nextFiles);
         setFileError("");
@@ -55,7 +52,6 @@ export default function MaterialsPage() {
       });
     return () => {
       cancelled = true;
-      objectUrls.forEach((url) => URL.revokeObjectURL(url));
     };
   }, [resources]);
   const filtered = useMemo(() => {
@@ -121,7 +117,7 @@ export default function MaterialsPage() {
             </label>
           </div>
           <p className="materials-placeholder-notice" role="note">
-            File yang diunggah di admin tersedia di browser ini saja. Materi tanpa unggahan tetap menggunakan file placeholder.
+            File yang diunggah admin tersedia untuk semua pengguna. Materi tanpa unggahan tetap menggunakan file placeholder.
           </p>
           {fileError && <p className="materials-placeholder-notice" role="alert">{fileError}</p>}
           <p className="materials-result-count" aria-live="polite">
@@ -176,7 +172,7 @@ export default function MaterialsPage() {
                     <a
                       className="material-download-button"
                       href={uploadedFiles[material.slug]?.url ?? `/downloads/materials/${material.filename}`}
-                      download={material.filename || uploadedFiles[material.slug]?.name}
+                      download={uploadedFiles[material.slug]?.name ?? material.filename}
                       aria-label={`Unduh ${material.title}`}
                       onClick={() => recordResourceDownload(material.slug)}
                     >

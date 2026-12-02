@@ -1,4 +1,3 @@
-import { useMemo, useSyncExternalStore } from "react";
 import { learningMaterials, type LearningMaterial } from "@/lib/materials";
 
 export type ResourceCategory = "modul" | "infografik" | "video";
@@ -34,9 +33,6 @@ export type SiteContent = {
   questions: QuizQuestion[];
   questionCategories: QuestionCategory[];
 };
-
-const CONTENT_STORAGE_KEY = "ccus-site-content-v1";
-const CONTENT_CHANGE_EVENT = "ccus-site-content-change";
 
 const defaultQuestionCategories: QuestionCategory[] = [
   { id: "basics", name: "Konsep Dasar CCUS" },
@@ -149,8 +145,6 @@ const defaultSiteContent: SiteContent = {
   ],
 };
 
-const defaultContentSnapshot = JSON.stringify(defaultSiteContent);
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -224,7 +218,7 @@ function isStoredSiteContent(value: unknown): value is StoredSiteContent {
         && value.questionCategories.every(isQuestionCategory)));
 }
 
-function isSiteContent(value: unknown): value is SiteContent {
+export function isSiteContent(value: unknown): value is SiteContent {
   if (!isStoredSiteContent(value) || !value.questionCategories) return false;
   const categoryIds = new Set(value.questionCategories.map((category) => category.id));
   return value.questionCategories.length > 0
@@ -232,75 +226,6 @@ function isSiteContent(value: unknown): value is SiteContent {
     && value.questions.every((question) => categoryIds.has(question.category));
 }
 
-function subscribeToContent(onChange: () => void) {
-  window.addEventListener(CONTENT_CHANGE_EVENT, onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener(CONTENT_CHANGE_EVENT, onChange);
-    window.removeEventListener("storage", onChange);
-  };
-}
-
-function getContentSnapshot() {
-  return window.localStorage.getItem(CONTENT_STORAGE_KEY) ?? defaultContentSnapshot;
-}
-
-function getServerContentSnapshot() {
-  return defaultContentSnapshot;
-}
-
-function parseContentSnapshot(snapshot: string): SiteContent {
-  try {
-    const parsed: unknown = JSON.parse(snapshot);
-    if (!isStoredSiteContent(parsed)) {
-      throw new Error("Struktur konten tersimpan tidak valid.");
-    }
-    const questionCategories = parsed.questionCategories?.length
-      ? parsed.questionCategories
-      : structuredClone(defaultQuestionCategories);
-    const categoryIds = new Set(questionCategories.map((category) => category.id));
-    const missingCategories = [...new Set(parsed.questions
-      .map((question) => question.category)
-      .filter((category) => !categoryIds.has(category)))];
-    return {
-      ...parsed,
-      questionCategories: [
-        ...questionCategories,
-        ...missingCategories.map((id) => ({ id, name: id })),
-      ],
-    };
-  } catch (error) {
-    console.error("Konten tersimpan tidak dapat dibaca; konten bawaan digunakan.", error);
-    return structuredClone(defaultSiteContent);
-  }
-}
-
-function notifyContentChanged() {
-  window.dispatchEvent(new Event(CONTENT_CHANGE_EVENT));
-}
-
-export function useSiteContent() {
-  const snapshot = useSyncExternalStore(
-    subscribeToContent,
-    getContentSnapshot,
-    getServerContentSnapshot,
-  );
-  return useMemo(() => parseContentSnapshot(snapshot), [snapshot]);
-}
-
 export function getDefaultSiteContent() {
   return structuredClone(defaultSiteContent);
-}
-
-export function saveSiteContent(content: SiteContent) {
-  if (!isSiteContent(content)) {
-    throw new Error("Periksa kembali konten sebelum menyimpan.");
-  }
-  window.localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(content));
-  notifyContentChanged();
-}
-
-export function resetSiteContent() {
-  window.localStorage.removeItem(CONTENT_STORAGE_KEY);
-  notifyContentChanged();
 }
