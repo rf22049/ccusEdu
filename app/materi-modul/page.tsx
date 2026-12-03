@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import SiteSelect from "@/components/site-select";
 import { recordResourceDownload } from "@/lib/analytics";
@@ -101,13 +102,29 @@ export default function MaterialsPage() {
               diunduh dan dipelajari kapan saja.
             </p>
           </div>
+          
           <div className="materials-heading-art" aria-hidden="true">
-            <Image
-              src="/images/ccus_edu_asset_library/coco_game_education/coco_game_education_04.png"
-              alt=""
-              width={210}
-              height={136}
-            />
+
+              <Image
+                  className="materials-professor-image"
+                  src="/assets/coco_game_education/Profesor_Coco.png"
+                  alt=""
+                  width={320}
+                  height={320}
+                  priority
+              />
+
+              {/* BUBBLES EMITTING FROM THE VIAL */}
+              <div className="materials-vial-bubbles">
+
+                  <span className="materials-vial-bubble bubble-one" />
+                  <span className="materials-vial-bubble bubble-two" />
+                  <span className="materials-vial-bubble bubble-three" />
+                  <span className="materials-vial-bubble bubble-four" />
+                  <span className="materials-vial-bubble bubble-five" />
+
+              </div>
+
           </div>
         </header>
 
@@ -150,76 +167,176 @@ export default function MaterialsPage() {
               />
             </div>
           </div>
-          <p className="materials-info-notice" role="note">
-            Materi yang tersedia dapat diunduh langsung. Berkas yang diunggah admin juga tampil di sini.
-          </p>
+          <p className="materials-info-notice" role="note"></p>
           {fileError && <p className="materials-info-notice" role="alert">{fileError}</p>}
           <p className="materials-result-count" aria-live="polite">
             Menampilkan {filtered.length} dari {availableResources.length} materi
           </p>
-          <div className="materials-grid">
-            {filtered.map((material) => (
-              <article
-                className="material-download-card"
-                data-material-card
-                data-category={material.category}
-                data-format={material.format}
-                key={material.slug}
-              >
-                <div className={`material-card-art material-card-art-${material.category}`}>
-                  {material.category === "modul" ? (
-                    <Image
-                      className="material-card-image"
-                      src="/images/ccus_edu_asset_library/ccus_process_nature/ccus_process_nature_04.png"
-                      alt=""
-                      width={220}
-                      height={126}
-                    />
-                  ) : material.category === "infografik" ? (
-                    <Image
-                      className="material-card-image"
-                      src="/images/ccus_edu_asset_library/ccus_process_nature/ccus_process_nature_06.png"
-                      alt=""
-                      width={220}
-                      height={126}
-                    />
-                  ) : (
-                    <Image
-                      className="material-card-image"
-                      src="/images/ccus_edu_asset_library/coco_game_education/coco_game_education_03.png"
-                      alt=""
-                      width={220}
-                      height={126}
-                    />
-                  )}
-                  <span className="material-format-badge">{material.format.toUpperCase()}</span>
-                </div>
-                <div className="material-card-body">
-                  <div className="material-card-meta">
-                    <span className="material-category-badge">{categories[material.category]}</span>
-                    <span className={`material-availability-badge${uploadedFiles[material.slug] ? " is-uploaded" : ""}`}>
-                      {uploadedFiles[material.slug] ? "Diunggah" : "Tersedia"}
-                    </span>
-                  </div>
-                  <h2>{material.title}</h2>
-                  <p>{material.description}</p>
-                  <div className="material-card-footer">
-                    <span className="material-file-note">{uploadedFiles[material.slug]?.name ?? material.filename}</span>
-                    <a
-                      className="material-download-button"
-                      href={uploadedFiles[material.slug]?.url ?? `/downloads/materials/${encodeURIComponent(material.filename)}`}
-                      download={uploadedFiles[material.slug]?.name ?? material.filename}
-                      aria-label={`Unduh ${material.title}`}
-                      onClick={() => recordResourceDownload(material.slug)}
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v3h16v-3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </a>
-                  </div>
-                </div>
-              </article>
-            ))}
+          <div className={`materials-grid${filtered.length === 1 ? " is-single-result" : ""}`}>
+            
+            
+          {filtered.map((material) =>
+          {
+              const uploadedFile = uploadedFiles[material.slug];
+
+              /*
+              * FILE SOURCE
+              * Admin upload uses the existing API.
+              * Static files use the public downloads directory.
+              */
+
+              const downloadUrl =
+                  uploadedFile?.url
+                  ?? `/downloads/materials/${encodeURIComponent(material.filename)}`;
+
+              /*
+              * READER SOURCE
+              * Uploaded PDF requests inline delivery.
+              */
+
+              const readerSource = uploadedFile
+                  ? `${uploadedFile.url}${uploadedFile.url.includes("?") ? "&" : "?"}inline=1`
+                  : downloadUrl;
+
+              const readerUrl =
+                  `/materi-modul/baca?src=${encodeURIComponent(readerSource)}`
+                  + `&title=${encodeURIComponent(material.title)}`
+                  + `&slug=${encodeURIComponent(material.slug)}`;
+
+              const isPdf = material.format === "pdf";
+
+              return (
+                  <article
+                      className="material-download-card"
+                      data-material-card
+                      data-category={material.category}
+                      data-format={material.format}
+                      key={material.slug}
+                  >
+
+                      {/* WHOLE CARD CLICK AREA — PDF ONLY */}
+                      {isPdf && (
+                          <Link
+                              className="material-card-hitarea"
+                              href={readerUrl}
+                              aria-label={`Baca ${material.title}`}
+                          >
+                              <span className="sr-only">
+                                  Baca {material.title}
+                              </span>
+                          </Link>
+                      )}
+
+                      {/* CARD VISUAL CONTENT */}
+                      <div className="material-card-visual">
+
+                          <div className={`material-card-art material-card-art-${material.category}`}>
+
+                              {material.category === "modul" ? (
+                                  <Image
+                                      className="material-card-image"
+                                      src="/images/ccus_edu_asset_library/ccus_process_nature/ccus_process_nature_04.png"
+                                      alt=""
+                                      width={220}
+                                      height={126}
+                                  />
+                              ) : material.category === "infografik" ? (
+                                  <Image
+                                      className="material-card-image"
+                                      src="/images/ccus_edu_asset_library/ccus_process_nature/ccus_process_nature_06.png"
+                                      alt=""
+                                      width={220}
+                                      height={126}
+                                  />
+                              ) : (
+                                  <Image
+                                      className="material-card-image"
+                                      src="/images/ccus_edu_asset_library/coco_game_education/coco_game_education_03.png"
+                                      alt=""
+                                      width={220}
+                                      height={126}
+                                  />
+                              )}
+
+                              <span className="material-format-badge">
+                                  {material.format.toUpperCase()}
+                              </span>
+
+                          </div>
+
+                          <div className="material-card-body">
+
+                              <div className="material-card-meta">
+
+                                  <span className="material-category-badge">
+                                      {categories[material.category]}
+                                  </span>
+
+                                  <span
+                                      className={`material-availability-badge${uploadedFile ? " is-uploaded" : ""}`}
+                                  >
+                                      {uploadedFile ? "Diunggah" : "Tersedia"}
+                                  </span>
+
+                              </div>
+
+                              <h2>{material.title}</h2>
+
+                              <p>{material.description}</p>
+
+                          </div>
+
+                      </div>
+
+                      {/* FILE INFORMATION AND ACTIONS */}
+                      <div className="material-card-footer">
+
+                          <span className="material-file-note">
+                              {uploadedFile?.name ?? material.filename}
+                          </span>
+
+                          <div className="material-card-actions">
+
+                              {/* READ BUTTON */}
+                              {isPdf && (
+                                  <Link
+                                      className="material-read-button"
+                                      href={readerUrl}
+                                  >
+                                      Baca PDF
+                                  </Link>
+                              )}
+
+                              {/* DOWNLOAD BUTTON */}
+                              <a
+                                  className="material-download-button"
+                                  href={downloadUrl}
+                                  download={uploadedFile?.name ?? material.filename}
+                                  aria-label={`Unduh ${material.title}`}
+                                  onClick={() => recordResourceDownload(material.slug)}
+                              >
+                                  <svg
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      aria-hidden="true"
+                                  >
+                                      <path
+                                          d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v3h16v-3"
+                                          stroke="currentColor"
+                                          strokeWidth="2.2"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                      />
+                                  </svg>
+                              </a>
+
+                          </div>
+
+                      </div>
+
+                  </article>
+              );
+          })}
           </div>
           {filtered.length === 0 && (
             <p className="materials-empty-state">

@@ -1,0 +1,1191 @@
+
+/* =========================================================
+   PDF MATERIAL READER — CCS EDU
+   Global stylesheet
+========================================================= */
+
+.pdfMaterialReader
+{
+    position: relative;
+    isolation: isolate;
+
+    width: 100%;
+    min-height: 100svh;
+
+    padding: 30px 32px 64px;
+
+    color: #123b5a;
+
+    background:
+        radial-gradient(
+            ellipse at 92% 10%,
+            rgba(22, 133, 189, 0.11),
+            transparent 31%
+        ),
+        radial-gradient(
+            ellipse at 4% 95%,
+            rgba(184, 230, 74, 0.10),
+            transparent 28%
+        ),
+        linear-gradient(
+            135deg,
+            #f5fbfe 0%,
+            #eaf6fb 55%,
+            #e1f1f8 100%
+        );
+}
+
+.pdfMaterialReader *,
+.pdfMaterialReader *::before,
+.pdfMaterialReader *::after
+{
+    box-sizing: border-box;
+}
+
+.pdfMaterialReader a
+{
+    text-decoration: none;
+}
+
+.pdfMaterialReader button
+{
+    font-family: inherit;
+}
+
+/* =========================================================
+   01. READER HEADER
+========================================================= */
+
+.pdfReaderHeader
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: min(1500px, 100%);
+
+    gap: 24px;
+    margin: 0 auto 26px;
+    padding: 22px 27px;
+
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 23px;
+
+    background: rgba(255, 255, 255, 0.94);
+
+    box-shadow:
+        0 12px 35px rgba(29, 91, 125, 0.08);
+}
+
+.pdfReaderHeaderLeft
+{
+    display: flex;
+    align-items: center;
+
+    min-width: 0;
+    gap: 25px;
+}
+
+
+/* =========================================================
+   READER BACK BUTTON
+========================================================= */
+
+.pdfReaderBackLink
+{
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+
+    min-height: 46px;
+
+    gap: 10px;
+    padding: 5px 17px 5px 6px;
+
+    border: 1px solid #d6e9f2;
+    border-radius: 999px;
+
+    color: #075d87;
+
+    background:
+        linear-gradient(
+            135deg,
+            #f7fcff,
+            #eaf6fb
+        );
+
+    box-shadow:
+        0 5px 15px rgba(7, 59, 101, 0.055);
+
+    font-size: 12px;
+    font-weight: 850;
+    white-space: nowrap;
+
+    transition:
+        color 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.pdfReaderBackIcon
+{
+    display: grid;
+    flex: 0 0 34px;
+
+    width: 34px;
+    height: 34px;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    color: #ffffff;
+    background: #073b65;
+
+    transition:
+        color 0.2s ease,
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.pdfReaderBackIcon svg
+{
+    display: block;
+
+    width: 17px;
+    height: 17px;
+}
+
+.pdfReaderBackLink:hover
+{
+    transform: translateY(-2px);
+
+    border-color: #1685bd;
+
+    color: #ffffff;
+    background: #126f9e;
+
+    box-shadow:
+        0 8px 18px rgba(22, 133, 189, 0.17);
+}
+
+.pdfReaderBackLink:hover .pdfReaderBackIcon
+{
+    transform: translateX(-2px);
+
+    color: #073b65;
+    background: #b8e64a;
+}
+
+
+.pdfReaderHeading
+{
+    min-width: 0;
+}
+
+.pdfReaderEyebrow
+{
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #789e36;
+
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1.6px;
+}
+
+.pdfReaderTitle
+{
+    margin: 0;
+
+    color: #073b65;
+
+    font-family: Manrope, Inter, sans-serif;
+    font-size: clamp(18px, 2vw, 25px);
+    font-weight: 900;
+    line-height: 1.3;
+    letter-spacing: -0.55px;
+
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   02. DOWNLOAD BUTTON
+========================================================= */
+
+.pdfReaderDownloadButton
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+
+    min-height: 44px;
+    padding: 0 20px;
+
+    border: 1px solid #1685bd;
+    border-radius: 999px;
+
+    color: #ffffff;
+    background: #1685bd;
+
+    box-shadow:
+        0 7px 17px rgba(22, 133, 189, 0.16);
+
+    font-size: 12px;
+    font-weight: 850;
+    white-space: nowrap;
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.pdfReaderDownloadButton:hover
+{
+    transform: translateY(-2px);
+
+    background: #0d6fa5;
+
+    box-shadow:
+        0 10px 22px rgba(22, 133, 189, 0.23);
+}
+
+.pdfReaderDownloadButton:focus-visible,
+.pdfReaderBackLink:focus-visible
+{
+    outline: 3px solid rgba(22, 133, 189, 0.35);
+    outline-offset: 4px;
+}
+
+/* =========================================================
+   03. MAIN READER LAYOUT
+========================================================= */
+
+.pdfReaderLayout
+{
+    display: grid;
+
+    grid-template-columns:
+        minmax(235px, 285px)
+        minmax(0, 1fr);
+
+    align-items: start;
+
+    width: min(1500px, 100%);
+
+    gap: 22px;
+    margin: 0 auto;
+}
+
+/* =========================================================
+   04. TABLE OF CONTENTS
+========================================================= */
+
+.pdfReaderToc
+{
+    position: sticky;
+    top: 20px;
+    z-index: 5;
+
+    min-width: 0;
+
+    overflow: hidden;
+
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 19px;
+
+    background: rgba(255, 255, 255, 0.96);
+
+    box-shadow:
+        0 10px 30px rgba(29, 91, 125, 0.07);
+}
+
+
+/* =========================================================
+   TABLE OF CONTENTS HEADER
+========================================================= */
+
+.pdfReaderTocToggle
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-height: 74px;
+
+    gap: 14px;
+    padding: 14px 18px;
+
+    border: 0;
+    border-radius: 0;
+
+    color: #123b5a;
+    background:
+        linear-gradient(
+            110deg,
+            #ffffff,
+            #f5fbfe
+        );
+
+    font-size: 13px;
+    font-weight: 850;
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.pdfReaderTocToggle:hover
+{
+    background: #f0f8fc;
+}
+
+.pdfReaderTocToggleLabel
+{
+    display: flex;
+    align-items: center;
+
+    min-width: 0;
+    gap: 12px;
+}
+
+.pdfReaderTocIcon
+{
+    display: grid;
+    flex: 0 0 42px;
+
+    width: 42px;
+    height: 42px;
+
+    place-items: center;
+
+    border: 1px solid #d6eaf3;
+    border-radius: 13px;
+
+    color: #1685bd;
+
+    background:
+        linear-gradient(
+            145deg,
+            #f4fbfe,
+            #e5f4fa
+        );
+
+    box-shadow:
+        0 4px 10px rgba(22, 133, 189, 0.055);
+}
+
+.pdfReaderTocIcon svg
+{
+    display: block;
+
+    width: 22px;
+    height: 22px;
+}
+
+.pdfReaderTocTitle
+{
+    color: #123b5a;
+
+    font-family: Manrope, Inter, sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: -0.25px;
+}
+
+.pdfReaderTocCount
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 25px;
+    height: 23px;
+
+    padding: 0 7px;
+
+    border: 1px solid #dcecf3;
+    border-radius: 8px;
+
+    color: #1685bd;
+    background: #eff8fb;
+
+    font-size: 9px;
+    font-weight: 900;
+}
+
+.pdfReaderTocChevron
+{
+    display: grid;
+    flex: 0 0 35px;
+
+    width: 35px;
+    height: 35px;
+
+    place-items: center;
+
+    border: 1px solid #dcecf3;
+    border-radius: 50%;
+
+    color: #1685bd;
+    background: #edf7fb;
+
+    transition:
+        transform 0.25s ease,
+        color 0.2s ease,
+        background 0.2s ease;
+}
+
+.pdfReaderTocChevron svg
+{
+    display: block;
+
+    width: 17px;
+    height: 17px;
+
+    transition: transform 0.25s ease;
+}
+
+.pdfReaderTocToggle:hover .pdfReaderTocChevron
+{
+    color: #ffffff;
+    background: #1685bd;
+}
+
+.pdfReaderToc.is-open .pdfReaderTocChevron svg
+{
+    transform: rotate(180deg);
+}
+
+/* =========================================================
+   05. TABLE OF CONTENTS LIST
+========================================================= */
+
+
+/* =========================================================
+   TABLE OF CONTENTS LIST
+========================================================= */
+
+.pdfReaderTocList
+{
+    display: grid;
+
+    max-height: min(68vh, 720px);
+
+    gap: 5px;
+    overflow-y: auto;
+
+    padding: 12px 12px 16px;
+
+    border-top: 1px solid #eaf1f5;
+
+    background: #ffffff;
+
+    scrollbar-width: thin;
+    scrollbar-color: #b8d9e8 transparent;
+}
+
+.pdfReaderTocList::-webkit-scrollbar
+{
+    width: 5px;
+}
+
+.pdfReaderTocList::-webkit-scrollbar-thumb
+{
+    border-radius: 999px;
+    background: #b8d9e8;
+}
+
+.pdfReaderTocItem
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 11px;
+    padding: 11px 12px;
+
+    border: 1px solid transparent;
+    border-radius: 11px;
+
+    color: #4c687c;
+    background: transparent;
+
+    font-family: Manrope, Inter, sans-serif;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.55;
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        color 0.18s ease,
+        background 0.18s ease,
+        border-color 0.18s ease,
+        transform 0.18s ease;
+}
+
+.pdfReaderTocItem:hover
+{
+    transform: translateX(2px);
+
+    border-color: #d9edf5;
+
+    color: #075d87;
+    background: #f0f8fc;
+}
+
+.pdfReaderTocItem:focus-visible
+{
+    outline: 2px solid #1685bd;
+    outline-offset: -2px;
+}
+
+/* MAIN SECTION */
+
+.pdfReaderTocItem.is-section
+{
+    margin-top: 5px;
+
+    border-color: #dcecf3;
+
+    color: #073b65;
+    background:
+        linear-gradient(
+            110deg,
+            #edf7fb,
+            #f8fcfe
+        );
+
+    font-size: 11.5px;
+    font-weight: 900;
+}
+
+.pdfReaderTocItem.is-section:first-child
+{
+    margin-top: 0;
+}
+
+.pdfReaderTocItem.is-section:hover,
+.pdfReaderTocItem.is-section.is-active
+{
+    border-color: #b9ddeb;
+
+    color: #075d87;
+    background: #e5f4fa;
+}
+
+/* SUBHEADINGS */
+
+.pdfReaderTocItem[data-level="1"]
+{
+    margin-left: 9px;
+    width: calc(100% - 9px);
+}
+
+.pdfReaderTocItem[data-level="2"]
+{
+    margin-left: 18px;
+    width: calc(100% - 18px);
+
+    color: #678193;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* ACTIVE LOCATION */
+
+.pdfReaderTocItem.is-active
+{
+    border-color: #c7e4ef;
+
+    color: #075d87;
+    background: #eaf6fb;
+
+    box-shadow:
+        inset 3px 0 0 #1685bd;
+}
+
+.pdfReaderTocItemTitle
+{
+    display: block;
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+.pdfReaderTocItem small
+{
+    display: inline-flex;
+    flex: 0 0 29px;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 29px;
+    min-height: 26px;
+
+    padding: 3px 5px;
+
+    border: 1px solid #e0eff5;
+    border-radius: 8px;
+
+    color: #1685bd;
+    background: #eff8fb;
+
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.pdfReaderTocItem.is-section small
+{
+    border-color: #cce6f0;
+
+    color: #075d87;
+    background: #ffffff;
+}
+
+/* EMPTY TOC */
+
+.pdfReaderTocEmpty
+{
+    margin: 0;
+
+    padding: 22px 16px;
+
+    color: #78909f;
+
+    font-size: 11px;
+    font-weight: 550;
+    line-height: 1.75;
+    text-align: center;
+}
+
+/* =========================================================
+   06. DOCUMENT VIEWER
+========================================================= */
+
+.pdfReaderDocument
+{
+    min-width: 0;
+    min-height: 300px;
+
+    padding: 22px;
+
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 22px;
+
+    background: rgba(255, 255, 255, 0.68);
+
+    box-shadow:
+        0 14px 38px rgba(29, 91, 125, 0.055);
+}
+
+.pdfReaderPages
+{
+    display: grid;
+    justify-items: center;
+
+    width: 100%;
+
+    gap: 25px;
+}
+
+.pdfReaderPage
+{
+    position: relative;
+
+    display: block;
+
+    width: fit-content;
+    max-width: 100%;
+
+    margin: 0 auto;
+    padding: 35px 14px 14px;
+
+    border: 1px solid #e9eff3;
+    border-radius: 12px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 8px 25px rgba(23, 65, 91, 0.12);
+
+    scroll-margin-top: 25px;
+}
+
+.pdfReaderPage canvas
+{
+    display: block;
+
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+
+    background: #ffffff;
+}
+
+.pdfReaderPageNumber
+{
+    position: absolute;
+
+    top: 11px;
+    left: 16px;
+
+    color: #8ba4b3;
+
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 0.4px;
+}
+
+/* =========================================================
+   07. LOADING & ERROR STATES
+========================================================= */
+
+.pdfReaderMessage,
+.pdfReaderError
+{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 220px;
+
+    padding: 30px 20px;
+
+    border-radius: 16px;
+
+    color: #54758a;
+    background: rgba(255, 255, 255, 0.7);
+
+    font-size: 13px;
+    font-weight: 650;
+    text-align: center;
+    line-height: 1.7;
+}
+
+.pdfReaderError
+{
+    border: 1px solid #f1d3d3;
+
+    color: #a33a42;
+    background: #fff6f6;
+}
+
+.pdfReaderFallback
+{
+    display: grid;
+    place-items: center;
+
+    min-height: 60vh;
+
+    padding: 60px 20px;
+
+    color: #41647a;
+    text-align: center;
+}
+
+.pdfReaderFallback h1
+{
+    margin: 0 0 12px;
+
+    color: #073b65;
+    font-size: 25px;
+    font-weight: 900;
+}
+
+.pdfReaderFallback p
+{
+    margin: 0;
+
+    color: #698293;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   08. DARK MODE
+========================================================= */
+
+html[data-theme="dark"] .pdfMaterialReader
+{
+    color: #e7f3f8;
+
+    background:
+        radial-gradient(
+            ellipse at 92% 10%,
+            rgba(22, 133, 189, 0.17),
+            transparent 31%
+        ),
+        linear-gradient(
+            135deg,
+            #102d43,
+            #123c55 55%,
+            #174c61
+        );
+}
+
+html[data-theme="dark"] .pdfReaderHeader,
+html[data-theme="dark"] .pdfReaderToc
+{
+    border-color: #365d70;
+    background: rgba(20, 54, 75, 0.97);
+
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme="dark"] .pdfReaderTitle,
+html[data-theme="dark"] .pdfReaderTocToggle
+{
+    color: #effaff;
+}
+
+html[data-theme="dark"] .pdfReaderTocToggle
+{
+    color: #effaff;
+    background: #173c54;
+}
+
+html[data-theme="dark"] .pdfReaderTocToggle:hover
+{
+    background: #204d68;
+}
+
+
+
+html[data-theme="dark"] .pdfReaderTocList
+{
+    border-color: #365d70;
+}
+
+html[data-theme="dark"] .pdfReaderTocItem
+{
+    color: #c3d9e3;
+}
+
+html[data-theme="dark"] .pdfReaderTocItem:hover
+{
+    color: #effaff;
+    background: #24536a;
+}
+
+html[data-theme="dark"] .pdfReaderTocTitle
+{
+    color: #effaff;
+}
+
+html[data-theme="dark"] .pdfReaderTocIcon,
+html[data-theme="dark"] .pdfReaderTocChevron
+{
+    border-color: #3b6175;
+
+    color: #c7e9f5;
+    background: #24536a;
+}
+
+
+html[data-theme="dark"] .pdfReaderTocItem small,
+html[data-theme="dark"] .pdfReaderTocIcon,
+html[data-theme="dark"] .pdfReaderTocChevron
+{
+    border-color: #3b6175;
+    color: #c7e9f5;
+    background: #24536a;
+}
+
+html[data-theme="dark"] .pdfReaderDocument
+{
+    border-color: #365d70;
+    background: rgba(20, 54, 75, 0.72);
+}
+
+html[data-theme="dark"] .pdfReaderMessage
+{
+    color: #c3d9e3;
+    background: #173c54;
+}
+
+html[data-theme="dark"] .pdfReaderFallback h1
+{
+    color: #effaff;
+}
+
+html[data-theme="dark"] .pdfReaderFallback p
+{
+    color: #c3d9e3;
+}
+
+html[data-theme="dark"] .pdfReaderBackLink
+{
+    border-color: #365d70;
+
+    color: #c7e9f5;
+    background: #173c54;
+
+    box-shadow: none;
+}
+
+html[data-theme="dark"] .pdfReaderBackIcon
+{
+    color: #ffffff;
+    background: #1685bd;
+}
+
+html[data-theme="dark"] .pdfReaderBackLink:hover
+{
+    border-color: #4a819b;
+
+    color: #ffffff;
+    background: #24536a;
+}
+
+html[data-theme="dark"] .pdfReaderBackLink:hover .pdfReaderBackIcon
+{
+    color: #082c48;
+    background: #b8e64a;
+}
+
+html[data-theme="dark"] .pdfReaderTocCount
+{
+    border-color: #3b6175;
+
+    color: #c7e9f5;
+    background: #24536a;
+}
+
+html[data-theme="dark"] .pdfReaderTocList
+{
+    border-color: #365d70;
+    background: #173c54;
+}
+
+html[data-theme="dark"] .pdfReaderTocItem
+{
+    color: #c3d9e3;
+}
+
+html[data-theme="dark"] .pdfReaderTocItem:hover
+{
+    border-color: #365d70;
+
+    color: #effaff;
+    background: #204d68;
+}
+
+html[data-theme="dark"] .pdfReaderTocItem.is-section
+{
+    border-color: #365d70;
+
+    color: #effaff;
+    background: #204d68;
+}
+
+html[data-theme="dark"] .pdfReaderTocItem.is-active
+{
+    border-color: #4a819b;
+
+    color: #effaff;
+    background: #24536a;
+}
+
+html[data-theme="dark"] .pdfReaderTocItem small
+{
+    border-color: #3b6175;
+
+    color: #c7e9f5;
+    background: #24536a;
+}
+
+html[data-theme="dark"] .pdfReaderTocEmpty
+{
+    color: #a9c5d2;
+}
+
+/* =========================================================
+   09. TABLET
+========================================================= */
+
+@media (max-width: 1000px)
+{
+    .pdfMaterialReader
+    {
+        padding: 24px 20px 50px;
+    }
+
+    .pdfReaderLayout
+    {
+        grid-template-columns:
+            minmax(210px, 250px)
+            minmax(0, 1fr);
+
+        gap: 15px;
+    }
+
+    .pdfReaderDocument
+    {
+        padding: 15px;
+    }
+}
+
+/* =========================================================
+   10. MOBILE
+========================================================= */
+
+@media (max-width: 760px)
+{
+    .pdfMaterialReader
+    {
+        padding: 20px 13px 42px;
+    }
+
+    .pdfReaderHeader
+    {
+        align-items: stretch;
+        flex-direction: column;
+
+        gap: 17px;
+        padding: 19px;
+
+        border-radius: 19px;
+    }
+
+    .pdfReaderHeaderLeft
+    {
+        align-items: flex-start;
+        flex-direction: column;
+
+        gap: 12px;
+    }
+
+    .pdfReaderTitle
+    {
+        font-size: 20px;
+    }
+
+    .pdfReaderDownloadButton
+    {
+        width: 100%;
+    }
+
+    .pdfReaderLayout
+    {
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 14px;
+    }
+
+    .pdfReaderToc
+    {
+        position: relative;
+        top: auto;
+
+        border-radius: 16px;
+    }
+
+    .pdfReaderTocList
+    {
+        max-height: 260px;
+    }
+
+    .pdfReaderDocument
+    {
+        padding: 9px;
+        border-radius: 16px;
+    }
+
+    .pdfReaderPages
+    {
+        gap: 15px;
+    }
+
+    .pdfReaderPage
+    {
+        padding: 29px 5px 7px;
+        border-radius: 8px;
+    }
+
+    .pdfReaderPageNumber
+    {
+        top: 9px;
+        left: 10px;
+    }
+    
+    .pdfReaderBackLink
+    {
+        min-height: 42px;
+        font-size: 11px;
+    }
+
+    .pdfReaderBackIcon
+    {
+        flex-basis: 30px;
+
+        width: 30px;
+        height: 30px;
+    }
+
+    .pdfReaderTocToggle
+    {
+        min-height: 66px;
+        padding: 12px 14px;
+    }
+
+    .pdfReaderTocIcon
+    {
+        flex-basis: 38px;
+
+        width: 38px;
+        height: 38px;
+    }
+
+    .pdfReaderTocTitle
+    {
+        font-size: 13px;
+    }
+
+    .pdfReaderTocList
+    {
+        max-height: 300px;
+    }
+
+    .pdfReaderTocItem
+    {
+        font-size: 11.5px;
+    }
+}
+
+/* =========================================================
+   11. REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce)
+{
+    .pdfMaterialReader *,
+    .pdfMaterialReader *::before,
+    .pdfMaterialReader *::after
+    {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

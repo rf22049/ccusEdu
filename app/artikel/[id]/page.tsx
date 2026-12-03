@@ -50,7 +50,7 @@ export default function ArticleDetailPage(
             <main className="articleDetailPage">
                 <section className="detailBodySection">
                     <div className="detailContainer">
-                        <h1>Artikel tidak ditemukan</h1>
+                        <h1>Berita tidak ditemukan</h1>
                         <Link href="/artikel">Kembali ke berita</Link>
                     </div>
                 </section>
@@ -141,11 +141,11 @@ export default function ArticleDetailPage(
                             <div className="detailSidebarHeader">
 
                                 <span className="detailSidebarOverline">
-                                    ARTICLE GUIDE
+                                    NEWS GUIDE
                                 </span>
 
                                 <strong>
-                                    Dalam artikel ini
+                                    Dalam berita ini
                                 </strong>
 
                                 <span className="detailSidebarCount">
@@ -267,7 +267,7 @@ export default function ArticleDetailPage(
                             </span>
 
                             <h2>
-                                Artikel lainnya.
+                                Berita lainnya.
                             </h2>
 
                             <p>
@@ -282,7 +282,7 @@ export default function ArticleDetailPage(
                             className="relatedAllButton"
                         >
                             <span>
-                                Lihat semua artikel
+                                Lihat semua berita
                             </span>
 
                             <span className="relatedAllArrow">
@@ -329,7 +329,7 @@ export default function ArticleDetailPage(
                                     <span className="relatedRead">
 
                                         <span>
-                                            Baca artikel
+                                            Baca berita
                                         </span>
 
                                         <span className="relatedReadArrow">

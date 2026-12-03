@@ -111,106 +111,63 @@
   background: var(--brand-lime);
 }
 
-.materials-page,
-.quiz-page {
-  color: var(--brand-ink);
-  background:
-    radial-gradient(ellipse at 2% 100%, rgba(22, 133, 189, .12), transparent 25%),
-    radial-gradient(ellipse at 98% 90%, rgba(184, 230, 74, .14), transparent 25%),
-    linear-gradient(135deg, #f4fbfd, #eaf6fa 52%, #e2f2f7);
+
+/* ---------------------------------------------------------
+   SHARED QUIZ AND MATERIAL HEADING COLORS
+--------------------------------------------------------- */
+
+.quiz-page
+{
+    color: var(--brand-ink);
+
+    background:
+        radial-gradient(
+            ellipse at 2% 100%,
+            rgba(22, 133, 189, .12),
+            transparent 25%
+        ),
+        radial-gradient(
+            ellipse at 98% 90%,
+            rgba(184, 230, 74, .14),
+            transparent 25%
+        ),
+        linear-gradient(
+            135deg,
+            #f4fbfd,
+            #eaf6fa 52%,
+            #e2f2f7
+        );
 }
 
-.materials-kicker,
 .quiz-kicker,
-.about-kicker {
-  color: #075d87;
-  background: #dff2f8;
+.about-kicker
+{
+    color: #075d87;
+    background: #dff2f8;
 }
 
 .materials-heading h1,
 .quiz-heading h1,
 .quiz-question-title,
 .quiz-results-copy h2,
-.about-copy h1 {
-  color: var(--brand-navy);
+.about-copy h1
+{
+    color: var(--brand-navy);
 }
 
 .materials-heading p,
 .quiz-heading p,
-.about-copy p {
-  color: var(--brand-muted);
+.about-copy p
+{
+    color: var(--brand-muted);
 }
 
-.materials-catalog,
-.quiz-panel {
-  border-color: rgba(22, 133, 189, .16);
-  box-shadow: 0 16px 42px rgba(7, 59, 101, .1);
-}
+.quiz-panel
+{
+    border-color: rgba(22, 133, 189, .16);
 
-.materials-search {
-  border-color: var(--brand-border);
-  border-radius: 14px;
-}
-
-.materials-search:focus-within {
-  border-color: var(--brand-blue);
-  box-shadow: 0 0 0 3px rgba(22, 133, 189, .12);
-}
-
-.materials-search svg,
-.materials-search input,
-.materials-result-count,
-.materials-info-notice,
-.materials-empty-state {
-  color: var(--brand-muted);
-}
-
-.material-download-card {
-  border-color: #e0edf2;
-  border-radius: 18px;
-  box-shadow: 0 5px 16px rgba(7, 59, 101, .06);
-}
-
-.material-download-card:hover {
-  border-color: #b8dce9;
-  box-shadow: 0 11px 24px rgba(7, 59, 101, .12);
-}
-
-.material-card-art,
-.material-card-art-infografik,
-.material-card-art-video {
-  background: linear-gradient(145deg, #f1f9fc, #e2f1f7);
-}
-
-.material-category-badge,
-.material-availability-badge {
-  color: #075d87;
-  background: #e3f3f8;
-}
-
-.material-availability-badge.is-uploaded {
-  color: #075d87;
-  background: #eaf5d6;
-}
-
-.material-card-body h2,
-.quiz-results-copy h2 {
-  color: var(--brand-navy);
-}
-
-.material-card-body > p,
-.material-file-note {
-  color: var(--brand-muted);
-}
-
-.material-download-button {
-  color: var(--brand-navy);
-  background: var(--brand-lime);
-  box-shadow: 0 4px 10px rgba(7, 59, 101, .13);
-}
-
-.material-download-button:hover {
-  background: #a8d83e;
+    box-shadow:
+        0 16px 42px rgba(7, 59, 101, .1);
 }
 
 .quiz-heading h2,
@@ -598,86 +555,72 @@ html[data-theme="dark"] .site-select-option.is-selected {
   background: #24536a;
 }
 
-html[data-theme="dark"] .materials-page,
-html[data-theme="dark"] .quiz-page {
-  background:
-    radial-gradient(ellipse at 2% 100%, rgba(22, 133, 189, .13), transparent 25%),
-    radial-gradient(ellipse at 98% 90%, rgba(184, 230, 74, .08), transparent 25%),
-    linear-gradient(135deg, #102d43, #123c55 52%, #174c61);
+
+/* ---------------------------------------------------------
+   DARK MODE — QUIZ AND MATERIAL HEADINGS
+--------------------------------------------------------- */
+
+html[data-theme="dark"] .quiz-page
+{
+    background:
+        radial-gradient(
+            ellipse at 2% 100%,
+            rgba(22, 133, 189, .13),
+            transparent 25%
+        ),
+        radial-gradient(
+            ellipse at 98% 90%,
+            rgba(184, 230, 74, .08),
+            transparent 25%
+        ),
+        linear-gradient(
+            135deg,
+            #102d43,
+            #123c55 52%,
+            #174c61
+        );
 }
 
-html[data-theme="dark"] .materials-kicker,
 html[data-theme="dark"] .quiz-kicker,
-html[data-theme="dark"] .about-kicker {
-  color: #c7ecfa;
-  background: #204c63;
+html[data-theme="dark"] .about-kicker
+{
+    color: #c7ecfa;
+    background: #204c63;
 }
 
 html[data-theme="dark"] .materials-heading h1,
 html[data-theme="dark"] .quiz-heading h1,
 html[data-theme="dark"] .quiz-question-title,
 html[data-theme="dark"] .quiz-results-copy h2,
-html[data-theme="dark"] .about-copy h1 {
-  color: #effaff;
+html[data-theme="dark"] .about-copy h1
+{
+    color: #effaff;
 }
 
 html[data-theme="dark"] .materials-heading p,
 html[data-theme="dark"] .quiz-heading p,
-html[data-theme="dark"] .about-copy p {
-  color: #c3d9e3;
+html[data-theme="dark"] .about-copy p
+{
+    color: #c3d9e3;
 }
 
-html[data-theme="dark"] .materials-catalog,
-html[data-theme="dark"] .quiz-panel {
-  border-color: #365d70;
-  background: rgba(20, 54, 75, .96);
+html[data-theme="dark"] .quiz-panel
+{
+    border-color: #365d70;
+    background: rgba(20, 54, 75, .96);
 }
 
-html[data-theme="dark"] .materials-search,
-html[data-theme="dark"] .material-download-card,
-html[data-theme="dark"] .quiz-option-content {
-  border-color: #365d70;
-  background: #173c54;
-}
-
-html[data-theme="dark"] .materials-search svg,
-html[data-theme="dark"] .materials-search input,
-html[data-theme="dark"] .materials-result-count,
-html[data-theme="dark"] .materials-info-notice,
-html[data-theme="dark"] .materials-empty-state,
-html[data-theme="dark"] .material-card-body > p,
-html[data-theme="dark"] .material-file-note,
 html[data-theme="dark"] .quiz-field,
 html[data-theme="dark"] .quiz-mode legend,
 html[data-theme="dark"] .quiz-mode-option,
-html[data-theme="dark"] .quiz-progress-heading {
-  color: #c3d9e3;
+html[data-theme="dark"] .quiz-progress-heading
+{
+    color: #c3d9e3;
 }
 
-html[data-theme="dark"] .materials-search input::placeholder {
-  color: #a9c5d2;
-}
-
-html[data-theme="dark"] .material-card-body h2,
-html[data-theme="dark"] .quiz-results-copy h2 {
-  color: #effaff;
-}
-
-html[data-theme="dark"] .material-card-art,
-html[data-theme="dark"] .material-card-art-infografik,
-html[data-theme="dark"] .material-card-art-video {
-  background: linear-gradient(145deg, #204b62, #183d55);
-}
-
-html[data-theme="dark"] .material-category-badge,
-html[data-theme="dark"] .material-availability-badge {
-  color: #c7ecfa;
-  background: #24536a;
-}
-
-html[data-theme="dark"] .material-availability-badge.is-uploaded {
-  color: #c7ecfa;
-  background: #38512e;
+html[data-theme="dark"] .quiz-results-copy h2
+{
+    color: #effaff;
 }
 
 html[data-theme="dark"] .quiz-option-content {

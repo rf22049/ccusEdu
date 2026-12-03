@@ -3,7 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
+import {
+    Suspense,
+    useEffect,
+    useRef,
+    useState,
+    useSyncExternalStore,
+} from "react";
 
 type Theme = "light" | "dark";
 
@@ -55,6 +61,40 @@ const adminLinks = [
 export default function SiteHeader() {
   const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
   const [menuOpen, setMenuOpen] = useState(false);
+  const navbarRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+      if (!menuOpen) return;
+
+      function handleOutsideClick(event: PointerEvent)
+      {
+          if (
+              navbarRef.current
+              && event.target instanceof Node
+              && !navbarRef.current.contains(event.target)
+          )
+          {
+              setMenuOpen(false);
+          }
+      }
+
+      function handleEscape(event: KeyboardEvent)
+      {
+          if (event.key === "Escape")
+          {
+              setMenuOpen(false);
+          }
+      }
+
+      document.addEventListener("pointerdown", handleOutsideClick);
+      document.addEventListener("keydown", handleEscape);
+
+      return () =>
+      {
+          document.removeEventListener("pointerdown", handleOutsideClick);
+          document.removeEventListener("keydown", handleEscape);
+      };
+  }, [menuOpen]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -75,54 +115,57 @@ export default function SiteHeader() {
 
   return (
     <header className="site-header">
-      <nav className="navbar container" aria-label="Navigasi utama">
-        <Link
-            className="brand institution-brand-logos"
-            href="/#beranda"
-            aria-label="CCUS Edu — Diktisaintek dan Universitas Pertamina"
-        >
+      <nav
+          ref={navbarRef}
+          className="navbar container"
+          aria-label="Navigasi utama"
+      >
+        
+      <Link
+          className="brand institution-brand-logos"
+          href="/#beranda"
+          aria-label="Universitas Pertamina, Dekade, dan Diktisaintek"
+      >
+          {/* 01 — UNIVERSITAS PERTAMINA */}
+          <span className="institution-logo-frame uper-logo-frame">
+              <Image
+                  src="/images/Logo_Uper.webp"
+                  alt="Universitas Pertamina"
+                  width={100}
+                  height={70}
+                  priority
+              />
+          </span>
 
-    <span className="institution-logo-frame app-logo-frame">
-        <Image
-            src="/images/logo_ccs.png"
-            alt="Logo CCUS Edu"
-            width={46}
-            height={46}
-            priority
-        />
-    </span>
+          {/* 02 — LOGO DEKADE */}
+          <span className="institution-logo-frame dekade-logo-frame">
+              <Image
+                  src="/images/Logo_Dekade.png"
+                  alt="Logo Periode Dekade"
+                  width={160}
+                  height={70}
+                  priority
+              />
+          </span>
 
-    <span className="institution-logo-frame dikti-logo-frame">
-
-        <Image
-            src="/images/logo_dikti.png"
-            alt="Diktisaintek Berdampak"
-            width={46}
-            height={46}
-            priority
-        />
-
-    </span>
-
-    <span className="institution-logo-frame uper-logo-frame">
-
-        <Image
-            src="/images/Logo_Uper.webp"
-            alt="Universitas Pertamina"
-            width={54}
-            height={54}
-            priority
-        />
-
-    </span>
-
-</Link>
+          {/* 03 — DIKTISAINTEK */}
+          <span className="institution-logo-frame dikti-logo-frame">
+              <Image
+                  src="/images/logo_dikti.png"
+                  alt="Diktisaintek Berdampak"
+                  width={180}
+                  height={65}
+                  priority
+              />
+          </span>
+      </Link>
 
         <button
           className="mobile-menu-toggle"
           type="button"
           aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
           aria-expanded={menuOpen}
+          aria-controls="site-navigation"
           onClick={() => setMenuOpen((open) => !open)}
         >
           <span />
@@ -191,7 +234,10 @@ function NavigationLinks({
   const isAdmin = pathname.startsWith("/admin");
   const activeLinks = isAdmin ? adminLinks : links;
   return (
-    <div className={`nav-links${menuOpen ? " is-open" : ""}`}>
+    <div
+        id="site-navigation"
+        className={`nav-links${menuOpen ? " is-open" : ""}`}
+    >
       {activeLinks.map((link) => {
         const active = link.active(pathname, search);
         return (
