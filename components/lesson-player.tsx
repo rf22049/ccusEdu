@@ -1,16 +1,26 @@
+
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
 import type { LearningMaterial } from "@/lib/materials";
 import { useSiteContent } from "@/lib/use-site-content";
+import { useEffect, useState, useSyncExternalStore } from "react";
+
 import {
     getProgressSnapshot,
     getServerProgressSnapshot,
     saveProgress,
     subscribeProgress,
 } from "@/lib/progress";
+
+const PROFESSOR_COCO_IMAGE =
+    "/assets/coco_game_education/Profesor_Coco.png";
+
+function toCcsLabel(value: string)
+{
+    return value.replace(/\bCCUS\b/g, "CCS");
+}
 
 export default function LessonPlayer(
     { material }: { material: LearningMaterial },
@@ -49,7 +59,9 @@ export default function LessonPlayer(
             : 0;
 
     const [selectedSlide, setSelectedSlide] = useState<number | null>(null);
-    const [saveStatus, setSaveStatus] = useState("Progress tersimpan otomatis");
+    const [saveStatus, setSaveStatus] = useState(
+        "Progress tersimpan otomatis",
+    );
 
     const totalSlides = currentMaterial.slides.length;
 
@@ -93,7 +105,11 @@ export default function LessonPlayer(
                 Math.max(completedSlides, currentSlide + 1),
             );
 
-            saveProgress(currentMaterial.slug, nextCompleted, totalSlides);
+            saveProgress(
+                currentMaterial.slug,
+                nextCompleted,
+                totalSlides,
+            );
 
             if (nextCompleted >= totalSlides)
             {
@@ -101,7 +117,10 @@ export default function LessonPlayer(
             }
             else
             {
-                setSelectedSlide(Math.min(currentSlide + 1, nextCompleted));
+                setSelectedSlide(
+                    Math.min(currentSlide + 1, nextCompleted),
+                );
+
                 setSaveStatus("✓ Progress tersimpan");
             }
         }
@@ -139,77 +158,225 @@ export default function LessonPlayer(
         }
     }
 
+    useEffect(() =>
+    {
+        const root = document.querySelector(".lesson-page");
+
+        if (!root)
+        {
+            return;
+        }
+
+        const elements = root.querySelectorAll<HTMLElement>(".reveal");
+
+        if (!("IntersectionObserver" in window))
+        {
+            elements.forEach((element) =>
+            {
+                element.classList.add("is-visible");
+            });
+
+            return;
+        }
+
+        root.classList.add("has-scroll-reveal");
+
+        const observer = new IntersectionObserver(
+            (entries) =>
+            {
+                entries.forEach((entry) =>
+                {
+                    if (entry.isIntersecting)
+                    {
+                        entry.target.classList.add("is-visible");
+
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            {
+                threshold: 0.12,
+                rootMargin: "0px 0px -35px 0px",
+            },
+        );
+
+        elements.forEach((element) =>
+        {
+            observer.observe(element);
+        });
+
+        return () =>
+        {
+            observer.disconnect();
+            root.classList.remove("has-scroll-reveal");
+        };
+    }, []);
+
     return (
         <main className="lesson-page" data-learn-player>
             <div className="container lesson-breadcrumb">
-                <Link href="/belajar-ccus">Belajar CCUS</Link>
-                <span>›</span>
-                <span>{currentMaterial.title}</span>
+                <Link href="/belajar-ccus">Belajar CCS</Link>
+                <span aria-hidden="true">/</span>
+                <span>{toCcsLabel(currentMaterial.title)}</span>
             </div>
 
-            <section className="container lesson-hero">
+            <section className="container lesson-hero reveal">
                 <div className="lesson-hero-copy">
-                    <span className="section-kicker green-kicker">
-                        MATERI {String(currentMaterial.number).padStart(2, "0")} /{" "}
-                        {currentMaterial.category}
-                    </span>
-
-                    <h1>{currentMaterial.title}</h1>
-                    <p>{currentMaterial.description}</p>
-
-                    <div className="lesson-meta">
-                        <span>📖 {totalSlides} Slide</span>
-                        <span>⏱️ {currentMaterial.duration}</span>
+                    <div className="learn-eyebrow">
+                        <span className="learn-eyebrow-line" />
+                        <span>
+                            MODULE{" "}
+                            {String(currentMaterial.number).padStart(2, "0")}
+                        </span>
+                        <span className="learn-eyebrow-number">
+                            {currentMaterial.category}
+                        </span>
                     </div>
+
+                    <h1>{toCcsLabel(currentMaterial.title)}</h1>
+
+                    <p>{toCcsLabel(currentMaterial.description)}</p>
+
+                    
+                    <div className="lesson-meta">
+                        <span className="lesson-meta-item">
+                            <span className="lesson-meta-icon" aria-hidden="true">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <rect
+                                        x="5"
+                                        y="3.5"
+                                        width="14"
+                                        height="17"
+                                        rx="2"
+                                        stroke="currentColor"
+                                        strokeWidth="1.8"
+                                    />
+
+                                    <path
+                                        d="M8.5 8H15.5M8.5 12H15.5M8.5 16H13"
+                                        stroke="currentColor"
+                                        strokeWidth="1.8"
+                                        strokeLinecap="round"
+                                    />
+                                </svg>
+                            </span>
+
+                            <span>{totalSlides} Slide</span>
+                        </span>
+
+                        <span className="lesson-meta-item">
+                            <span className="lesson-meta-icon" aria-hidden="true">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="8.5"
+                                        stroke="currentColor"
+                                        strokeWidth="1.8"
+                                    />
+
+                                    <path
+                                        d="M12 7V12L15.5 14"
+                                        stroke="currentColor"
+                                        strokeWidth="1.8"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    />
+                                </svg>
+                            </span>
+
+                            <span>{currentMaterial.duration}</span>
+                        </span>
+                    </div>
+
                 </div>
 
                 <div className="lesson-hero-art">
+                    <div className="lesson-hero-art-grid" />
+
+                    <span className="lesson-hero-art-label">
+                        LEARNING MODULE
+                    </span>
+
                     <Image
                         className="lesson-hero-image"
                         src="/images/ccus_edu_asset_library/ccus_process_nature/ccus_process_nature_01.png"
-                        alt="Ilustrasi fasilitas CCUS di lingkungan hijau"
-                        width={438}
-                        height={261}
+                        alt="Ilustrasi fasilitas CCS"
+                        width={640}
+                        height={400}
                         loading="eager"
                     />
+
+                    <span className="lesson-hero-art-number">
+                        {String(currentMaterial.number).padStart(2, "0")}
+                    </span>
                 </div>
             </section>
 
             <section className="container lesson-workspace">
-                <aside className="lesson-sidebar">
+                <aside
+                    className="lesson-sidebar reveal"
+                    style={{ transitionDelay: "100ms" }}
+                >
                     <div className="lesson-sidebar-heading">
-                        <span>📚</span>
-                        <h2>Daftar Isi</h2>
+                        <div>
+                            <span>MODULE NAVIGATION</span>
+                            <h2>Daftar Isi</h2>
+                        </div>
                     </div>
 
                     <div className="lesson-toc">
                         {currentMaterial.slides.map((slide, index) => (
                             <button
                                 type="button"
-                                className={`toc-item${index === currentSlide && !isCompleted ? " active" : ""}${index < completedSlides ? " completed" : ""}`}
+                                className={`toc-item${
+                                    index === currentSlide && !isCompleted
+                                        ? " active"
+                                        : ""
+                                }${
+                                    index < completedSlides
+                                        ? " completed"
+                                        : ""
+                                }`}
                                 data-toc-index={index}
-                                disabled={index > completedSlides || isCompleted}
+                                disabled={
+                                    index > completedSlides || isCompleted
+                                }
                                 key={slide.title}
                                 onClick={() => showSlide(index)}
                             >
-                                <span className="toc-icon">
-                                    {index < completedSlides ? "✓" : "◈"}
+                                <span className="toc-index">
+                                    {String(index + 1).padStart(2, "0")}
                                 </span>
 
                                 <span className="toc-title">
                                     {slide.title}
                                 </span>
 
-                                {index === currentSlide && !isCompleted && (
-                                    <span className="toc-current-dot" />
-                                )}
+                                <span className="toc-icon">
+                                    {index < completedSlides
+                                        ? "✓"
+                                        : index === currentSlide
+                                            ? "●"
+                                            : "○"}
+                                </span>
                             </button>
                         ))}
                     </div>
 
                     <div className="lesson-sidebar-footer">
-                        <span>YOUR PROGRESS</span>
-                        <strong data-progress-label>{percentage}%</strong>
+                        <div className="lesson-sidebar-progress-heading">
+                            <span>YOUR PROGRESS</span>
+                            <strong data-progress-label>
+                                {percentage}%
+                            </strong>
+                        </div>
 
                         <div className="lesson-progress-track">
                             <div
@@ -225,27 +392,43 @@ export default function LessonPlayer(
                     </div>
                 </aside>
 
-                <div className="lesson-content-card">
+                <div
+                    className="lesson-content-card reveal"
+                    style={{ transitionDelay: "180ms" }}
+                >
                     {!isCompleted ? (
                         <>
                             <div className="lesson-content-top">
                                 <div className="lesson-slide-indicator">
                                     <span data-current-number>
-                                        {totalSlides > 0 ? currentSlide + 1 : 0}
+                                        {totalSlides > 0
+                                            ? currentSlide + 1
+                                            : 0}
                                     </span>
-                                    {" / "}
-                                    {totalSlides}
+                                    <span className="lesson-slide-total">
+                                        / {totalSlides}
+                                    </span>
                                 </div>
 
+                                
                                 <div className="lesson-navigation">
                                     <button
                                         type="button"
-                                        className="lesson-nav-button"
+                                        className="lesson-nav-button previous"
                                         data-prev-slide
                                         disabled={currentSlide === 0}
                                         onClick={() => showSlide(currentSlide - 1)}
                                     >
-                                        ← Sebelumnya
+                                        <span
+                                            className="lesson-nav-icon"
+                                            aria-hidden="true"
+                                        >
+                                            ←
+                                        </span>
+
+                                        <span className="lesson-nav-label">
+                                            Sebelumnya
+                                        </span>
                                     </button>
 
                                     <button
@@ -255,85 +438,140 @@ export default function LessonPlayer(
                                         disabled={totalSlides === 0}
                                         onClick={completeCurrentSlide}
                                     >
-                                        {currentSlide === totalSlides - 1
-                                            ? "Selesaikan Materi"
-                                            : "Selanjutnya →"}
+                                        <span className="lesson-nav-label">
+                                            {currentSlide === totalSlides - 1
+                                                ? "Selesaikan Materi"
+                                                : "Selanjutnya"}
+                                        </span>
+
+                                        <span
+                                            className="lesson-nav-icon"
+                                            aria-hidden="true"
+                                        >
+                                            →
+                                        </span>
                                     </button>
                                 </div>
+
                             </div>
 
                             <div className="lesson-slides">
-                                {currentMaterial.slides.map((slide, index) => (
-                                    <article
-                                        className={`lesson-slide${index === currentSlide ? " active" : ""}`}
-                                        data-slide={index}
-                                        hidden={index !== currentSlide}
-                                        key={slide.title}
-                                    >
-                                        <span className="slide-kicker">
-                                            BAGIAN {String(index + 1).padStart(2, "0")}
-                                        </span>
+                                {currentMaterial.slides.map(
+                                    (slide, index) => (
+                                        <article
+                                            className={`lesson-slide${
+                                                index === currentSlide
+                                                    ? " active"
+                                                    : ""
+                                            }`}
+                                            data-slide={index}
+                                            hidden={index !== currentSlide}
+                                            key={slide.title}
+                                        >
+                                            <div className="lesson-slide-heading">
+                                                <span className="slide-kicker">
+                                                    SECTION{" "}
+                                                    {String(
+                                                        index + 1,
+                                                    ).padStart(2, "0")}
+                                                </span>
 
-                                        <h2>{slide.title}</h2>
-                                        <p className="slide-body">{slide.body}</p>
-
-                                        {slide.imageFileSlug && (
-                                            <Image
-                                                className="lesson-slide-image"
-                                                src={`/api/resources/${slide.imageFileSlug}?inline=1`}
-                                                alt={`Ilustrasi: ${slide.title}`}
-                                                width={960}
-                                                height={540}
-                                                unoptimized
-                                            />
-                                        )}
-
-                                        {slide.videoFileSlug && (
-                                            <video
-                                                className="lesson-slide-video"
-                                                controls
-                                                preload="metadata"
-                                                src={`/api/resources/${slide.videoFileSlug}?inline=1`}
-                                            >
-                                                Browser ini tidak mendukung pemutaran video.
-                                            </video>
-                                        )}
-
-                                        <div className="slide-takeaway">
-                                            <div className="takeaway-icon">✦</div>
-
-                                            <div>
-                                                <strong>Tujuan Pembelajaran</strong>
-                                                <p>{slide.takeaway}</p>
+                                                <span className="slide-heading-line" />
                                             </div>
-                                        </div>
 
-                                        <div className="slide-mascot">
-                                            <Image
-                                                src="/images/ccus_edu_asset_library/coco_game_education/coco_game_education_01.png"
-                                                alt="Coco sedang membaca"
-                                                width={90}
-                                                height={90}
-                                            />
+                                            <h2>{slide.title}</h2>
 
-                                            <span>
-                                                {index === totalSlides - 1
-                                                    ? "Hebat! Kamu hampir selesai!"
-                                                    : "Yuk, lanjut belajar!"}
-                                            </span>
-                                        </div>
-                                    </article>
-                                ))}
+                                            <p className="slide-body">
+                                                {slide.body}
+                                            </p>
+
+                                            {slide.imageFileSlug && (
+                                                <Image
+                                                    className="lesson-slide-image"
+                                                    src={`/api/resources/${slide.imageFileSlug}?inline=1`}
+                                                    alt={`Ilustrasi: ${slide.title}`}
+                                                    width={960}
+                                                    height={540}
+                                                    unoptimized
+                                                />
+                                            )}
+
+                                            {slide.videoFileSlug && (
+                                                <video
+                                                    className="lesson-slide-video"
+                                                    controls
+                                                    preload="metadata"
+                                                    src={`/api/resources/${slide.videoFileSlug}?inline=1`}
+                                                >
+                                                    Browser ini tidak
+                                                    mendukung pemutaran video.
+                                                </video>
+                                            )}
+
+                                            <div className="slide-takeaway">
+                                                <div className="takeaway-icon">
+                                                    ✦
+                                                </div>
+
+                                                <div>
+                                                    <span>
+                                                        LEARNING OBJECTIVE
+                                                    </span>
+
+                                                    <strong>
+                                                        Tujuan Pembelajaran
+                                                    </strong>
+
+                                                    <p>
+                                                        {slide.takeaway}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div className="slide-mascot">
+                                                <Image
+                                                    src={PROFESSOR_COCO_IMAGE}
+                                                    alt="Professor Coco"
+                                                    width={1254}
+                                                    height={1254}
+                                                />
+
+                                                <div className="slide-mascot-message">
+                                                    <span>
+                                                        PROFESSOR COCO
+                                                    </span>
+
+                                                    <strong>
+                                                        {index ===
+                                                        totalSlides - 1
+                                                            ? "Hebat! Kamu hampir selesai!"
+                                                            : "Yuk, lanjut belajar!"}
+                                                    </strong>
+                                                </div>
+                                            </div>
+                                        </article>
+                                    ),
+                                )}
                             </div>
                         </>
                     ) : (
-                        <div className="lesson-completion" data-completion>
-                            <div className="completion-icon">🎉</div>
+                        <div
+                            className="lesson-completion"
+                            data-completion
+                        >
+                            <div className="completion-icon">
+                                <span>✓</span>
+                            </div>
+
+                            <span className="completion-eyebrow">
+                                LEARNING COMPLETED
+                            </span>
+
                             <h2>Materi Berhasil Diselesaikan!</h2>
 
                             <p>
                                 Hebat! Kamu sudah menyelesaikan seluruh slide{" "}
-                                {currentMaterial.title}.
+                                {toCcsLabel(currentMaterial.title)}.
                             </p>
 
                             <div className="completion-actions">
@@ -350,6 +588,7 @@ export default function LessonPlayer(
                                     className="completion-button"
                                 >
                                     Kembali ke Daftar Materi
+                                    <span>→</span>
                                 </Link>
 
                                 {nextMaterial && (
@@ -357,7 +596,8 @@ export default function LessonPlayer(
                                         href={`/belajar-ccus/${nextMaterial.slug}`}
                                         className="completion-button"
                                     >
-                                        Materi Berikutnya →
+                                        Materi Berikutnya
+                                        <span>→</span>
                                     </Link>
                                 )}
                             </div>
@@ -365,11 +605,15 @@ export default function LessonPlayer(
                     )}
 
                     <div className="lesson-content-footer">
-                        <span>
-                            🌱 Pelajari setiap bagian untuk menyelesaikan materi.
-                        </span>
+                        <div className="lesson-footer-brand">
+                            <span>CCUS EDU</span>
+                            <span className="lesson-footer-dot" />
+                            <span>Learning Space</span>
+                        </div>
 
-                        <span data-save-status>{saveStatus}</span>
+                        <span data-save-status>
+                            {saveStatus}
+                        </span>
                     </div>
                 </div>
             </section>

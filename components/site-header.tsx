@@ -39,7 +39,7 @@ const links = [
   { href: "/belajar-ccus", label: "Belajar CCS", active: (path: string) => path.startsWith("/belajar-ccus") },
   { href: "/materi-modul", label: "Materi & Modul", active: (path: string) => path.startsWith("/materi-modul") },
   { href: "/artikel", label: "Berita", active: (path: string) => path.startsWith("/artikel"), },
-  { href: "/#game", label: "Game & Kuis", active: () => false },
+  { href: "/permainan", label: "Permainan", active:(path: string) => path.startsWith("/permainan"),},
   { href: "/uji-pemahaman", label: "Uji Pemahaman", active: (path: string) => path === "/uji-pemahaman" },
   { href: "/tentang-kami", label: "Tentang Kami", active: (path: string) => path === "/tentang-kami" },
 ];

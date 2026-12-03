@@ -79,14 +79,32 @@ export default function Quiz() {
             <h2>Seberapa Paham Kamu tentang CCUS?</h2>
             <p>Kerjakan soal pilihan ganda dan lihat sejauh mana pemahamanmu.</p>
           </div>
-          <Image
-            className="quiz-mascot"
-            src="/images/ccus_edu_asset_library/coco_game_education/coco_game_education_03.png"
-            alt="Coco sedang berpikir tentang CCUS"
-            width={273}
-            height={228}
-            loading="eager"
-          />
+          
+          <div className="quiz-mascot-stage">
+              <div className="quiz-mascot-halo" />
+
+              <span className="quiz-mascot-label">
+                  READY TO PLAY
+              </span>
+
+              <Image
+                  className="quiz-mascot"
+                  src="/assets/coco_game_education/Coco_Fight.png"
+                  alt="Coco siap menemani Uji Pemahaman"
+                  width={1254}
+                  height={1254}
+                  priority
+              />
+
+              <div className="quiz-mascot-caption">
+                  <span className="quiz-mascot-caption-icon">✦</span>
+
+                  <div>
+                      <strong>Coco Challenge</strong>
+                      <span>Test your knowledge!</span>
+                  </div>
+              </div>
+          </div>
         </header>
 
         {questions.length === 0 && (

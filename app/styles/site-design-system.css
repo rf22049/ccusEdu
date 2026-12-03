@@ -261,159 +261,6 @@
   background: #f5fafc;
 }
 
-.learn-page,
-.lesson-page,
-.about-page {
-  color: var(--brand-ink);
-  background: #f3f9fc;
-}
-
-.learn-page {
-  background:
-    radial-gradient(ellipse at 2% 100%, rgba(22, 133, 189, .12), transparent 25%),
-    radial-gradient(ellipse at 98% 90%, rgba(184, 230, 74, .14), transparent 25%),
-    linear-gradient(135deg, #f4fbfd, #eaf6fa 52%, #e2f2f7);
-}
-
-.learn-hero,
-.lesson-hero,
-.about-hero {
-  background: linear-gradient(118deg, #f3fafc, #e3f3f8 58%, #d7edf5);
-}
-
-.learn-hero {
-  background: linear-gradient(135deg, #f4fbfd, #eaf6fa 52%, #e2f2f7);
-}
-
-.learn-page .section-kicker.green-kicker,
-.lesson-page .section-kicker.green-kicker {
-  color: #075d87;
-  background: #dff2f8;
-}
-
-.learn-hero-copy h1,
-.lesson-hero-copy h1,
-.about-copy h1 {
-  color: var(--brand-navy);
-}
-
-.learn-hero-copy p,
-.lesson-hero-copy p {
-  color: var(--brand-muted);
-}
-
-.learn-hero-meta,
-.lesson-breadcrumb a,
-.material-progress-info strong,
-.summary-percentage {
-  color: #0876a8;
-}
-
-.learning-summary,
-.learn-sidebar,
-.material-card,
-.lesson-sidebar,
-.lesson-content-card,
-.about-card {
-  border-color: #dceaf0;
-  background: #fff;
-  box-shadow: 0 8px 23px rgba(7, 59, 101, .06);
-}
-
-.learn-page .material-card {
-  border-radius: 24px;
-  background: rgba(255, 255, 255, .91);
-  box-shadow: 0 16px 42px rgba(7, 59, 101, .1);
-}
-
-.learn-page .material-card.is-completed,
-.lesson-page .material-card.is-completed {
-  border-color: #b8ddc2;
-  background: linear-gradient(145deg, #fff, #f0f9ef);
-}
-
-.summary-progress-track,
-.material-progress-track,
-.lesson-progress-track {
-  background: #e5f0f4;
-}
-
-.summary-progress-fill,
-.material-progress-fill,
-.lesson-progress-fill {
-  background: linear-gradient(90deg, var(--brand-blue), #54b7ce);
-}
-
-.sidebar-link {
-  color: #456477;
-}
-
-.sidebar-link span,
-.material-category,
-.material-count,
-.about-copy h2,
-.about-card-icon {
-  color: #0876a8;
-}
-
-.sidebar-link span {
-  color: #1685bd;
-}
-
-.sidebar-link:hover,
-.sidebar-link.active {
-  color: var(--brand-navy);
-  background: #e8f4f8;
-}
-
-.sidebar-link:hover span,
-.sidebar-link.active span {
-  color: var(--brand-blue);
-}
-
-.material-count,
-.about-card-icon {
-  background: #e8f4f8;
-}
-
-.learn-page .status-open,
-.lesson-page .status-open {
-  color: #075d87;
-  background: #e3f3f8;
-}
-
-.learn-page .status-complete,
-.lesson-page .status-complete {
-  color: #3e5e0b;
-  background: #edf6d9;
-}
-
-.material-card h3,
-.material-heading h2,
-.summary-heading h2,
-.lesson-sidebar-heading h2,
-.lesson-slide h2,
-.about-card h3 {
-  color: var(--brand-navy);
-}
-
-.material-description,
-.material-heading p,
-.summary-footer,
-.about-card p {
-  color: var(--brand-muted);
-}
-
-.material-button {
-  border-color: var(--brand-blue);
-  color: #fff;
-  background: var(--brand-blue);
-}
-
-.material-button:not(.disabled):hover {
-  background: #0c6898;
-}
-
 .about-card a {
   text-decoration-color: #a8d5e5;
 }
@@ -660,50 +507,19 @@ html[data-theme="dark"] .quiz-review-summary {
   background: #173c54;
 }
 
-html[data-theme="dark"] .learn-page,
-html[data-theme="dark"] .lesson-page,
 html[data-theme="dark"] .about-page {
   color: #e4f2f8;
   background: #102d43;
 }
 
-html[data-theme="dark"] .learn-page {
-  background:
-    radial-gradient(ellipse at 2% 100%, rgba(22, 133, 189, .13), transparent 25%),
-    radial-gradient(ellipse at 98% 90%, rgba(184, 230, 74, .08), transparent 25%),
-    linear-gradient(135deg, #102d43, #123c55 52%, #174c61);
-}
-
-html[data-theme="dark"] .learn-hero,
-html[data-theme="dark"] .lesson-hero,
 html[data-theme="dark"] .about-hero {
   background: linear-gradient(118deg, #163d56, #1a4c65 58%, #1a5367);
 }
 
-html[data-theme="dark"] .learn-hero {
-  background: linear-gradient(135deg, #102d43, #123c55 52%, #174c61);
-}
-
-html[data-theme="dark"] .learn-page .section-kicker.green-kicker,
-html[data-theme="dark"] .lesson-page .section-kicker.green-kicker {
-  color: #c7ecfa;
-  background: #204c63;
-}
-
-html[data-theme="dark"] .learn-hero-copy h1,
-html[data-theme="dark"] .lesson-hero-copy h1,
-html[data-theme="dark"] .about-copy h1,
-html[data-theme="dark"] .material-card h3,
-html[data-theme="dark"] .material-heading h2,
-html[data-theme="dark"] .summary-heading h2,
-html[data-theme="dark"] .lesson-sidebar-heading h2,
-html[data-theme="dark"] .lesson-slide h2,
 html[data-theme="dark"] .about-card h3 {
   color: #effaff;
 }
 
-html[data-theme="dark"] .learn-hero-copy p,
-html[data-theme="dark"] .lesson-hero-copy p,
 html[data-theme="dark"] .material-description,
 html[data-theme="dark"] .material-heading p,
 html[data-theme="dark"] .summary-footer,
@@ -711,24 +527,9 @@ html[data-theme="dark"] .about-card p {
   color: #c3d9e3;
 }
 
-html[data-theme="dark"] .learning-summary,
-html[data-theme="dark"] .learn-sidebar,
-html[data-theme="dark"] .material-card,
-html[data-theme="dark"] .lesson-sidebar,
-html[data-theme="dark"] .lesson-content-card,
 html[data-theme="dark"] .about-card {
   border-color: #365d70;
   background: #173c54;
-}
-
-html[data-theme="dark"] .learn-page .material-card {
-  background: rgba(20, 54, 75, .96);
-}
-
-html[data-theme="dark"] .learn-page .material-card.is-completed,
-html[data-theme="dark"] .lesson-page .material-card.is-completed {
-  border-color: #3a704d;
-  background: linear-gradient(145deg, #1a4637, #173c54);
 }
 
 html[data-theme="dark"] .sidebar-link {
@@ -744,24 +545,6 @@ html[data-theme="dark"] .sidebar-link.active {
 html[data-theme="dark"] .sidebar-link:hover span,
 html[data-theme="dark"] .sidebar-link.active span {
   color: #a9ddf1;
-}
-
-html[data-theme="dark"] .learn-page .status-open,
-html[data-theme="dark"] .lesson-page .status-open {
-  color: #c7ecfa;
-  background: #24536a;
-}
-
-html[data-theme="dark"] .learn-page .status-complete,
-html[data-theme="dark"] .lesson-page .status-complete {
-  color: #d7f0a0;
-  background: #38512e;
-}
-
-html[data-theme="dark"] .material-button {
-  border-color: #4aa6c9;
-  color: #082c48;
-  background: #4aa6c9;
 }
 
 html[data-theme="dark"] .admin-page,

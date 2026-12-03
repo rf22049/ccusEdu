@@ -5,9 +5,15 @@ import SiteFooter from "@/components/site-footer";
 import SiteAnalytics from "@/components/site-analytics";
 
 export const metadata: Metadata = {
-  title: "CCUS Edu — Explore, Learn, Discover",
-  description:
-    "Platform edukasi Carbon Capture, Utilization, and Storage. Belajar teknologi CCUS secara mudah, interaktif, dan menyenangkan.",
+    title: "CCUS Edu — Explore, Learn, Discover",
+    description:
+        "Platform edukasi Carbon Capture, Utilization, and Storage. Belajar teknologi CCUS secara mudah, interaktif, dan menyenangkan.",
+
+    icons: {
+        icon: "/images/logo_COCO.png",
+        shortcut: "/images/logo_COCO.png",
+        apple: "/images/logo_COCO.png",
+    },
 };
 
 export const viewport: Viewport = {

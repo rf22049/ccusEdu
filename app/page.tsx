@@ -52,8 +52,8 @@ const projects = [
         location: "Terrell County, Texas",
         description: "Fasilitas pemrosesan gas alam yang memisahkan CO₂ dari gas hasil produksi. CO₂ yang dipisahkan telah digunakan untuk enhanced oil recovery.",
         status: "Operational",
-        latitude: 29.84,
-        longitude: -102.40,
+        latitude: 30.3736,
+        longitude: -101.8433,
         source: "https://www.oxy.com/",
     },
     {
@@ -62,8 +62,8 @@ const projects = [
         location: "La Barge, Wyoming",
         description: "Fasilitas pemrosesan gas alam yang memisahkan CO₂ dan menyalurkannya melalui jaringan pipa untuk pemanfaatan dan penyimpanan.",
         status: "Operational",
-        latitude: 42.26,
-        longitude: -110.20,
+        latitude: 41.88374,
+        longitude: -110.0876,
         source: "https://corporate.exxonmobil.com/",
     },
     {
@@ -72,8 +72,8 @@ const projects = [
         location: "Beulah, North Dakota",
         description: "Menangkap CO₂ dari produksi synthetic natural gas dan menyalurkannya melalui pipa untuk enhanced oil recovery dan penyimpanan.",
         status: "Operational",
-        latitude: 47.26,
-        longitude: -101.78,
+        latitude: 47.357761,
+        longitude: -101.84092,
         source: "https://www.dakotagas.com/",
     },
     {
@@ -102,8 +102,8 @@ const projects = [
         location: "Thompsons, Texas",
         description: "Proyek penangkapan CO₂ dari unit pembangkit listrik berbahan bakar batu bara menggunakan teknologi post-combustion capture.",
         status: "Operational",
-        latitude: 29.48,
-        longitude: -95.64,
+        latitude: 9.478055,
+        longitude: -95.635555,
         source: "https://www.globalccsinstitute.com/",
     },
     {
@@ -204,8 +204,8 @@ const projects = [
         location: "Hammerfest, Barents Sea",
         description: "Menangkap CO₂ dari pengolahan gas alam LNG dan menginjeksikannya ke reservoir bawah laut sejak 2008.",
         status: "Operational",
-        latitude: 71.60,
-        longitude: 22.00,
+        latitude: 70.6854,
+        longitude: 23.59,
         source: "https://www.equinor.com/energy/snohvit",
     },
     {
@@ -414,8 +414,8 @@ const projects = [
         location: "Teluk Bintuni, Papua Barat",
         description: "Proyek penangkapan dan penyimpanan CO₂ dari fasilitas LNG Tangguh dengan injeksi ke reservoir bawah tanah.",
         status: "Construction",
-        latitude: -2.45,
-        longitude: 133.45,
+        latitude: -2.40,
+        longitude:133.10,
         source: "https://www.bp.com/",
     },
     {
@@ -424,8 +424,8 @@ const projects = [
         location: "Offshore Sarawak, South China Sea",
         description: "Menangkap CO₂ berkadar tinggi dari produksi gas alam dan menginjeksikannya ke reservoir bawah laut.",
         status: "Construction",
-        latitude: 5.10,
-        longitude: 112.50,
+        latitude: 4.978269,
+        longitude:112.979203,
         source: "https://www.petronas.com/",
     },
     {
@@ -680,41 +680,7 @@ export default function Home()
             window.clearInterval(interval);
         };
     }, [newsPaused]);
-    function moveNews(direction: number)
-    {
-        const viewport = newsViewportRef.current;
-        if (!viewport)
-        {
-            return;
-        }
-        const card = viewport.querySelector<HTMLElement>(".news-card");
-        if (!card)
-        {
-            return;
-        }
-        const step = card.offsetWidth + 18;
-        const maxScroll = viewport.scrollWidth - viewport.clientWidth;
-        if (direction > 0 && viewport.scrollLeft + step >= maxScroll - 8)
-        {
-            viewport.scrollTo({
-                left: 0,
-                behavior: "smooth",
-            });
-            return;
-        }
-        if (direction < 0 && viewport.scrollLeft - step < 0)
-        {
-            viewport.scrollTo({
-                left: maxScroll,
-                behavior: "smooth",
-            });
-            return;
-        }
-        viewport.scrollBy({
-            left: direction * step,
-            behavior: "smooth",
-        });
-    }
+  
     function runCarbonSimulation()
     {
         /*
@@ -831,13 +797,23 @@ export default function Home()
 
                     </div>
 
-                    <div className="hero-video-frame">
+                    <div className="hero-video-frame">          
+                      <video
+                          autoPlay
+                          muted
+                          controls
+                          playsInline
+                          preload="auto"
+                          poster="/assets/thumbnail.jpg"
+                          aria-label="Video pengantar teknologi CCS"
+                      >
+                          <source
+                              src="/assets/CCS.mp4"
+                              type="video/mp4"
+                          />
 
-                        <video controls playsInline preload="metadata" poster="/assets/thumbnail.jpg" aria-label="Video pengantar teknologi CCS">
-                            <source src="/assets/CCS.mp4" type="video/mp4" />
-
-                            Browser kamu tidak mendukung pemutaran video.
-                        </video>
+                          Browser kamu tidak mendukung pemutaran video.
+                      </video>
 
                         <div className="hero-video-footer">
                             <span>CCS INTRODUCTION</span>
@@ -1890,17 +1866,19 @@ export default function Home()
                             : "Geser untuk membaca berita lainnya."}
                     </span>
 
-                    <div className="news-footer-actions">
-                        <button type="button" className="news-explore-button" onClick={() => moveNews(1)}>
-                            <span>Berita berikutnya</span>
-                            <span className="news-explore-arrow">
-                                <ArrowIcon size={16} />
-                            </span>
-                        </button>
-                        <Link className="news-archive-link" href="/artikel">
-                            Semua berita <ArrowIcon size={16} />
-                        </Link>
-                    </div>
+                  <div className="news-footer-actions">
+                      <Link
+                          className="news-explore-button"
+                          href="/artikel"
+                          aria-label="Lihat semua berita"
+                      >
+                          <span>Semua berita</span>
+
+                          <span className="news-explore-arrow">
+                              <ArrowIcon size={16} />
+                          </span>
+                      </Link>
+                  </div>
                 </div>
             </div>
         </section>
