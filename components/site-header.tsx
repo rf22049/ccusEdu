@@ -3,7 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
+import {
+    Suspense,
+    useEffect,
+    useRef,
+    useState,
+    useSyncExternalStore,
+} from "react";
 
 type Theme = "light" | "dark";
 
@@ -55,6 +61,40 @@ const adminLinks = [
 export default function SiteHeader() {
   const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
   const [menuOpen, setMenuOpen] = useState(false);
+  const navbarRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+      if (!menuOpen) return;
+
+      function handleOutsideClick(event: PointerEvent)
+      {
+          if (
+              navbarRef.current
+              && event.target instanceof Node
+              && !navbarRef.current.contains(event.target)
+          )
+          {
+              setMenuOpen(false);
+          }
+      }
+
+      function handleEscape(event: KeyboardEvent)
+      {
+          if (event.key === "Escape")
+          {
+              setMenuOpen(false);
+          }
+      }
+
+      document.addEventListener("pointerdown", handleOutsideClick);
+      document.addEventListener("keydown", handleEscape);
+
+      return () =>
+      {
+          document.removeEventListener("pointerdown", handleOutsideClick);
+          document.removeEventListener("keydown", handleEscape);
+      };
+  }, [menuOpen]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -75,7 +115,11 @@ export default function SiteHeader() {
 
   return (
     <header className="site-header">
-      <nav className="navbar container" aria-label="Navigasi utama">
+      <nav
+          ref={navbarRef}
+          className="navbar container"
+          aria-label="Navigasi utama"
+      >
         
       <Link
           className="brand institution-brand-logos"
@@ -121,6 +165,7 @@ export default function SiteHeader() {
           type="button"
           aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
           aria-expanded={menuOpen}
+          aria-controls="site-navigation"
           onClick={() => setMenuOpen((open) => !open)}
         >
           <span />
@@ -189,7 +234,10 @@ function NavigationLinks({
   const isAdmin = pathname.startsWith("/admin");
   const activeLinks = isAdmin ? adminLinks : links;
   return (
-    <div className={`nav-links${menuOpen ? " is-open" : ""}`}>
+    <div
+        id="site-navigation"
+        className={`nav-links${menuOpen ? " is-open" : ""}`}
+    >
       {activeLinks.map((link) => {
         const active = link.active(pathname, search);
         return (

@@ -30,7 +30,11 @@
 
     width: 100%;
     min-height: 100vh;
+
+    margin-top: -88px;
+
     overflow: clip;
+
     color: var(--article-ink);
     background: var(--article-background);
     font-family: inherit;
@@ -2257,5 +2261,25 @@ html[data-theme="dark"] .articlePage .clearSearch
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+    }
+}
+
+/* =========================================================
+   FULL-BLEED HEADER BACKGROUND ALIGNMENT
+========================================================= */
+
+@media (max-width: 980px)
+{
+    .articlePage
+    {
+        margin-top: -82px;
+    }
+}
+
+@media (min-width: 601px) and (max-width: 900px)
+{
+    .articlePage
+    {
+        margin-top: -89px;
     }
 }

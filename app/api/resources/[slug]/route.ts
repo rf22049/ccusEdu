@@ -50,8 +50,14 @@ export async function GET(request: Request, { params }: RouteContext) {
     }
     const filename = String(file.original_name);
     const mediaType = String(file.media_type);
-    const inline = new URL(request.url).searchParams.get("inline") === "1"
-      && (mediaType.startsWith("image/") || mediaType === "video/mp4");
+    const inlineRequested = new URL(request.url).searchParams.get("inline") === "1";
+    const inline =
+    new URL(request.url).searchParams.get("inline") === "1"
+      && (
+          mediaType.startsWith("image/")
+          || mediaType === "video/mp4"
+          || mediaType === "application/pdf"
+      );
     const filenameFallback = filename.replace(/[^A-Za-z0-9._-]/g, "_");
     const filenameEncoded = encodeURIComponent(filename).replace(/['()*]/g, (character) => (
       `%${character.charCodeAt(0).toString(16).toUpperCase()}`
