@@ -12,29 +12,27 @@ export const metadata: Metadata = {
 const games = [
     {
         number: "01",
-        category: "EXPLORATION",
-        title: "Carbon Journey",
+        category: "CCS STRATEGY SIMULATION",
+        title: "Misi Karbon: CCS Commander",
         description:
-            "Jelajahi perjalanan karbon dan pahami tiga tahapan utama teknologi Carbon Capture and Storage.",
-        image:
-            "/assets/homepage-carbon-journey/05_environment/Game_Icon.png",
-        imageAlt: "Ilustrasi controller permainan Carbon Journey",
+            "Pimpin proyek CCS Nusantara, ambil keputusan di setiap tahap, dan seimbangkan anggaran, penyimpanan CO₂, kepercayaan publik, serta tekanan reservoir.",
+        image: "/games/misi-karbon-ccs/Assets/Generated/ccs-crest.svg",
+        imageAlt: "Lencana permainan Misi Karbon: CCS Commander",
         imageClass: "game-art-controller",
-        href: "/#carbon-journey",
-        action: "Jelajahi Perjalanan",
+        href: "/permainan/misi-karbon-ccs",
+        action: "Mainkan Misi Karbon",
     },
     {
         number: "02",
-        category: "INTERACTIVE SIMULATION",
-        title: "Carbon Lab",
+        category: "CCS EXPLORATION GAME",
+        title: "CO₂ Deep Journey: CCS Driller",
         description:
-            "Atur skenario penangkapan karbon dan amati bagaimana CO₂ dikelola hingga penyimpanan geologi.",
-        image:
-            "/assets/homepage-carbon-journey/05_environment/Carbon_Lab.png",
-        imageAlt: "Ilustrasi simulasi fasilitas Carbon Lab",
-        imageClass: "game-art-landscape",
-        href: "/#carbon-lab",
-        action: "Mulai Simulasi",
+            "Jelajahi dunia bawah tanah, bor menuju reservoir, dan pelajari penyimpanan CO₂ melalui permainan interaktif.",
+        image: null,
+        imageAlt: "Ilustrasi permainan CCS Driller",
+        imageClass: "game-art-controller",
+        href: "/permainan/ccs-driller",
+        action: "Mainkan CCS Driller",
     },
 ];
 
@@ -71,7 +69,7 @@ export default function GamesPage()
                         </div>
 
                         <span className="game-selection-count">
-                            02 EXPERIENCES
+                            {String(games.length).padStart(2, "0")} EXPERIENCES
                         </span>
                     </div>
 
@@ -94,23 +92,24 @@ export default function GamesPage()
                                     </span>
 
                                     <div className="game-card-thumbnail">
-                                        <Image
-                                            src={game.image}
-                                            alt={game.imageAlt}
-                                            width={
-                                                game.imageClass ===
-                                                "game-art-controller"
-                                                    ? 1312
-                                                    : 1774
-                                            }
-                                            height={
-                                                game.imageClass ===
-                                                "game-art-controller"
-                                                    ? 1199
-                                                    : 887
-                                            }
-                                            className={`game-card-image ${game.imageClass}`}
-                                        />
+                                        {game.image ? (
+                                            <Image
+                                                src={game.image}
+                                                alt={game.imageAlt}
+                                                width={1312}
+                                                height={1199}
+                                                className={`game-card-image ${game.imageClass}`}
+                                            />
+                                        ) : (
+                                            <div
+                                                className="game-card-placeholder"
+                                                role="img"
+                                                aria-label={game.imageAlt}
+                                            >
+                                                <span aria-hidden="true">⛏</span>
+                                                <strong>CCS DRILLER</strong>
+                                            </div>
+                                        )}
                                     </div>
 
                                     <span className="game-card-art-caption">

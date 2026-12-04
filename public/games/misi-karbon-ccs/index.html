@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misi Karbon: CCS Commander — CCS Edu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HUD BAR -->
+    <header class="top-hud">
+      <div class="brand-pill">
+        <div class="brand-icon" aria-hidden="true">
+          <img src="Assets/Generated/ccs-crest.svg" alt="CCS Edu Game Icon" class="brand-emblem" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-sub">CCS EDU • GAME</span>
+          <strong class="brand-title">MISI KARBON: <span>CCS</span></strong>
+        </div>
+      </div>
+
+      <!-- FOUR BALANCING PILLARS -->
+      <div class="hud-meters" role="status" aria-label="Status Proyek CCS">
+        <div class="meter-pill" id="meter-budget-card">
+          <div class="meter-icon meter-icon-budget" aria-hidden="true">Rp</div>
+          <div class="meter-body">
+            <div class="meter-label-row">
+              <span class="meter-label">ANGGARAN</span>
+              <span class="meter-delta" id="delta-budget"></span>
+            </div>
+            <div class="meter-value" id="val-budget">Rp 7,5 M • 75%</div>
+            <div class="meter-bar-track">
+              <div class="meter-bar-fill bar-green" id="bar-budget" style="width: 75%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="meter-pill" id="meter-co2-card">
+          <div class="meter-icon meter-icon-co2" aria-hidden="true">CO₂</div>
+          <div class="meter-body">
+            <div class="meter-label-row">
+              <span class="meter-label">CO₂ TERSIMPAN</span>
+              <span class="meter-delta" id="delta-co2"></span>
+            </div>
+            <div class="meter-value" id="val-co2">120 / 1.000 kt</div>
+            <div class="meter-bar-track">
+              <div class="meter-bar-fill bar-cyan" id="bar-co2" style="width: 12%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="meter-pill" id="meter-trust-card">
+          <div class="meter-icon meter-icon-trust" aria-hidden="true">♥</div>
+          <div class="meter-body">
+            <div class="meter-label-row">
+              <span class="meter-label">KEPERCAYAAN PUBLIK</span>
+              <span class="meter-delta" id="delta-trust"></span>
+            </div>
+            <div class="meter-value" id="val-trust">75%</div>
+            <div class="meter-bar-track">
+              <div class="meter-bar-fill bar-lime" id="bar-trust" style="width: 75%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="meter-pill" id="meter-pressure-card">
+          <div class="meter-icon meter-icon-pressure" aria-hidden="true">⚡</div>
+          <div class="meter-body">
+            <div class="meter-label-row">
+              <span class="meter-label">TEKANAN CAPROCK</span>
+              <span class="meter-delta" id="delta-pressure"></span>
+            </div>
+            <div class="meter-value" id="val-hud-pressure">35% (Normal)</div>
+            <div class="meter-bar-track">
+              <div class="meter-bar-fill bar-pressure" id="bar-pressure" style="width: 35%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UTILITY BUTTONS -->
+      <div class="hud-controls">
+        <button class="icon-btn" id="btn-sound" title="Suara Efek (M)" aria-label="Toggle Suara">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button class="icon-btn" id="btn-pause" title="Jeda Simulasi (P)" aria-label="Jeda Simulasi">
+          <span id="pause-icon">⏸</span>
+        </button>
+        <button class="icon-btn" id="btn-reset" title="Mulai Ulang" aria-label="Mulai Ulang">
+          ↻
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-grid">
+      <!-- LEFT CONTROL ROOM & MASCOT PANEL -->
+      <aside class="mascot-sidebar">
+        <div class="campaign-stepper">
+          <div class="stepper-header">
+            <span>KAMPANYE 3 TAHAP CCS</span>
+            <span class="turn-badge" id="turn-badge">Babak 0/9</span>
+          </div>
+          <div class="stepper-pills">
+            <div class="step-pill active" id="step-act-1">
+              <span class="step-num">1</span>
+              <span class="step-name">Capture</span>
+            </div>
+            <div class="step-pill" id="step-act-2">
+              <span class="step-num">2</span>
+              <span class="step-name">Transport</span>
+            </div>
+            <div class="step-pill" id="step-act-3">
+              <span class="step-num">3</span>
+              <span class="step-name">Storage</span>
+            </div>
+          </div>
+        </div>
+
+        <section class="campaign-story-card" aria-live="polite" aria-label="Briefing kampanye acak">
+          <img id="story-emblem" src="Assets/Generated/story-java.svg" alt="Lencana kampanye" />
+          <div class="campaign-story-copy">
+            <span class="campaign-story-kicker">BERKAS OPERASI • ACAK</span>
+            <strong id="story-title">Koridor Industri Jawa</strong>
+            <p id="story-brief">Briefing operasi akan ditampilkan di sini.</p>
+          </div>
+        </section>
+
+        <div class="mascot-stage">
+          <div class="speech-bubble" id="mascot-speech">
+            <strong id="speech-title">Selamat datang, Direktur!</strong>
+            <p id="speech-body">Ayo kelola proyek CCS Nusantara! Klik zona pada peta atau tekan <b>Mulai Simulasi</b> untuk menghadapi keputusan pertama.</p>
+          </div>
+          <div class="mascot-avatar" id="mascot-avatar"></div>
+        </div>
+
+        <!-- LIVE TELEMETRY MINI-PANEL -->
+        <div class="telemetry-box">
+          <div class="telemetry-row">
+            <span>Tekanan Caprock</span>
+            <strong id="val-pressure" class="status-ok">Normal (35%)</strong>
+          </div>
+          <div class="telemetry-row">
+            <span>Teknologi Aktif</span>
+            <strong id="val-tech-summary">Belum Dipilih</strong>
+          </div>
+          <div class="telemetry-row">
+            <span>Target Net-Zero 2060</span>
+            <strong id="val-target-pct">12%</strong>
+          </div>
+        </div>
+
+        <!-- BOTTOM-LEFT NAVIGATION PILLS -->
+        <nav class="sidebar-nav" aria-label="Menu Edukasi">
+          <button class="nav-pill" id="btn-guide">
+            <span>❓</span> Panduan
+          </button>
+          <button class="nav-pill" id="btn-materi">
+            <span>📘</span> Materi
+          </button>
+          <button class="nav-pill" id="btn-quiz">
+            <span>☑</span> Kuis
+          </button>
+        </nav>
+      </aside>
+
+      <!-- CENTER INTERACTIVE CCS CROSS-SECTION VIEWPORT -->
+      <section class="viewport-panel">
+        <div class="viewport-frame">
+          <div class="viewport-badges">
+            <span class="act-badge" id="act-badge">Act I: Penangkapan (Capture)</span>
+            <span class="flow-badge" id="flow-badge">Aliran: 75 kt/babak</span>
+          </div>
+
+          <!-- ALERT BANNER -->
+          <div class="alert-banner hidden" id="alert-banner">
+            <span class="alert-dot"></span>
+            <span id="alert-text">Peringatan: Tekanan reservoir meningkat!</span>
+          </div>
+
+          <!-- CROSS-SECTION SCENE -->
+          <div class="scene-container" id="scene-container"></div>
+
+          <!-- INTERACTIVE HOTSPOTS OVERLAY -->
+          <button class="hotspot hotspot-capture" data-zone="capture" title="Inspeksi Zona Penangkapan">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-tag">1. Capture</span>
+          </button>
+          <button class="hotspot hotspot-transport" data-zone="transport" title="Inspeksi Zona Transportasi">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-tag">2. Transport</span>
+          </button>
+          <button class="hotspot hotspot-storage" data-zone="storage" title="Inspeksi Zona Penyimpanan">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-tag">3. Storage</span>
+          </button>
+
+          <!-- ZONE INSPECTOR POPOVER -->
+          <div class="zone-popover hidden" id="zone-popover">
+            <div class="zone-popover-header">
+              <strong id="zp-title">Zona Penangkapan</strong>
+              <button class="zp-close" id="zp-close" aria-label="Tutup">✕</button>
+            </div>
+            <p id="zp-desc">Detail teknis zona.</p>
+            <div class="zp-stats" id="zp-stats"></div>
+            <button class="zp-link-btn" id="zp-learn-btn">Pelajari di Materi & Modul →</button>
+          </div>
+        </div>
+
+        <!-- BOTTOM ACTION BAR -->
+        <div class="bottom-bar">
+          <div class="flow-control">
+            <label for="flow-slider">LAJU ALIRAN CO₂</label>
+            <div class="slider-wrap">
+              <button class="slider-step" id="flow-minus" aria-label="Kurangi Aliran">−</button>
+              <input type="range" id="flow-slider" min="1" max="5" value="3" />
+              <button class="slider-step" id="flow-plus" aria-label="Tambah Aliran">+</button>
+            </div>
+            <span class="flow-level-label" id="flow-level-label">Sedang (3/5)</span>
+          </div>
+
+          <div class="quick-actions">
+            <span class="actions-label">AKSI TAKTIS:</span>
+            <button class="action-chip" id="act-pipeline" title="Perkuat integritas pipa & tingkatkan aliran (-5% Anggaran, +45 kt CO₂)">
+              + Bangun Pipa
+            </button>
+            <button class="action-chip" id="act-inspect" title="Audit keselamatan & komunikasi publik (-5% Anggaran, +9% Kepercayaan)">
+              + Inspeksi
+            </button>
+            <button class="action-chip" id="act-pressure" title="Stabilkan tekanan caprock bawah laut (-4% Anggaran, -25% Tekanan)">
+              + Pantau Tekanan
+            </button>
+          </div>
+
+          <div class="mission-actions">
+            <button class="primary-cta" id="btn-next-event">
+              <span id="cta-label">MULAI SIMULASI</span> ▶
+            </button>
+            <button class="abort-cta" id="btn-abort" type="button" disabled title="Hentikan proyek dengan konsekuensi penutupan">
+              ⚑ Batalkan Misi
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SITUATION CARD MODAL (Decision Event) -->
+  <div class="modal-backdrop hidden" id="decision-modal" role="dialog" aria-modal="true" aria-labelledby="dm-title">
+    <div class="decision-card">
+      <div class="dm-mascot" id="dm-mascot"></div>
+      <div class="dm-top-pills">
+        <span class="dm-badge" id="dm-badge">EVENT PILIHAN • CAPTURE</span>
+        <span class="dm-round" id="dm-round">Skenario 1 / 9</span>
+      </div>
+      <h2 class="dm-title" id="dm-title">Judul Skenario</h2>
+      <p class="dm-subtitle" id="dm-subtitle">Deskripsi situasi teknis.</p>
+
+      <div class="dm-illustration" id="dm-illustration"></div>
+
+      <p class="dm-question" id="dm-question">Bagaimana keputusan Anda sebagai Direktur Proyek?</p>
+
+      <div class="dm-options">
+        <button class="option-btn option-a" id="opt-a-btn">
+          <div class="opt-main">
+            <span class="opt-title" id="opt-a-title">Opsi A</span>
+            <span class="opt-arrow">→</span>
+          </div>
+          <span class="opt-sub" id="opt-a-sub">Dampak ringkas</span>
+          <div class="opt-impacts" id="opt-a-impacts"></div>
+        </button>
+
+        <button class="option-btn option-b" id="opt-b-btn">
+          <div class="opt-main">
+            <span class="opt-title" id="opt-b-title">Opsi B</span>
+            <span class="opt-arrow">→</span>
+          </div>
+          <span class="opt-sub" id="opt-b-sub">Dampak ringkas</span>
+          <div class="opt-impacts" id="opt-b-impacts"></div>
+        </button>
+      </div>
+      <div class="decision-footer">
+        <span>Anda dapat menghentikan operasi kapan saja.</span>
+        <button class="abort-modal-cta" id="btn-abort-modal" type="button">⚑ Batalkan Misi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTCOME FEEDBACK MODAL -->
+  <div class="modal-backdrop hidden" id="outcome-modal" role="dialog" aria-modal="true">
+    <div class="info-card outcome-card">
+      <div class="outcome-badge" id="out-badge">HASIL KEPUTUSAN</div>
+      <h3 id="out-title">Keputusan Diterapkan</h3>
+      <p id="out-explain"></p>
+      <div class="outcome-impacts" id="out-impacts"></div>
+      <div class="outcome-actions">
+        <button class="btn-navy" id="out-continue-btn">Lanjutkan Misi →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END-OF-RUN REPORT CARD / FAILURE DEBRIEF MODAL -->
+  <div class="modal-backdrop hidden" id="report-modal" role="dialog" aria-modal="true">
+    <div class="info-card report-card">
+      <div class="report-header" id="rep-header">
+        <span class="rep-status-badge" id="rep-status-badge">MISI SELESAI</span>
+        <h2 id="rep-title">Laporan Akhir Proyek CCS</h2>
+        <p id="rep-subtitle"></p>
+      </div>
+
+      <div class="report-rank-box" id="rep-rank-box">
+        <div class="rank-medal" id="rep-medal">🏆</div>
+        <div>
+          <span class="rank-label">PERINGKAT KOMANDAN</span>
+          <h3 id="rep-rank-name">Arsitek Net-Zero</h3>
+        </div>
+      </div>
+
+      <div class="report-metrics">
+        <div class="rep-metric">
+          <span>Total CO₂ Tersimpan</span>
+          <strong id="rep-co2">850 kt</strong>
+        </div>
+        <div class="rep-metric">
+          <span>Biaya per Ton CO₂</span>
+          <strong id="rep-cost-ton">Rp 620.000 / ton</strong>
+        </div>
+        <div class="rep-metric">
+          <span>Kepercayaan Publik</span>
+          <strong id="rep-trust">82%</strong>
+        </div>
+      </div>
+
+      <div class="rep-curriculum-box" id="rep-curriculum-box">
+        <h4>📘 Rekomendasi Materi & Modul</h4>
+        <p id="rep-curriculum-text"></p>
+        <div class="rep-links" id="rep-links"></div>
+      </div>
+
+      <div class="report-actions">
+        <button class="btn-lime" id="rep-quiz-btn">Uji Pemahaman (Kuis) ☑</button>
+        <button class="btn-navy" id="rep-replay-btn">Main Lagi ↻</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUIDE & MATERI MODAL -->
+  <div class="modal-backdrop hidden" id="info-modal" role="dialog" aria-modal="true">
+    <div class="info-card wide-card">
+      <div class="info-header">
+        <h2 id="info-title">Panduan & Materi CCS</h2>
+        <button class="zp-close" id="info-close" aria-label="Tutup">✕</button>
+      </div>
+      <div class="info-tabs" id="info-tabs">
+        <button class="tab-btn active" data-tab="guide">Cara Bermain</button>
+        <button class="tab-btn" data-tab="capture">1. Penangkapan</button>
+        <button class="tab-btn" data-tab="transport">2. Transportasi</button>
+        <button class="tab-btn" data-tab="storage">3. Penyimpanan Geologi</button>
+      </div>
+      <div class="info-content" id="info-content"></div>
+    </div>
+  </div>
+
+  <!-- UJI PEMAHAMAN (QUIZ) MODAL -->
+  <div class="modal-backdrop hidden" id="quiz-modal" role="dialog" aria-modal="true">
+    <div class="info-card wide-card">
+      <div class="info-header">
+        <div>
+          <span class="dm-badge">UJI PEMAHAMAN • CCS EDU</span>
+          <h2 id="quiz-title">Kuis Komandan CCS</h2>
+        </div>
+        <button class="zp-close" id="quiz-close" aria-label="Tutup">✕</button>
+      </div>
+      <div id="quiz-body" class="quiz-body"></div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE SPOTLIGHT TUTORIAL OVERLAY -->
+  <div class="tut-overlay hidden" id="tutorial-overlay" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+    <div class="tut-backdrop" id="tut-backdrop"></div>
+    <div class="tut-spotlight-ring hidden" id="tut-ring"></div>
+    <div class="info-card tutorial-card" id="tut-card">
+      <div class="tut-top">
+        <span class="dm-badge" id="tut-step-badge">TUTORIAL • LANGKAH 1 / 4</span>
+        <button class="tut-skip" id="tut-skip-btn" type="button">Lewati Tutorial</button>
+      </div>
+      <div class="tut-body">
+        <div class="tut-mascot" id="tut-mascot"></div>
+        <div class="tut-text">
+          <h2 id="tut-title">Selamat Datang di Misi Karbon!</h2>
+          <p id="tut-desc"></p>
+        </div>
+      </div>
+      <div class="tut-dots" id="tut-dots"></div>
+      <div class="tut-actions">
+        <button class="btn-navy hidden" id="tut-prev-btn" type="button">← Sebelumnya</button>
+        <button class="btn-lime" id="tut-next-btn" type="button">Lanjut →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="svg-illustrations.js"></script>
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

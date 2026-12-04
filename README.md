@@ -40,8 +40,11 @@ recovery key into environment variables or source control. Configure the same
 MySQL database for every deployment instance so content, files, sessions, and
 engagement events are shared. Use a MySQL host reachable from Vercel; a local
 XAMPP database is only available to your development machine. Production
-connections must support TLS. Admin sessions expire after eight hours and are
-revoked on logout.
+connections use TLS by default. If a database provider explicitly does not
+support TLS, `?ssl-mode=DISABLED` can opt out (use only over a trusted private
+network; do not send database credentials over an untrusted connection).
+Otherwise, keep TLS enabled and follow the provider's SSL requirements. Admin
+sessions expire after eight hours and are revoked on logout.
 
 For an existing deployment, run `npm run admin:recovery` once to generate a
 new recovery key and update its hash in `.env.local`. Add the new
@@ -65,6 +68,9 @@ IDs, not names or email addresses.
 - `/` — homepage and CCUS overview
 - `/tentang-kami` — about page
 - `/uji-pemahaman` — interactive CCUS quiz
+- `/permainan` — interactive game catalog
+- `/permainan/misi-karbon-ccs` — CCS Commander
+- `/permainan/ccs-driller` — CCS Driller
 - `/materi-modul` — searchable, filterable resource catalog and placeholder downloads
 - `/belajar-ccus` — six-step learning catalog
 - `/belajar-ccus/[slug]` — interactive lessons with sequential unlocks
@@ -76,6 +82,7 @@ database for aggregate admin reporting. Resource downloads use the placeholder
 text files from the Laravel project until an administrator uploads shared files.
 Content or files previously saved only in a browser are not automatically
 migrated; add them again through the admin editor after configuring MySQL.
+Completed Evaluasi attempts issue a downloadable certificate; Latihan does not.
 
 ## Checks
 

@@ -75,8 +75,9 @@ export function getDatabasePool() {
     const database = decodeURIComponent(url.pathname.slice(1));
     const sslMode = (url.searchParams.get("ssl-mode") ?? url.searchParams.get("ssl") ?? "")
       .toLowerCase();
-    const useSsl = process.env.NODE_ENV === "production"
-      || (sslMode !== "" && !["0", "false", "disabled"].includes(sslMode));
+    const useSsl = sslMode
+      ? !["0", "false", "disabled"].includes(sslMode)
+      : process.env.NODE_ENV === "production";
 
     globals.ccusDatabasePool = new DatabasePool(createPool({
       host: url.hostname,
@@ -174,6 +175,28 @@ async function initializeDatabase() {
       media_type VARCHAR(100) NOT NULL,
       file_data LONGBLOB NOT NULL,
       updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+    ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    `CREATE TABLE IF NOT EXISTS quiz_evaluation_attempts (
+      token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
+      questions JSON NOT NULL,
+      result JSON DEFAULT NULL,
+      created_at DATETIME(3) NOT NULL,
+      expires_at DATETIME(3) NOT NULL,
+      completed_at DATETIME(3) DEFAULT NULL,
+      KEY quiz_evaluation_attempts_expiry_idx (expires_at)
+    ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    `CREATE TABLE IF NOT EXISTS ccs_certificate_sequences (
+      certificate_year SMALLINT UNSIGNED NOT NULL PRIMARY KEY,
+      last_number INT UNSIGNED NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    `CREATE TABLE IF NOT EXISTS ccs_certificates (
+      id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
+      certificate_number VARCHAR(80) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+      recipient_name VARCHAR(120) NOT NULL,
+      score TINYINT UNSIGNED NOT NULL,
+      issued_at DATETIME(3) NOT NULL,
+      attempt_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+      KEY ccs_certificates_issued_idx (issued_at)
     ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
   ];
 

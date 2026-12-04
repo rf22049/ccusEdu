@@ -32,14 +32,14 @@ export default function HomepageGamePreview()
 
                         <span className="ccus-game-status">
                             <span />
-                            GAME COMING SOON
+                            GAME TERSEDIA · MAIN SEKARANG
                         </span>
 
                         <Link
-                            href="/materi-modul"
+                            href="/permainan/misi-karbon-ccs"
                             className="ccus-game-link"
                         >
-                            <span>Jelajahi Materi CCS</span>
+                            <span>Mainkan Misi Karbon</span>
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="none"
@@ -85,11 +85,6 @@ export default function HomepageGamePreview()
                         </div>
                     </div>
 
-                    {/* COMING SOON OVERLAY */}
-                    <div className="ccus-game-coming">
-                        <span>COMING</span>
-                        <strong>SOON</strong>
-                    </div>
                 </div>
             </div>
         </section>
