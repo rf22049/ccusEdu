@@ -1434,6 +1434,34 @@ html[data-theme="dark"] .admin-sidebar > button.active {
   font-size: 13px;
 }
 
+.admin-login-success {
+  margin: 0 0 18px !important;
+  border: 1px solid #b8d9c1;
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #245e42 !important;
+  background: #f0faf2;
+  font-size: 13px;
+}
+
+.admin-login-recovery-link,
+.admin-login-back-link {
+  color: #287452;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.admin-login-recovery-link {
+  justify-self: center;
+}
+
+.admin-login-back-link {
+  display: inline-flex;
+  margin-top: 16px;
+}
+
 .admin-data-error {
   margin: 0 0 16px;
 }
@@ -1464,4 +1492,15 @@ html[data-theme="dark"] .admin-login-form input {
   border-color: #426456;
   color: #e5f1e8;
   background: #102b25;
+}
+
+html[data-theme="dark"] .admin-login-success {
+  border-color: #426456;
+  color: #d3e6d9 !important;
+  background: #102b25;
+}
+
+html[data-theme="dark"] .admin-login-recovery-link,
+html[data-theme="dark"] .admin-login-back-link {
+  color: #a9d8b7;
 }

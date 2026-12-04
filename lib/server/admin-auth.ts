@@ -47,6 +47,10 @@ export function isAdminConfigured() {
   );
 }
 
+export function isAdminRecoveryConfigured() {
+  return isAdminConfigured() && Boolean(parsePasswordHash(process.env.ADMIN_RECOVERY_KEY_HASH));
+}
+
 async function passwordMatches(password: string, hash: ParsedPasswordHash) {
   const digest = await scrypt(password, hash.salt, 64) as Buffer;
   return timingSafeEqual(digest, hash.digest);
@@ -59,16 +63,58 @@ function fixedTimeTextMatch(first: string, second: string) {
 }
 
 export async function verifyAdminCredentials(username: string, password: string) {
-  const configuredHash = parsePasswordHash(process.env.ADMIN_PASSWORD_HASH);
+  const configuredUsername = process.env.ADMIN_USERNAME?.trim();
+  let configuredHash = parsePasswordHash(process.env.ADMIN_PASSWORD_HASH);
+  if (configuredUsername) {
+    await ensureDatabase();
+    const result = await getDatabasePool().query<{ password_hash: string }>(
+      "SELECT password_hash FROM admin_credentials WHERE username = ?",
+      [configuredUsername],
+    );
+    if (result.rows[0]) {
+      configuredHash = parsePasswordHash(result.rows[0].password_hash);
+    }
+  }
   const passwordValid = await passwordMatches(
     password,
     configuredHash ?? parsePasswordHash(DUMMY_PASSWORD_HASH)!,
   );
   const usernameValid = fixedTimeTextMatch(
     username.trim().toLocaleLowerCase("en-US"),
-    process.env.ADMIN_USERNAME?.trim().toLocaleLowerCase("en-US") ?? "",
+    configuredUsername?.toLocaleLowerCase("en-US") ?? "",
   );
-  return Boolean(configuredHash && process.env.ADMIN_USERNAME && usernameValid && passwordValid);
+  return Boolean(configuredHash && configuredUsername && usernameValid && passwordValid);
+}
+
+export async function verifyAdminRecoveryKey(recoveryKey: string) {
+  const configuredUsername = process.env.ADMIN_USERNAME?.trim();
+  const configuredHash = parsePasswordHash(process.env.ADMIN_RECOVERY_KEY_HASH);
+  const keyValid = await passwordMatches(
+    recoveryKey,
+    configuredHash ?? parsePasswordHash(DUMMY_PASSWORD_HASH)!,
+  );
+  return Boolean(configuredHash && configuredUsername && keyValid);
+}
+
+export async function resetAdminPassword(password: string) {
+  const username = process.env.ADMIN_USERNAME?.trim();
+  if (!username) throw new Error("ADMIN_USERNAME is required to reset the Admin password.");
+
+  const salt = randomBytes(16);
+  const digest = await scrypt(password, salt, 64) as Buffer;
+  const passwordHash = `scrypt:v1:${salt.toString("base64url")}:${digest.toString("base64url")}`;
+  await ensureDatabase();
+  await getDatabasePool().transaction(async (connection) => {
+    await connection.execute(
+      `INSERT INTO admin_credentials (username, password_hash, updated_at)
+       VALUES (?, ?, UTC_TIMESTAMP(3))
+       ON DUPLICATE KEY UPDATE
+         password_hash = VALUES(password_hash),
+         updated_at = UTC_TIMESTAMP(3)`,
+      [username, passwordHash],
+    );
+    await connection.execute("DELETE FROM admin_sessions WHERE username = ?", [username]);
+  });
 }
 
 function loginAttemptKey(username: string, forwardedAddress: string | null) {

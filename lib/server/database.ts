@@ -21,6 +21,25 @@ type QueryResult<Row> = { rows: Row[]; rowCount: number };
 class DatabasePool {
   constructor(private readonly pool: MysqlPool) {}
 
+  async transaction<T>(callback: (connection: PoolConnection) => Promise<T>) {
+    const connection = await this.pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const result = await callback(connection);
+      await connection.commit();
+      return result;
+    } catch (error) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        console.error("MySQL transaction rollback failed.", rollbackError);
+      }
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+
   async query<Row = Record<string, unknown>>(
     sql: string,
     parameters: readonly SqlParameter[] = [],
@@ -143,6 +162,11 @@ async function initializeDatabase() {
       subject_key CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
       window_started_at DATETIME(3) NOT NULL,
       attempts INT UNSIGNED NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    `CREATE TABLE IF NOT EXISTS admin_credentials (
+      username VARCHAR(128) NOT NULL PRIMARY KEY,
+      password_hash VARCHAR(180) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+      updated_at DATETIME(3) NOT NULL
     ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
     `CREATE TABLE IF NOT EXISTS resource_files (
       slug VARCHAR(120) NOT NULL PRIMARY KEY,
