@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" role="img" aria-label="Island hub illustration">
+<defs><linearGradient id="o" x2="0" y2="1"><stop stop-color="#dff5ff"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+<rect x="5" y="5" width="170" height="110" rx="23" fill="url(#o)" stroke="#bae6fd" stroke-width="3"/>
+<path d="M18 79q25-12 50 0t50 0t44 0v22H18z" fill="#0369a1" opacity=".8"/><path d="M18 89q25-12 50 0t50 0t44 0" fill="none" stroke="#e0f2fe" stroke-width="3"/>
+<path d="M28 68l15-19 17 19zM112 62l15-24 20 24z" fill="#65a30d"/><path d="M36 67h19v9H36zM121 61h20v10h-20z" fill="#a3e635"/>
+<path d="M58 77h75l-10 12H70z" fill="#0b3b60" stroke="#e0f2fe" stroke-width="2"/><rect x="85" y="64" width="19" height="13" rx="2" fill="#fff"/><path d="M95 64V48l14 16z" fill="#f8fafc" stroke="#0b3b60" stroke-width="2"/>
+<path d="M25 37q13-10 26 0M133 28q11-8 22 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</svg>

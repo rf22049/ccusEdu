@@ -1,8 +1,14 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useSiteContent } from "@/lib/use-site-content";
 
 export default function HomepageGamePreview()
 {
+    const { games } = useSiteContent();
+    const featuredGame = games.find((game) => game.enabled);
+
     return (
         <section
             className="ccus-game-section"
@@ -32,14 +38,14 @@ export default function HomepageGamePreview()
 
                         <span className="ccus-game-status">
                             <span />
-                            GAME TERSEDIA · MAIN SEKARANG
+                            {featuredGame ? "GAME TERSEDIA · MAIN SEKARANG" : "GAME BELUM TERSEDIA"}
                         </span>
 
                         <Link
-                            href="/permainan/misi-karbon-ccs"
+                            href={featuredGame?.href ?? "/permainan"}
                             className="ccus-game-link"
                         >
-                            <span>Mainkan Misi Karbon</span>
+                            <span>{featuredGame?.action ?? "Jelajahi Permainan"}</span>
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="none"

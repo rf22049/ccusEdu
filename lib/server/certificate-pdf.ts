@@ -11,10 +11,13 @@ type CertificateData = {
   issued_at: Date | string;
 };
 
-export async function createCertificatePdf(certificate: CertificateData) {
+export async function createCertificatePdf(
+  certificate: CertificateData,
+  template?: Uint8Array,
+) {
   const root = process.cwd();
   const [templateBytes, regularFontBytes, boldFontBytes] = await Promise.all([
-    readFile(join(root, "public", "certificates", "template.png")),
+    template ?? readFile(join(root, "public", "certificates", "template.png")),
     readFile(join(root, "public", "fonts", "ccs-certificates", "DejaVuSerif.ttf")),
     readFile(join(root, "public", "fonts", "ccs-certificates", "DejaVuSerif-Bold.ttf")),
   ]);

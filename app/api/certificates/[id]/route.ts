@@ -1,4 +1,5 @@
 import { createCertificatePdf } from "@/lib/server/certificate-pdf";
+import { getCertificateTemplateBytes } from "@/lib/server/certificate-template";
 import { serviceUnavailable } from "@/lib/server/api";
 import { ensureDatabase, getDatabasePool } from "@/lib/server/database";
 
@@ -32,7 +33,10 @@ export async function GET(
       );
     }
 
-    const pdf = await createCertificatePdf(certificate);
+    const pdf = await createCertificatePdf(
+      certificate,
+      await getCertificateTemplateBytes(),
+    );
     const fileName = `Sertifikat-${certificate.certificate_number.replace(/[^A-Za-z0-9_-]/g, "_")}.pdf`;
     const body = new ArrayBuffer(pdf.byteLength);
     new Uint8Array(body).set(pdf);

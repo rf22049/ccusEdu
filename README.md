@@ -63,6 +63,16 @@ files are stored in MySQL (maximum 15 MB each). Analytics summaries cover
 the last 30 days and refresh every 30 seconds; they contain pseudonymous browser
 IDs, not names or email addresses.
 
+The admin navigation includes **Permainan**, where public game cards can be
+edited, reordered, activated, or hidden; card artwork can be uploaded. Each
+entry must point to a game route that already exists in the application, since
+the game implementation itself is code-managed. **Sertifikat** lets admins
+search and download issued certificates and replace or restore the PNG
+certificate template (landscape PNG, 900×600–4000×3000, aspect ratio 1.2–1.7,
+maximum 10 MB). The selected template is stored in MySQL and is used for
+subsequent PDF downloads, including re-downloads of certificates already
+issued. Issued certificate records remain read-only for auditability.
+
 ## Pages
 
 - `/` — homepage and CCUS overview

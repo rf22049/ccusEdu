@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import SiteSelect from "@/components/site-select";
+import AdminGameCatalog from "@/components/admin-game-catalog";
+import AdminCertificatesPanel from "@/components/admin-certificates-panel";
 import {
   isAdminAnalyticsSummary,
   type AdminAnalyticsSummary,
@@ -15,6 +17,7 @@ import {
   type ResourceCategory,
   type ResourceFormat,
   type SiteContent,
+  getDefaultSiteContent,
 } from "@/lib/site-content";
 import type { Article, ArticleSection } from "@/lib/news-content";
 import {
@@ -24,7 +27,55 @@ import {
   useSiteContentLoaded,
 } from "@/lib/use-site-content";
 
-type AdminView = "ringkasan" | "konten" | "berita" | "soal" | "hasil";
+type AdminView = "ringkasan" | "konten" | "berita" | "soal" | "hasil" | "permainan" | "sertifikat";
+
+const ADMIN_VIEWS: { id: AdminView; label: string }[] = [
+  { id: "ringkasan", label: "Ringkasan" },
+  { id: "konten", label: "Kelola Konten" },
+  { id: "berita", label: "Kelola Berita" },
+  { id: "soal", label: "Bank Soal" },
+  { id: "hasil", label: "Hasil Uji" },
+  { id: "permainan", label: "Permainan" },
+  { id: "sertifikat", label: "Sertifikat" },
+];
+
+const ADMIN_VIEW_CONTENT: Record<AdminView, { kicker: string; title: string; description: string }> = {
+  ringkasan: {
+    kicker: "PANEL ADMINISTRATOR",
+    title: "Aktivitas Belajar & Retensi Pelajar",
+    description: "Pantau perkembangan konten, tingkat penyelesaian, dan unduhan materi.",
+  },
+  konten: {
+    kicker: "EDITOR KONTEN",
+    title: "Kelola Konten & Pantau Belajar CCUS Edu",
+    description: "Edit materi pembelajaran, tambahkan gambar dan video, serta kelola file unduhan.",
+  },
+  berita: {
+    kicker: "EDITOR BERITA",
+    title: "Kelola Berita Situs",
+    description: "Edit artikel yang tampil di halaman Berita dan bagian berita di beranda.",
+  },
+  soal: {
+    kicker: "BANK SOAL",
+    title: "Kelola Soal Pilihan Ganda CCUS",
+    description: "Tambah, edit, dan periksa soal pilihan ganda serta pembahasan.",
+  },
+  hasil: {
+    kicker: "HASIL PEMAHAMAN",
+    title: "Analitik Uji Pemahaman & Bank Soal",
+    description: "Ringkasan hasil pengerjaan, tingkat kemahiran, dan soal dengan skor terendah.",
+  },
+  permainan: {
+    kicker: "KATALOG PERMAINAN",
+    title: "Kelola Permainan",
+    description: "Atur kartu permainan, urutan, ilustrasi, tautan, dan ketersediaan di situs.",
+  },
+  sertifikat: {
+    kicker: "SERTIFIKAT EVALUASI",
+    title: "Kelola Sertifikat",
+    description: "Telusuri sertifikat yang diterbitkan dan kelola desain sertifikat untuk unduhan berikutnya.",
+  },
+};
 
 const EMPTY_ANALYTICS: AdminAnalyticsSummary = {
   totalPageViews: 0,
@@ -60,15 +111,21 @@ function Icon({ name }: { name: string }) {
 
 function getManagedMediaSlugs(content: SiteContent) {
   const slugs = new Set<string>();
+  const addResourcePath = (path: string) => {
+    const match = /^\/api\/resources\/([^/?]+)(?:\?|$)/.exec(path);
+    if (match && /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/.test(match[1])) {
+      slugs.add(match[1]);
+    }
+  };
   content.lessons.forEach((lesson) => {
     lesson.slides.forEach((slide) => {
       if (slide.imageFileSlug) slugs.add(slide.imageFileSlug);
       if (slide.videoFileSlug) slugs.add(slide.videoFileSlug);
     });
   });
-  content.news.forEach((article) => {
-    const match = /^\/api\/resources\/([^/?]+)(?:\?|$)/.exec(article.image);
-    if (match) slugs.add(decodeURIComponent(match[1]));
+  content.news.forEach((article) => addResourcePath(article.image));
+  content.games.forEach((game) => {
+    if (game.image) addResourcePath(game.image);
   });
   return slugs;
 }
@@ -135,7 +192,13 @@ function AdminDashboardContent({ username }: { username: string }) {
   const quizResults = summary.quizHistory;
   const averageScore = summary.averageScore;
   const viewParam = searchParams.get("view");
-  const view: AdminView = viewParam === "konten" || viewParam === "berita" || viewParam === "soal" || viewParam === "hasil" || viewParam === "ringkasan"
+  const view: AdminView = viewParam === "konten"
+    || viewParam === "berita"
+    || viewParam === "soal"
+    || viewParam === "hasil"
+    || viewParam === "permainan"
+    || viewParam === "sertifikat"
+    || viewParam === "ringkasan"
     ? viewParam
     : "ringkasan";
   const setView = (nextView: AdminView) => router.push(`/admin?view=${nextView}`);
@@ -178,9 +241,18 @@ function AdminDashboardContent({ username }: { username: string }) {
   async function reset() {
     if (!window.confirm("Kembalikan semua konten ke pengaturan bawaan?")) return;
     try {
+      const previousMediaSlugs = getManagedMediaSlugs(content);
+      const defaultMediaSlugs = getManagedMediaSlugs(getDefaultSiteContent());
       await resetSiteContent();
       setDraftContent(null);
-      setStatus("Konten bawaan berhasil dipulihkan.");
+      const cleanupResults = await Promise.allSettled(
+        Array.from(previousMediaSlugs)
+          .filter((slug) => !defaultMediaSlugs.has(slug))
+          .map((slug) => deleteResourceFile(slug)),
+      );
+      setStatus(cleanupResults.some((result) => result.status === "rejected")
+        ? "Konten bawaan dipulihkan, tetapi sebagian berkas media lama gagal dihapus."
+        : "Konten bawaan berhasil dipulihkan.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Konten bawaan gagal dipulihkan.");
     }
@@ -564,11 +636,11 @@ function AdminDashboardContent({ username }: { username: string }) {
     <main className="admin-page">
       <div className="container admin-shell">
         <section className="admin-hero">
-          <span className="admin-kicker">{view === "ringkasan" ? "PANEL ADMINISTRATOR" : view === "konten" ? "EDITOR KONTEN" : view === "berita" ? "EDITOR BERITA" : view === "soal" ? "BANK SOAL" : "HASIL PEMAHAMAN"} · {username}</span>
+          <span className="admin-kicker">{ADMIN_VIEW_CONTENT[view].kicker} · {username}</span>
           <div className="admin-hero-row">
             <div>
-              <h1>{view === "ringkasan" ? "Aktivitas Belajar & Retensi Pelajar" : view === "konten" ? "Kelola Konten & Pantau Belajar CCUS Edu" : view === "berita" ? "Kelola Berita Situs" : view === "soal" ? "Kelola Soal Pilihan Ganda CCUS" : "Analitik Uji Pemahaman & Bank Soal"}</h1>
-              <p>{view === "ringkasan" ? "Pantau perkembangan konten, tingkat penyelesaian, dan unduhan materi." : view === "konten" ? "Edit materi pembelajaran, tambahkan gambar dan video, serta kelola file unduhan." : view === "berita" ? "Edit artikel yang tampil di halaman Berita dan bagian berita di beranda." : view === "soal" ? "Tambah, edit, dan periksa soal pilihan ganda serta pembahasan." : "Ringkasan hasil pengerjaan, tingkat kemahiran, dan soal dengan skor terendah."}</p>
+              <h1>{ADMIN_VIEW_CONTENT[view].title}</h1>
+              <p>{ADMIN_VIEW_CONTENT[view].description}</p>
             </div>
             <div className="admin-hero-actions">
               {view === "soal" && <button type="button" className="admin-button primary" onClick={addQuestion}>Tambah Soal Baru</button>}
@@ -576,6 +648,7 @@ function AdminDashboardContent({ username }: { username: string }) {
               {view === "konten" && editorSection === "resources" && <button type="button" className="admin-button secondary" onClick={addResource}>Tambah Materi</button>}
               {view === "berita" && <button type="button" className="admin-button primary" onClick={addNewsArticle}>Tambah Berita</button>}
               {view === "berita" && activeNews && <button type="button" className="admin-button danger" onClick={deleteNewsArticle}>Hapus Berita</button>}
+              {view === "permainan" && <button type="button" className="admin-button primary" onClick={() => void save()}>Simpan Katalog</button>}
               <button type="button" className="admin-button secondary" onClick={() => void signOut()} title={`Keluar dari akun ${username}`}>Keluar</button>
             </div>
           </div>
@@ -609,7 +682,25 @@ function AdminDashboardContent({ username }: { username: string }) {
               <span><Icon name="chart" /> {averageScore}% Rata-rata</span>
             </div>
           )}
+          {view === "permainan" && (
+            <div className="admin-mini-metrics">
+              <span><Icon name="quiz" /> {content.games.length} Permainan</span>
+              <span><Icon name="users" /> {content.games.filter((game) => game.enabled).length} Ditampilkan</span>
+            </div>
+          )}
         </section>
+        <nav className="admin-view-nav" aria-label="Navigasi panel admin">
+          {ADMIN_VIEWS.map(({ id, label }) => (
+            <Link
+              className={view === id ? "active" : ""}
+              aria-current={view === id ? "page" : undefined}
+              href={`/admin?view=${id}`}
+              key={id}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
         {analyticsSummary === null && !analyticsError && (
           <p className="admin-data-scope" role="status">Memuat analitik global...</p>
         )}
@@ -675,12 +766,9 @@ function AdminDashboardContent({ username }: { username: string }) {
         {view === "konten" && (
           <section className="admin-content-layout">
             <aside className="admin-sidebar">
-              <h2>Menu Admin</h2>
+              <h2>Editor Konten</h2>
               <button type="button" className={editorSection === "lessons" ? "active" : ""} onClick={() => { setEditorSection("lessons"); setSelectedSlide(0); }}><Icon name="book" /> Pengaturan Materi</button>
               <button type="button" className={editorSection === "resources" ? "active" : ""} onClick={() => setEditorSection("resources")}><Icon name="download" /> Materi & Modul</button>
-              <button type="button" onClick={() => setView("berita")}><Icon name="book" /> Kelola Berita</button>
-              <button type="button" onClick={() => setView("hasil")}><Icon name="quiz" /> Analitik Uji Pemahaman</button>
-              <button type="button" onClick={() => setView("soal")}><Icon name="book" /> Bank Soal</button>
               <div className="admin-completion"><strong>Progress Semua Pengguna</strong><b>{averageProgress}%</b><div><span style={{ width: `${averageProgress}%` }} /></div><small>{completedLessons} materi pernah diselesaikan</small></div>
             </aside>
 
@@ -1066,6 +1154,14 @@ function AdminDashboardContent({ username }: { username: string }) {
             </div>
           </section>
         )}
+        {view === "permainan" && (
+          <AdminGameCatalog
+            games={content.games}
+            onChange={(games) => setContent((current) => ({ ...current, games }))}
+            onStatus={setStatus}
+          />
+        )}
+        {view === "sertifikat" && <AdminCertificatesPanel />}
         {status && <div className="admin-toast" role="status">{status}</div>}
       </div>
     </main>
