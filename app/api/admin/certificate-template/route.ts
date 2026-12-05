@@ -1,7 +1,7 @@
 import { PDFDocument } from "pdf-lib";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { getAdminSession, getAdminSessionToken } from "@/lib/server/admin-auth";
+import { getAdminSession, getAdminSessionToken } from "@/lib/server/admin/auth";
 import { isSameOriginRequest } from "@/lib/server/http";
 import { serviceUnavailable } from "@/lib/server/api";
 import { ensureDatabase, getDatabasePool } from "@/lib/server/database";

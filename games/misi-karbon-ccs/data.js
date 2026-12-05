@@ -491,3 +491,11 @@ const QUIZ_QUESTIONS = [
     explain: 'Keselamatan geologi adalah prioritas utama dalam CCS; audit seismik memastikan integritas caprock tetap aman.',
   },
 ];
+
+// Shared with game.js through classic script globals.
+Object.assign(window, {
+    CAMPAIGN_STORIES,
+    CURRICULUM,
+    ZONE_INFO,
+    QUIZ_QUESTIONS,
+});

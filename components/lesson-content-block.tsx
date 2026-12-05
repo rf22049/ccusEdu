@@ -15,26 +15,6 @@ function toCcsLabel(value: string)
     return value.replace(/\bCCUS\b/g, "CCS");
 }
 
-
-function getInteractionLabel(type: string)
-{
-    const labels: Record<string, string> = {
-        "click-explore": "Click & Explore",
-        "image-hotspot": "Image Hotspot",
-        "slider-simulation": "Slider Simulation",
-        "drag-and-drop": "Drag and Drop",
-        "sequence-builder": "Sequence Builder",
-        "multiple-choice": "Multiple Choice",
-        "decision-path": "Decision Path",
-        "scenario-compare": "Scenario & Compare",
-        "quiz-feedback": "Quiz and Feedback",
-        "process-animation": "Interactive Process Animation",
-    };
-
-    return labels[type] ?? type;
-}
-
-
 function SlideToolRenderer({
     tool,
 }: {

@@ -1,6 +1,5 @@
 "use client";
 
-
 import Image from "next/image";
 import Link from "next/link";
 
@@ -26,17 +25,13 @@ import {
 
 import {
     deleteResourceFile,
+    getManagedResourceSlugs,
     saveResourceFile,
 } from "@/lib/resource-files";
 
 import {
     type QuizQuestion,
     type SiteContent,
-  type QuizQuestion,
-  type ResourceCategory,
-  type ResourceFormat,
-  type SiteContent,
-  getDefaultSiteContent,
 } from "@/lib/site-content";
 
 import type {
@@ -50,12 +45,87 @@ import {
     useSiteContentLoaded,
 } from "@/lib/use-site-content";
 
-import {
-    getLessonSlides,
-} from "@/lib/materials";
+type AdminView =
+    | "ringkasan"
+    | "konten"
+    | "berita"
+    | "soal"
+    | "hasil"
+    | "permainan"
+    | "sertifikat";
 
 
-type AdminView = "ringkasan" | "konten" | "berita" | "soal" | "hasil";
+const ADMIN_VIEWS: {
+    id: AdminView;
+    label: string;
+}[] = [
+    { id: "ringkasan", label: "Ringkasan" },
+    { id: "konten", label: "Konten" },
+    { id: "berita", label: "Berita" },
+    { id: "soal", label: "Bank Soal" },
+    { id: "hasil", label: "Hasil Evaluasi" },
+    { id: "permainan", label: "Permainan" },
+    { id: "sertifikat", label: "Sertifikat" },
+];
+
+
+const ADMIN_VIEW_CONTENT: Record<
+    AdminView,
+    {
+        kicker: string;
+        title: string;
+        description: string;
+    }
+> = {
+    ringkasan: {
+        kicker: "PANEL ADMINISTRATOR",
+        title: "Aktivitas Belajar & Retensi Pelajar",
+        description:
+            "Pantau perkembangan konten, tingkat penyelesaian, dan unduhan materi.",
+    },
+
+    konten: {
+        kicker: "EDITOR KONTEN",
+        title: "Kelola Konten CCS Edu",
+        description:
+            "Kelola materi, berita, modul, dan konten pembelajaran melalui halaman masing-masing.",
+    },
+
+    berita: {
+        kicker: "EDITOR BERITA",
+        title: "Kelola Berita Situs",
+        description:
+            "Edit artikel yang tampil di halaman Berita dan bagian berita di beranda.",
+    },
+
+    soal: {
+        kicker: "BANK SOAL",
+        title: "Kelola Soal Pilihan Ganda CCS",
+        description:
+            "Tambah, edit, dan periksa soal pilihan ganda serta pembahasan.",
+    },
+
+    hasil: {
+        kicker: "HASIL PEMAHAMAN",
+        title: "Analitik Uji Pemahaman",
+        description:
+            "Lihat ringkasan hasil pengerjaan, tingkat pemahaman, dan performa soal.",
+    },
+
+    permainan: {
+        kicker: "GAME CATALOG",
+        title: "Kelola Permainan",
+        description:
+            "Atur permainan edukasi yang ditampilkan kepada pengunjung CCUS Edu.",
+    },
+
+    sertifikat: {
+        kicker: "CERTIFICATE MANAGEMENT",
+        title: "Kelola Sertifikat",
+        description:
+            "Atur template dan kelola sertifikat pembelajaran.",
+    },
+};
 
 const EMPTY_ANALYTICS: AdminAnalyticsSummary = {
   totalPageViews: 0,
@@ -89,67 +159,6 @@ function Icon({ name }: { name: string }) {
   return <svg className="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-function getManagedMediaSlugs(content: SiteContent)
-{
-    const slugs = new Set<string>();
-
-    content.lessons.forEach((lesson) =>
-    {
-        if (lesson.coverFileSlug)
-        {
-            slugs.add(lesson.coverFileSlug);
-        }
-
-        getLessonSlides(lesson).forEach((slide) =>
-        {
-            slide.tools.forEach((tool) =>
-            {
-                if (
-                    (tool.type === "image" || tool.type === "video")
-                    && tool.fileSlug
-                )
-                {
-                    slugs.add(tool.fileSlug);
-                }
-            });
-        });
-    });
-
-
-    content.news.forEach((article) =>
-    {
-        const match = /^\/api\/resources\/([^/?]+)(?:\?|$)/.exec(
-            article.image
-        );
-
-        if (match)
-        {
-            slugs.add(decodeURIComponent(match[1]));
-        }
-    });
-
-
-    return slugs;
-function getManagedMediaSlugs(content: SiteContent) {
-  const slugs = new Set<string>();
-  const addResourcePath = (path: string) => {
-    const match = /^\/api\/resources\/([^/?]+)(?:\?|$)/.exec(path);
-    if (match && /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/.test(match[1])) {
-      slugs.add(match[1]);
-    }
-  };
-  content.lessons.forEach((lesson) => {
-    lesson.slides.forEach((slide) => {
-      if (slide.imageFileSlug) slugs.add(slide.imageFileSlug);
-      if (slide.videoFileSlug) slugs.add(slide.videoFileSlug);
-    });
-  });
-  content.news.forEach((article) => addResourcePath(article.image));
-  content.games.forEach((game) => {
-    if (game.image) addResourcePath(game.image);
-  });
-  return slugs;
-}
 
 export default function AdminDashboard({ username }: { username: string }) {
   return (
@@ -232,12 +241,17 @@ function AdminDashboardContent({ username }: { username: string }) {
 
   async function save() {
     try {
-      const previousMediaSlugs = getManagedMediaSlugs(liveContent);
-      const retainedMediaSlugs = getManagedMediaSlugs(content);
+      const previousMediaSlugs =
+          getManagedResourceSlugs(liveContent);
+
+      const retainedMediaSlugs =
+          getManagedResourceSlugs(content);
       await saveSiteContent(content);
       setDraftContent(null);
       const removedMediaSlugs = Array.from(previousMediaSlugs)
-        .filter((slug) => !retainedMediaSlugs.has(slug));
+        .filter((slug): slug is string =>
+          typeof slug === "string" && !retainedMediaSlugs.has(slug),
+        );
       const cleanupResults = await Promise.allSettled(
         removedMediaSlugs.map((slug) => deleteResourceFile(slug)),
       );
@@ -247,26 +261,6 @@ function AdminDashboardContent({ username }: { username: string }) {
         : "Perubahan berhasil disimpan.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Perubahan gagal disimpan.");
-    }
-  }
-
-  async function reset() {
-    if (!window.confirm("Kembalikan semua konten ke pengaturan bawaan?")) return;
-    try {
-      const previousMediaSlugs = getManagedMediaSlugs(content);
-      const defaultMediaSlugs = getManagedMediaSlugs(getDefaultSiteContent());
-      await resetSiteContent();
-      setDraftContent(null);
-      const cleanupResults = await Promise.allSettled(
-        Array.from(previousMediaSlugs)
-          .filter((slug) => !defaultMediaSlugs.has(slug))
-          .map((slug) => deleteResourceFile(slug)),
-      );
-      setStatus(cleanupResults.some((result) => result.status === "rejected")
-        ? "Konten bawaan dipulihkan, tetapi sebagian berkas media lama gagal dihapus."
-        : "Konten bawaan berhasil dipulihkan.");
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Konten bawaan gagal dipulihkan.");
     }
   }
 
@@ -517,21 +511,13 @@ function AdminDashboardContent({ username }: { username: string }) {
           <span className="admin-kicker">{ADMIN_VIEW_CONTENT[view].kicker} · {username}</span>
           <div className="admin-hero-row">
             <div>
-              <h1>{view === "ringkasan" ? "Aktivitas Belajar & Retensi Pelajar" : view === "konten" ? "Kelola Materi Pembelajaran CCS Edu" : view === "berita" ? "Kelola Berita Situs" : view === "soal" ? "Kelola Soal Pilihan Ganda CCS" : "Analitik Uji Pemahaman & Bank Soal"}</h1>
-                  <p>
-                      {view === "ringkasan"
-                          ? "Pantau perkembangan konten, tingkat penyelesaian, dan unduhan materi."
-                          : view === "konten"
-                              ? "Kelola materi pembelajaran, slide, gambar, dan video CCS Edu."
-                              : view === "berita"
-                                  ? "Edit artikel yang tampil di halaman Berita dan bagian berita di beranda."
-                                  : view === "soal"
-                                      ? "Tambah, edit, dan periksa soal pilihan ganda serta pembahasan."
-                                      : "Ringkasan hasil pengerjaan, tingkat kemahiran, dan soal dengan skor terendah."
-                      }
-                  </p>
-              <h1>{ADMIN_VIEW_CONTENT[view].title}</h1>
-              <p>{ADMIN_VIEW_CONTENT[view].description}</p>
+                <h1>
+                    {ADMIN_VIEW_CONTENT[view].title}
+                </h1>
+
+                <p>
+                    {ADMIN_VIEW_CONTENT[view].description}
+                </p>
             </div>
            
             <div className="admin-hero-actions">
@@ -703,141 +689,161 @@ function AdminDashboardContent({ username }: { username: string }) {
         )}
 
         {view === "konten" && (
-            <section className="admin-content-layout">
-
-                <aside className="admin-sidebar">
-                    <h2>Menu Admin</h2>
-
-                    <button
-                        type="button"
-                        onClick={() => router.push("/admin/materi")}
-                    >
-                        <Icon name="book" />
-                        Kelola Materi
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setView("berita")}
-                    >
-                        <Icon name="book" />
-                        Kelola Berita
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setView("hasil")}
-                    >
-                        <Icon name="quiz" />
-                        Analitik Uji Pemahaman
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setView("soal")}
-                    >
-                        <Icon name="book" />
-                        Bank Soal
-                    </button>
-
-                    <div className="admin-completion">
-                        <strong>Progress Semua Pengguna</strong>
-
-                        <b>{averageProgress}%</b>
-
           <section className="admin-content-layout">
-            <aside className="admin-sidebar">
-              <h2>Editor Konten</h2>
-              <button type="button" className={editorSection === "lessons" ? "active" : ""} onClick={() => { setEditorSection("lessons"); setSelectedSlide(0); }}><Icon name="book" /> Pengaturan Materi</button>
-              <button type="button" className={editorSection === "resources" ? "active" : ""} onClick={() => setEditorSection("resources")}><Icon name="download" /> Materi & Modul</button>
-              <div className="admin-completion"><strong>Progress Semua Pengguna</strong><b>{averageProgress}%</b><div><span style={{ width: `${averageProgress}%` }} /></div><small>{completedLessons} materi pernah diselesaikan</small></div>
-            </aside>
 
-            {editorSection === "lessons" && activeLesson ? (
+              <aside className="admin-sidebar">
+
+                  <h2>
+                      Menu Admin
+                  </h2>
+
+
+                  <button
+                      type="button"
+                      onClick={() => router.push("/admin/materi")}
+                  >
+                      <Icon name="book" />
+                      Kelola Materi
+                  </button>
+
+
+                  <button
+                      type="button"
+                      onClick={() => router.push("/admin/modul")}
+                  >
+                      <Icon name="download" />
+                      Kelola Modul
+                  </button>
+
+
+                  <button
+                      type="button"
+                      onClick={() => setView("berita")}
+                  >
+                      <Icon name="book" />
+                      Kelola Berita
+                  </button>
+
+
+                  <button
+                      type="button"
+                      onClick={() => setView("hasil")}
+                  >
+                      <Icon name="quiz" />
+                      Analitik Uji Pemahaman
+                  </button>
+
+
+                  <button
+                      type="button"
+                      onClick={() => setView("soal")}
+                  >
+                      <Icon name="book" />
+                      Bank Soal
+                  </button>
+
+
+                  <div className="admin-completion">
+
+                      <strong>
+                          Progress Semua Pengguna
+                      </strong>
+
+                      <b>
+                          {averageProgress}%
+                      </b>
+
+                      <div>
+                          <span
+                              style={{
+                                  width: `${averageProgress}%`,
+                              }}
+                          />
+                      </div>
+
+                      <small>
+                          {completedLessons} materi pernah diselesaikan
+                      </small>
+
+                  </div>
+
+              </aside>
+
+
               <div className="admin-content-main">
-                <div className="admin-card-heading admin-content-heading">
-                  <div><span>{activeLesson.category}</span><h2>{activeLesson.number}. {activeLesson.title}</h2></div>
-                </div>
-                <div className="admin-editor-card">
-                  <div className="admin-editor-topline"><strong>MATERI {String(activeLesson.number).padStart(2, "0")} / {activeLesson.category}</strong></div>
-                  <div className="admin-form-grid">
-                    <div className="admin-form-select"><span>Label/Kategori</span><SiteSelect ariaLabel="Label/Kategori" value={activeLesson.category} options={Array.from(new Set([activeLesson.category, "Pengenalan", "Penangkapan", "Pemanfaatan", "Penyimpanan"])).map((category) => ({ value: category, label: category }))} onChange={(category) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, category } : item) }))} /></div>
-                    <label><span>Jabatan/Kode</span><input value={activeLesson.slug} readOnly /></label>
-                    <label><span>Judul Materi</span><input value={activeLesson.title} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, title: event.target.value } : item) }))} /></label>
-                    <label><span>Durasi</span><input value={activeLesson.duration} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, duration: event.target.value } : item) }))} /></label>
-                    <label className="full"><span>Deskripsi Singkat</span><textarea rows={2} value={activeLesson.description} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, description: event.target.value } : item) }))} /></label>
+
+                  <div className="admin-editor-card">
+
+                      <div className="admin-card-heading">
+
+                          <div>
+
+                              <span>
+                                  PENGELOLAAN KONTEN
+                              </span>
+
+                              <h2>
+                                  Pilih Area Pengelolaan
+                              </h2>
+
+                              <p>
+                                  Materi pembelajaran dan berkas unduhan
+                                  dikelola melalui halaman masing-masing.
+                              </p>
+
+                          </div>
+
+                      </div>
+
+
+                      <div className="admin-resource-cards large">
+
+                          <button
+                              type="button"
+                              onClick={() => router.push("/admin/materi")}
+                          >
+                              <b>
+                                  MATERI PEMBELAJARAN
+                              </b>
+
+                              <strong>
+                                  Kelola Materi
+                              </strong>
+
+                              <span>
+                                  Tambah, edit, hapus materi,
+                                  slide, gambar, dan video.
+                              </span>
+                          </button>
+
+
+                          <button
+                              type="button"
+                              onClick={() => router.push("/admin/modul")}
+                          >
+                              <b>
+                                  MATERI & MODUL
+                              </b>
+
+                              <strong>
+                                  Kelola File Unduhan
+                              </strong>
+
+                              <span>
+                                  Atur modul, infografik, video,
+                                  dan berkas yang tersedia untuk pengunjung.
+                              </span>
+                          </button>
+
+                      </div>
+
                   </div>
 
-                  <div className="admin-slide-tabs">
-                    {activeLesson.slides.map((slide, index) => (
-                      <button type="button" className={activeSlideIndex === index ? "active" : ""} onClick={() => setSelectedSlide(index)} key={slide.title}>Slide {index + 1}</button>
-                    ))}
-                    <button type="button" onClick={() => setStatus("Penambahan slide baru menyusul.")}>+ Tambah Slide</button>
-                  </div>
-                  {activeLesson.slides[activeSlideIndex] && (
-                    <div className="admin-slide-fields">
-                      <label><span>Judul Bagian Slide</span><input value={activeLesson.slides[activeSlideIndex].title} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, slides: item.slides.map((slide, slideIndex) => slideIndex === activeSlideIndex ? { ...slide, title: event.target.value } : slide) } : item) }))} /></label>
-                      <label><span>Teks Penjelasan Utama</span><textarea rows={4} value={activeLesson.slides[activeSlideIndex].body} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, slides: item.slides.map((slide, slideIndex) => slideIndex === activeSlideIndex ? { ...slide, body: event.target.value } : slide) } : item) }))} /></label>
-                      <div className="admin-takeaway"><span>Poin/Panduan Pembelajaran</span><input value={activeLesson.slides[activeSlideIndex].takeaway} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, slides: item.slides.map((slide, slideIndex) => slideIndex === activeSlideIndex ? { ...slide, takeaway: event.target.value } : slide) } : item) }))} /></div>
-                      <div className="admin-lesson-media-fields">
-                        <div>
-                            <span
-                                style={{
-                                    width: `${averageProgress}%`,
-                                }}
-                            />
-                        </div>
+              </div>
 
-                        <small>
-                            {completedLessons} materi pernah diselesaikan
-                        </small>
-                    </div>
-                </aside>
-
-
-                <div className="admin-content-main">
-
-                    <div className="admin-editor-card">
-
-                        <div className="admin-card-heading">
-                            <div>
-                                <span>PENGELOLAAN KONTEN</span>
-
-                                <h2>
-                                    Pilih Area Pengelolaan
-                                </h2>
-
-                                <p>
-                                    Materi pembelajaran dan berkas unduhan
-                                    dikelola melalui halaman masing-masing.
-                                </p>
-                            </div>
-                        </div>
-
-
-                        <div className="admin-resource-cards large">
-
-                            <button
-                                type="button"
-                                onClick={() => router.push("/admin/materi")}
-                            >
-                                <b>MATERI PEMBELAJARAN</b>
-
-                                <strong>
-                                    Kelola Materi
-                                </strong>
-
-                                <span>
-                                    Tambah, edit, hapus materi,
-                                    slide, gambar, dan video.
-                                </span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        )}
-
+          </section>
+      )}
+            
         {view === "berita" && (
           <section className="admin-content-layout admin-news-layout">
             <aside className="admin-sidebar">

@@ -5,7 +5,7 @@ import {
   getDatabasePool,
   parseDatabaseJson,
 } from "@/lib/server/database";
-import { consumeAdminLoginAttempt } from "@/lib/server/admin-auth";
+import { consumeAdminLoginAttempt } from "@/lib/server/admin/auth";
 import {
   randomizeQuestionAnswers,
   shuffleQuestions,

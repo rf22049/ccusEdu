@@ -12,7 +12,7 @@ export default function CcsDrillerPage() {
     <GameEmbed
       title="CO₂ Deep Journey: CCS Driller"
       kicker="PERMAINAN PETUALANGAN CCS"
-      src="/games/CCS-Driller/CO%E2%82%82%20Deep%20Journey%20%E2%80%93%20CCS%20Driller.html"
+      src="/games/CCS-Driller/ccs-driller.html.html"
     />
   );
 }

@@ -50,9 +50,5 @@ async function MateriAdminContent()
         redirect("/admin/login");
     }
 
-    return (
-        <MateriEditor
-            username={session.username}
-        />
-    );
+    return <MateriEditor />;
 }

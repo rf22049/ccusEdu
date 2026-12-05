@@ -73,7 +73,7 @@
       gain.connect(audioCtx.destination);
       osc.start();
       osc.stop(audioCtx.currentTime + duration);
-    } catch (_) {
+    } catch {
       // Ignore audio errors on restricted browsers
     }
   }
@@ -921,7 +921,7 @@
     el('tut-ring').classList.add('hidden');
     try {
       localStorage.setItem('misi_karbon_ccs_tut_seen', '1');
-    } catch (_) {}
+    } catch {}
   }
 
   function renderTutorialStep(step) {
@@ -976,7 +976,7 @@
     if (!localStorage.getItem('misi_karbon_ccs_tut_seen')) {
       openTutorial(0);
     }
-  } catch (_) {
+  } catch{
     openTutorial(0);
   }
 })();

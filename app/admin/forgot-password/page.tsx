@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { isAdminRecoveryConfigured } from "@/lib/server/admin-auth";
+import { isAdminRecoveryConfigured } from "@/lib/server/admin/auth";
 import AdminPasswordResetForm from "./reset-form";
 
 export const metadata: Metadata = {

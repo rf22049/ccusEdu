@@ -12,6 +12,7 @@ import ContentBlockEditor from "./content-block-editor";
 
 import {
     deleteResourceFile,
+    getManagedResourceSlugs,
     saveResourceFile,
 } from "@/lib/resource-files";
 
@@ -23,7 +24,6 @@ import {
     getLessonSlides,
     type EditableLessonSlide,
     type LearningMaterial,
-    type SlideTool,
 } from "@/lib/materials";
 
 import {
@@ -32,55 +32,7 @@ import {
     useSiteContentLoaded,
 } from "@/lib/use-site-content";
 
-function getManagedMediaSlugs(content: SiteContent)
-{
-    const slugs = new Set<string>();
-
-    content.lessons.forEach((lesson) =>
-    {
-        if (lesson.coverFileSlug)
-        {
-            slugs.add(lesson.coverFileSlug);
-        }
-
-        getLessonSlides(lesson).forEach((slide) =>
-        {
-            slide.tools.forEach((tool) =>
-            {
-                if (
-                    (tool.type === "image" || tool.type === "video")
-                    && tool.fileSlug
-                )
-                {
-                    slugs.add(tool.fileSlug);
-                }
-            });
-        });
-    });
-
-
-    content.news.forEach((article) =>
-    {
-        const match = /^\/api\/resources\/([^/?]+)(?:\?|$)/.exec(
-            article.image
-        );
-
-        if (match)
-        {
-            slugs.add(decodeURIComponent(match[1]));
-        }
-    });
-
-
-    return slugs;
-}
-
-
-export default function MateriEditor({
-    username,
-}: {
-    username: string;
-})
+export default function MateriEditor()
 {
     const liveContent = useSiteContent();
     const isContentLoaded = useSiteContentLoaded();
@@ -135,33 +87,15 @@ export default function MateriEditor({
         };
     }, [isDeleteModalOpen]);
 
-    useEffect(() =>
-    {
-        if (lessons.length === 0)
-        {
-            setSelectedLessonSlug("");
-            return;
-        }
-
-        const selectedExists = lessons.some(
-            (lesson) => lesson.slug === selectedLessonSlug
-        );
-
-        if (!selectedExists)
-        {
-            setSelectedLessonSlug(lessons[0].slug);
-        }
-    }, [lessons, selectedLessonSlug]);
-
-    useEffect(() =>
-    {
-    }, [selectedLessonSlug]);
-
-    const lessonIndex = lessons.findIndex(
+    const activeLesson = lessons.find(
         (lesson) => lesson.slug === selectedLessonSlug
-    );
+    ) ?? lessons[0];
 
-    const activeLesson = lessons[lessonIndex];
+    const lessonIndex = activeLesson
+        ? lessons.findIndex(
+            (lesson) => lesson.slug === activeLesson.slug
+        )
+        : -1;
 
     // ==========================================
     // SAVE CONTENT
@@ -193,10 +127,9 @@ export default function MateriEditor({
         try
         {
             const previousMediaSlugs =
-                getManagedMediaSlugs(liveContent);
-
+                getManagedResourceSlugs(liveContent);
             const retainedMediaSlugs =
-                getManagedMediaSlugs(content);
+                getManagedResourceSlugs(content);
 
             await saveSiteContent(content);
 
@@ -793,10 +726,9 @@ export default function MateriEditor({
 
                     <MateriList
                         materials={lessons}
-                        selectedSlug={selectedLessonSlug}
+                        selectedSlug={activeLesson?.slug ?? ""}
                         onSelect={setSelectedLessonSlug}
                     />
-
 
                     <div className="admin-materi-main">
 

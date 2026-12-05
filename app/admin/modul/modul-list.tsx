@@ -1,8 +1,6 @@
-
 "use client";
 
 import {
-    useEffect,
     useMemo,
     useState,
 } from "react";
@@ -57,24 +55,57 @@ export default function ModulList({
     const [categoryFilter, setCategoryFilter] =
         useState<CategoryFilter>("all");
 
-    const [selectedForDeletion, setSelectedForDeletion] =
-        useState<string[]>([]);
-
-    const [isSelectionMode, setIsSelectionMode] =
-        useState(false);
+    const resourceSelectionKey = JSON.stringify(
+    resources.map((resource) => resource.slug)
+);
 
 
-    useEffect(() =>
+const existingSlugs = useMemo(
+    () => new Set(
+        resources.map((resource) => resource.slug)
+    ),
+    [resources]
+);
+
+
+const [selectionState, setSelectionState] = useState<{
+    resourceKey: string;
+    slugs: string[];
+}>(() => ({
+    resourceKey: resourceSelectionKey,
+    slugs: [],
+}));
+
+
+const selectedForDeletion =
+    selectionState.resourceKey === resourceSelectionKey
+        ? selectionState.slugs
+        : [];
+
+
+const [isSelectionMode, setIsSelectionMode] =
+    useState(false);
+
+
+function updateSelectedForDeletion(
+    update: (current: string[]) => string[]
+)
+{
+    setSelectionState((current) =>
     {
-        const existingSlugs = new Set(
-            resources.map((resource) => resource.slug)
-        );
+        const validCurrent =
+            current.resourceKey === resourceSelectionKey
+                ? current.slugs.filter(
+                    (slug) => existingSlugs.has(slug)
+                )
+                : [];
 
-        setSelectedForDeletion((current) =>
-            current.filter((slug) => existingSlugs.has(slug))
-        );
-    }, [resources]);
-
+        return {
+            resourceKey: resourceSelectionKey,
+            slugs: update(validCurrent),
+        };
+    });
+}
 
     const filteredResources = useMemo(() =>
     {
@@ -110,9 +141,9 @@ export default function ModulList({
         );
 
 
-    function toggleSelected(slug: string)
+   function toggleSelected(slug: string)
     {
-        setSelectedForDeletion((current) =>
+        updateSelectedForDeletion((current) =>
             current.includes(slug)
                 ? current.filter((item) => item !== slug)
                 : [...current, slug]
@@ -125,17 +156,21 @@ export default function ModulList({
         if (allVisibleSelected)
         {
             const visibleSlugs = new Set(
-                filteredResources.map((resource) => resource.slug)
+                filteredResources.map(
+                    (resource) => resource.slug
+                )
             );
 
-            setSelectedForDeletion((current) =>
-                current.filter((slug) => !visibleSlugs.has(slug))
+            updateSelectedForDeletion((current) =>
+                current.filter(
+                    (slug) => !visibleSlugs.has(slug)
+                )
             );
 
             return;
         }
 
-        setSelectedForDeletion((current) =>
+        updateSelectedForDeletion((current) =>
         {
             const next = new Set(current);
 
@@ -151,7 +186,8 @@ export default function ModulList({
     function exitSelectionMode()
     {
         setIsSelectionMode(false);
-        setSelectedForDeletion([]);
+
+        updateSelectedForDeletion(() => []);
     }
 
     return (

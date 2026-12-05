@@ -1,8 +1,6 @@
 
 "use client";
 
-import Link from "next/link";
-
 import {
     useEffect,
     useState,
@@ -111,31 +109,16 @@ export default function ModulUpload()
     // ==========================================
     // SELECTED RESOURCE
     // ==========================================
-
-    useEffect(() =>
-    {
-        if (resources.length === 0)
-        {
-            setSelectedResourceSlug("");
-            return;
-        }
-
-        const selectedExists = resources.some(
-            (resource) => resource.slug === selectedResourceSlug
-        );
-
-        if (!selectedExists)
-        {
-            setSelectedResourceSlug(resources[0].slug);
-        }
-    }, [resources, selectedResourceSlug]);
-
-
-    const resourceIndex = resources.findIndex(
+    const activeResource = resources.find(
         (resource) => resource.slug === selectedResourceSlug
-    );
+    ) ?? resources[0];
 
-    const activeResource = resources[resourceIndex];
+
+    const resourceIndex = activeResource
+        ? resources.findIndex(
+            (resource) => resource.slug === activeResource.slug
+        )
+        : -1;
 
     const activeResourceSlug = activeResource?.slug;
 
@@ -552,9 +535,11 @@ export default function ModulUpload()
 
             setDraftContent(null);
 
-            const currentIndex = resources.findIndex(
-                (resource) => resource.slug === selectedResourceSlug
-            );
+            const currentIndex = activeResource
+                ? resources.findIndex(
+                    (resource) => resource.slug === activeResource.slug
+                )
+                : 0;
 
             const nextIndex = Math.max(0, currentIndex - 1);
 
@@ -755,11 +740,10 @@ export default function ModulUpload()
 
                     <ModulList
                         resources={resources}
-                        selectedSlug={selectedResourceSlug}
+                        selectedSlug={activeResourceSlug ?? ""}
                         onSelect={setSelectedResourceSlug}
                         onRequestDelete={requestDeleteResources}
                     />
-
 
                     <div className="admin-modul-main">
 

@@ -10,9 +10,9 @@ export const metadata: Metadata = {
         "Platform edukasi Carbon Capture, Utilization, and Storage. Belajar teknologi CCUS secara mudah, interaktif, dan menyenangkan.",
 
     icons: {
-        icon: "/images/logo_COCO.png",
-        shortcut: "/images/logo_COCO.png",
-        apple: "/images/logo_COCO.png",
+        icon: "/images/Logo_COCO.png",
+        shortcut: "/images/Logo_COCO.png",
+        apple: "/images/Logo_COCO.png",
     },
 };
 

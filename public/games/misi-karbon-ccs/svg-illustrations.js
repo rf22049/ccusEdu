@@ -140,3 +140,10 @@ function renderScenarioIllustration(kind) {
       <img src="Assets/05_environment/Carbon_Lab.png" alt="Unit Penangkapan Karbon" class="dm-art-cover" />
     </div>`;
 }
+
+// Shared with game.js through classic script globals.
+Object.assign(window, {
+    renderMascotSVG,
+    renderCrossSectionScene,
+    renderScenarioIllustration,
+});

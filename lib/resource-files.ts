@@ -1,3 +1,11 @@
+import {
+    getLessonSlides,
+} from "@/lib/materials";
+
+import type {
+    SiteContent,
+} from "@/lib/site-content";
+
 export type ResourceFile = {
   slug: string;
   name: string;
@@ -71,4 +79,125 @@ export async function deleteResourceFile(slug: string) {
   if (!response.ok) {
     throw new Error(await responseError(response, "Berkas tidak dapat dihapus."));
   }
+}
+
+/* =========================================================
+   MANAGED RESOURCE REFERENCES
+========================================================= */
+
+const SAFE_RESOURCE_SLUG_PATTERN =
+    /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/;
+
+
+/**
+ * Mengumpulkan semua uploaded resource yang masih digunakan
+ * oleh shared site content.
+ *
+ * Hanya URL /api/resources/<slug> yang dianggap sebagai
+ * file upload milik sistem.
+ *
+ * Public assets dan external URLs tidak ikut dihapus.
+ */
+
+export function getManagedResourceSlugs(
+    content: SiteContent
+): Set<string>
+{
+    const slugs = new Set<string>();
+
+
+    function addSlug(
+        value: string | null | undefined
+    )
+    {
+        if (
+            value
+            && SAFE_RESOURCE_SLUG_PATTERN.test(value)
+        )
+        {
+            slugs.add(value);
+        }
+    }
+
+
+    function addResourcePath(
+        value: string | null | undefined
+    )
+    {
+        if (!value)
+        {
+            return;
+        }
+
+
+        const match =
+            /^\/api\/resources\/([^/?]+)(?:\?|$)/.exec(value);
+
+
+        if (!match)
+        {
+            return;
+        }
+
+
+        try
+        {
+            addSlug(
+                decodeURIComponent(match[1])
+            );
+        }
+        catch
+        {
+            // Abaikan URL encoding yang tidak valid.
+        }
+    }
+
+
+    /* LESSONS */
+
+    content.lessons.forEach((lesson) =>
+    {
+        addSlug(lesson.coverFileSlug);
+
+        getLessonSlides(lesson).forEach((slide) =>
+        {
+            slide.tools.forEach((tool) =>
+            {
+                if (
+                    tool.type === "image"
+                    || tool.type === "video"
+                )
+                {
+                    addSlug(tool.fileSlug);
+                }
+            });
+        });
+    });
+
+
+    /* NEWS */
+
+    content.news.forEach((article) =>
+    {
+        addResourcePath(article.image);
+    });
+
+
+    /* GAMES */
+
+    content.games.forEach((game) =>
+    {
+        addResourcePath(game.image);
+    });
+
+
+    /* DOWNLOADABLE RESOURCE COVERS */
+
+    content.resources.forEach((resource) =>
+    {
+        addResourcePath(resource.coverImage);
+    });
+
+
+    return slugs;
 }

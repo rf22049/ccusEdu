@@ -89,6 +89,20 @@ const adminLinks = [
         active: (path: string, search: string) =>
             isAdminViewActive(path, search, "hasil"),
     },
+
+    {
+        href: "/admin?view=permainan",
+        label: "Kelola Permainan",
+        active: (path: string, search: string) =>
+            isAdminViewActive(path, search, "permainan"),
+    },
+
+    {
+        href: "/admin?view=sertifikat",
+        label: "Sertifikat",
+        active: (path: string, search: string) =>
+            isAdminViewActive(path, search, "sertifikat"),
+    },
 ];
 
 export default function SiteHeader() {

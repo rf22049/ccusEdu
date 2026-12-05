@@ -601,10 +601,8 @@ export function normalizeSiteContent(
 
     const lessons = value.lessons.map((storedLesson) =>
     {
-        const {
-            contentBlocks: _legacyContentBlocks,
-            ...lesson
-        } = storedLesson;
+       const lesson = { ...storedLesson };
+        delete lesson.contentBlocks;
 
         return {
             ...lesson,

@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -46,10 +45,6 @@ type ContentBlockEditorProps = {
 
 
 const MAX_TOOLS = 20;
-
-const INTERACTION_OPTIONS = [
-    { value: "click-explore", label: "Click to Explore" },
-] as const;
 
 const TEACHER_COCO_IMAGE =
     "/assets/coco_game_education/Teacher_Coco.png";
@@ -319,19 +314,9 @@ export default function ContentBlockEditor({
     const [isDeleteSlideModalOpen, setIsDeleteSlideModalOpen] =
         useState(false);
 
-
     const activeSlide = slides.find(
         (slide) => slide.id === activeSlideId
-    );
-
-
-    useEffect(() =>
-    {
-        if (!slides.some((slide) => slide.id === activeSlideId))
-        {
-            setActiveSlideId(slides[0]?.id ?? "");
-        }
-    }, [slides, activeSlideId]);
+    ) ?? slides[0];
 
     useEffect(() =>
     {
@@ -708,12 +693,19 @@ export default function ContentBlockEditor({
         file: File
     )
     {
+        if (!activeSlide)
+        {
+            return;
+        }
+
+        const slideId = activeSlide.id;
+
         setUploadingToolId(toolId);
 
         try
         {
             await onUploadMedia(
-                activeSlideId,
+                slideId,
                 toolId,
                 kind,
                 file
@@ -732,6 +724,10 @@ export default function ContentBlockEditor({
 
     function renderToolEditor(tool: SlideTool)
     {
+         if (!activeSlide)
+        {
+            return null;
+        }
         if (tool.type === "text")
         {
             return (
@@ -917,7 +913,7 @@ export default function ContentBlockEditor({
                             void uploadToolMedia(tool.id, tool.type, file)
                         }
                         onRemove={() =>
-                            onRemoveMedia(activeSlideId, tool.id)
+                            onRemoveMedia(activeSlide.id, tool.id)
                         }
                     />
 
@@ -1086,12 +1082,12 @@ export default function ContentBlockEditor({
                         role="tab"
                         key={slide.id}
                         className={
-                            activeSlideId === slide.id
+                            activeSlide?.id === slide.id
                                 ? "admin-materi-slide-tab is-active"
                                 : "admin-materi-slide-tab"
                         }
                         aria-selected={
-                            activeSlideId === slide.id
+                            activeSlide?.id === slide.id
                         }
                         onClick={() =>
                             setActiveSlideId(slide.id)
