@@ -1,28 +1,52 @@
 "use client";
 
+
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+
+import {
+    useRouter,
+    useSearchParams,
+} from "next/navigation";
+
+import {
+    Suspense,
+    useEffect,
+    useState,
+} from "react";
+
 import SiteSelect from "@/components/site-select";
+
 import {
-  isAdminAnalyticsSummary,
-  type AdminAnalyticsSummary,
+    isAdminAnalyticsSummary,
+    type AdminAnalyticsSummary,
 } from "@/lib/analytics";
-import { deleteResourceFile, getResourceFile, saveResourceFile } from "@/lib/resource-files";
+
 import {
-  type QuizQuestion,
-  type ResourceCategory,
-  type ResourceFormat,
-  type SiteContent,
+    deleteResourceFile,
+    saveResourceFile,
+} from "@/lib/resource-files";
+
+import {
+    type QuizQuestion,
+    type SiteContent,
 } from "@/lib/site-content";
-import type { Article, ArticleSection } from "@/lib/news-content";
+
+import type {
+    Article,
+    ArticleSection,
+} from "@/lib/news-content";
+
 import {
-  resetSiteContent,
-  saveSiteContent,
-  useSiteContent,
-  useSiteContentLoaded,
+    saveSiteContent,
+    useSiteContent,
+    useSiteContentLoaded,
 } from "@/lib/use-site-content";
+
+import {
+    getLessonSlides,
+} from "@/lib/materials";
+
 
 type AdminView = "ringkasan" | "konten" | "berita" | "soal" | "hasil";
 
@@ -58,19 +82,47 @@ function Icon({ name }: { name: string }) {
   return <svg className="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-function getManagedMediaSlugs(content: SiteContent) {
-  const slugs = new Set<string>();
-  content.lessons.forEach((lesson) => {
-    lesson.slides.forEach((slide) => {
-      if (slide.imageFileSlug) slugs.add(slide.imageFileSlug);
-      if (slide.videoFileSlug) slugs.add(slide.videoFileSlug);
+function getManagedMediaSlugs(content: SiteContent)
+{
+    const slugs = new Set<string>();
+
+    content.lessons.forEach((lesson) =>
+    {
+        if (lesson.coverFileSlug)
+        {
+            slugs.add(lesson.coverFileSlug);
+        }
+
+        getLessonSlides(lesson).forEach((slide) =>
+        {
+            slide.tools.forEach((tool) =>
+            {
+                if (
+                    (tool.type === "image" || tool.type === "video")
+                    && tool.fileSlug
+                )
+                {
+                    slugs.add(tool.fileSlug);
+                }
+            });
+        });
     });
-  });
-  content.news.forEach((article) => {
-    const match = /^\/api\/resources\/([^/?]+)(?:\?|$)/.exec(article.image);
-    if (match) slugs.add(decodeURIComponent(match[1]));
-  });
-  return slugs;
+
+
+    content.news.forEach((article) =>
+    {
+        const match = /^\/api\/resources\/([^/?]+)(?:\?|$)/.exec(
+            article.image
+        );
+
+        if (match)
+        {
+            slugs.add(decodeURIComponent(match[1]));
+        }
+    });
+
+
+    return slugs;
 }
 
 export default function AdminDashboard({ username }: { username: string }) {
@@ -139,21 +191,12 @@ function AdminDashboardContent({ username }: { username: string }) {
     ? viewParam
     : "ringkasan";
   const setView = (nextView: AdminView) => router.push(`/admin?view=${nextView}`);
-  const editorSection: "lessons" | "resources" = searchParams.get("section") === "resources" ? "resources" : "lessons";
-  const setEditorSection = (section: "lessons" | "resources", slug?: string) => {
-    const items = section === "resources" ? content.resources : content.lessons;
-    const params = new URLSearchParams({ view: "konten", section });
-    const targetSlug = slug ?? items[0]?.slug;
-    if (targetSlug) params.set("item", targetSlug);
-    router.push(`/admin?${params.toString()}`);
-  };
-  const [selectedSlide, setSelectedSlide] = useState(0);
+
   const [selectedQuestion, setSelectedQuestion] = useState(0);
   const [questionCategory, setQuestionCategory] = useState("all");
   const [newCategoryName, setNewCategoryName] = useState("");
   const [resultsCategory, setResultsCategory] = useState("all");
   const [status, setStatus] = useState("");
-  const [storedFileNames, setStoredFileNames] = useState<Record<string, string>>({});
 
   async function save() {
     try {
@@ -172,17 +215,6 @@ function AdminDashboardContent({ username }: { username: string }) {
         : "Perubahan berhasil disimpan.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Perubahan gagal disimpan.");
-    }
-  }
-
-  async function reset() {
-    if (!window.confirm("Kembalikan semua konten ke pengaturan bawaan?")) return;
-    try {
-      await resetSiteContent();
-      setDraftContent(null);
-      setStatus("Konten bawaan berhasil dipulihkan.");
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Konten bawaan gagal dipulihkan.");
     }
   }
 
@@ -209,28 +241,28 @@ function AdminDashboardContent({ username }: { username: string }) {
   function selectSummaryLesson(slug: string) {
     router.push(`/admin?view=ringkasan&lesson=${encodeURIComponent(slug)}`);
   }
-  const sectionItems = editorSection === "resources" ? resources : lessons;
+
   const selectedSlug = searchParams.get("item");
-  const selectedItemIndex = sectionItems.findIndex((item) => item.slug === selectedSlug);
-  const selectedIndex = selectedItemIndex >= 0 ? selectedItemIndex : 0;
-  const questionCategories = content.questionCategories;
-  const categoryLabels = new Map(questionCategories.map((category) => [category.id, category.name]));
-  const lessonIndex = Math.min(selectedIndex, lessons.length - 1);
-  const activeLesson = lessons[Math.max(0, lessonIndex)];
-  const activeSlideIndex = activeLesson?.slides.length
-    ? Math.min(selectedSlide, activeLesson.slides.length - 1)
-    : 0;
-  const resourceIndex = Math.min(selectedIndex, resources.length - 1);
-  const activeResource = resources[Math.max(0, resourceIndex)];
-  const activeNews = content.news.find((article) => article.id === Number(selectedSlug))
-    ?? content.news[0];
+
+  const activeNews = content.news.find(
+      (article) => article.id === Number(selectedSlug)
+  ) ?? content.news[0];
+
   const activeNewsIndex = activeNews
-    ? content.news.findIndex((article) => article.id === activeNews.id)
-    : -1;
-  const activeResourceSlug = activeResource?.slug;
-  const storedFileName = editorSection === "resources" && activeResourceSlug
-    ? storedFileNames[activeResourceSlug] ?? ""
-    : "";
+      ? content.news.findIndex(
+          (article) => article.id === activeNews.id
+      )
+      : -1;
+
+  const questionCategories = content.questionCategories;
+
+  const categoryLabels = new Map(
+      questionCategories.map((category) => [
+          category.id,
+          category.name,
+      ])
+  );
+
   const filteredQuestions = questionCategory === "all"
     ? questions
     : questions.filter((question) => question.category === questionCategory);
@@ -400,66 +432,6 @@ function AdminDashboardContent({ username }: { username: string }) {
       }
   }
 
-  async function uploadLessonMedia(kind: "image" | "video", file: File) {
-      if (!activeLesson) return;
-      const allowedMimeTypes = kind === "image"
-        ? ["image/jpeg", "image/png", "image/webp"]
-        : ["video/mp4"];
-      if (!allowedMimeTypes.includes(file.type)) {
-        setStatus(kind === "image"
-          ? "Gambar slide harus berupa JPG, PNG, atau WEBP."
-          : "Video slide harus berupa MP4.");
-        return;
-      }
-      if (file.size < 1 || file.size > 15 * 1024 * 1024) {
-        setStatus("Ukuran media maksimum 15 MB.");
-        return;
-      }
-      const slug = `lesson-${activeLesson.slug}-slide-${activeSlideIndex}-${kind}`;
-      const field = kind === "image" ? "imageFileSlug" : "videoFileSlug";
-      try {
-        await saveResourceFile(slug, file);
-        setContent((current) => ({
-          ...current,
-          lessons: current.lessons.map((lesson, lessonPosition) => (
-            lessonPosition === lessonIndex
-              ? {
-                  ...lesson,
-                  slides: lesson.slides.map((slide, slidePosition) => (
-                    slidePosition === activeSlideIndex ? { ...slide, [field]: slug } : slide
-                  )),
-                }
-              : lesson
-          )),
-        }));
-        setStatus(`${kind === "image" ? "Gambar" : "Video"} diunggah bersama. Simpan materi untuk menerapkannya.`);
-      } catch (error) {
-        setStatus(error instanceof Error ? error.message : "Media materi gagal diunggah.");
-      }
-  }
-
-  function removeLessonMedia(kind: "image" | "video") {
-      if (!activeLesson) return;
-      const field = kind === "image" ? "imageFileSlug" : "videoFileSlug";
-      setContent((current) => ({
-        ...current,
-        lessons: current.lessons.map((lesson, lessonPosition) => (
-          lessonPosition === lessonIndex
-            ? {
-                ...lesson,
-                slides: lesson.slides.map((slide, slidePosition) => {
-                  if (slidePosition !== activeSlideIndex) return slide;
-                  const nextSlide = { ...slide };
-                  delete nextSlide[field];
-                  return nextSlide;
-                }),
-              }
-            : lesson
-        )),
-      }));
-      setStatus("Media dihapus dari draf. Simpan materi untuk menerapkan perubahan.");
-  }
-
   function deleteQuestion() {
     if (questions.length <= 1) {
       setStatus("Bank soal harus memiliki setidaknya satu soal.");
@@ -472,83 +444,9 @@ function AdminDashboardContent({ username }: { username: string }) {
     setStatus("Soal dihapus dari draf. Simpan perubahan untuk menerapkannya.");
   }
 
-  async function uploadResource(file: File) {
-    if (!activeResource) return;
-    const expectedExtensions = activeResource.format === "ppt" ? [".ppt", ".pptx"] : [`.${activeResource.format}`];
-    if (!expectedExtensions.some((extension) => file.name.toLowerCase().endsWith(extension))) {
-      setStatus(`Format berkas harus ${activeResource.format.toUpperCase()}.`);
-      return;
-    }
-    try {
-      await saveResourceFile(activeResource.slug, file);
-      setStoredFileNames((current) => ({ ...current, [activeResource.slug]: file.name }));
-      setContent((current) => ({
-        ...current,
-        resources: current.resources.map((resource, index) => (
-          index === resourceIndex ? { ...resource, filename: file.name } : resource
-        )),
-      }));
-      setStatus(`Berkas ${file.name} tersimpan dan tersedia untuk semua pengguna.`);
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Berkas tidak dapat disimpan.");
-    }
-  }
-
-  function addResource() {
-    const slug = `resource-${window.crypto.randomUUID()}`;
-    const resource = {
-      slug,
-      title: "Materi Baru",
-      description: "",
-      category: "modul" as ResourceCategory,
-      format: "pdf" as ResourceFormat,
-      topics: "",
-      filename: "",
-    };
-    setContent((current) => ({ ...current, resources: [...current.resources, resource] }));
-    setEditorSection("resources", slug);
-    setStatus("Materi baru ditambahkan. Lengkapi detail dan unggah file.");
-  }
-
-  async function deleteResource() {
-    if (!activeResource || !window.confirm(`Hapus "${activeResource.title}"?`)) return;
-    const nextResources = resources.filter((_, index) => index !== resourceIndex);
-    const nextContent = { ...content, resources: nextResources };
-    try {
-      await saveSiteContent(nextContent);
-      setDraftContent(null);
-      setEditorSection("resources", nextResources[Math.max(0, resourceIndex - 1)]?.slug);
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Materi tidak dapat dihapus.");
-      return;
-    }
-    try {
-      await deleteResourceFile(activeResource.slug);
-      setStatus("Materi dan file berhasil dihapus.");
-    } catch (error) {
-      setStatus(`Materi dihapus, tetapi file gagal dihapus: ${error instanceof Error ? error.message : "kesalahan tidak diketahui."}`);
-    }
-  }
-
-  const downloadsBySlug = new Map(Object.entries(summary.downloadsBySlug));
-  useEffect(() => {
-    let cancelled = false;
-    if (editorSection !== "resources" || !activeResourceSlug) return;
-    getResourceFile(activeResourceSlug)
-      .then((file) => {
-        if (!cancelled) {
-          setStoredFileNames((current) => ({ ...current, [activeResourceSlug]: file?.name ?? "" }));
-        }
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          setStatus(error instanceof Error ? error.message : "Berkas tidak dapat dibaca.");
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeResourceSlug, editorSection]);
+  const downloadsBySlug = new Map(
+      Object.entries(summary.downloadsBySlug)
+  );
 
   if (!isContentLoaded) {
     return (
@@ -567,17 +465,72 @@ function AdminDashboardContent({ username }: { username: string }) {
           <span className="admin-kicker">{view === "ringkasan" ? "PANEL ADMINISTRATOR" : view === "konten" ? "EDITOR KONTEN" : view === "berita" ? "EDITOR BERITA" : view === "soal" ? "BANK SOAL" : "HASIL PEMAHAMAN"} · {username}</span>
           <div className="admin-hero-row">
             <div>
-              <h1>{view === "ringkasan" ? "Aktivitas Belajar & Retensi Pelajar" : view === "konten" ? "Kelola Konten & Pantau Belajar CCUS Edu" : view === "berita" ? "Kelola Berita Situs" : view === "soal" ? "Kelola Soal Pilihan Ganda CCUS" : "Analitik Uji Pemahaman & Bank Soal"}</h1>
-              <p>{view === "ringkasan" ? "Pantau perkembangan konten, tingkat penyelesaian, dan unduhan materi." : view === "konten" ? "Edit materi pembelajaran, tambahkan gambar dan video, serta kelola file unduhan." : view === "berita" ? "Edit artikel yang tampil di halaman Berita dan bagian berita di beranda." : view === "soal" ? "Tambah, edit, dan periksa soal pilihan ganda serta pembahasan." : "Ringkasan hasil pengerjaan, tingkat kemahiran, dan soal dengan skor terendah."}</p>
+              <h1>{view === "ringkasan" ? "Aktivitas Belajar & Retensi Pelajar" : view === "konten" ? "Kelola Materi Pembelajaran CCS Edu" : view === "berita" ? "Kelola Berita Situs" : view === "soal" ? "Kelola Soal Pilihan Ganda CCS" : "Analitik Uji Pemahaman & Bank Soal"}</h1>
+                  <p>
+                      {view === "ringkasan"
+                          ? "Pantau perkembangan konten, tingkat penyelesaian, dan unduhan materi."
+                          : view === "konten"
+                              ? "Kelola materi pembelajaran, slide, gambar, dan video CCS Edu."
+                              : view === "berita"
+                                  ? "Edit artikel yang tampil di halaman Berita dan bagian berita di beranda."
+                                  : view === "soal"
+                                      ? "Tambah, edit, dan periksa soal pilihan ganda serta pembahasan."
+                                      : "Ringkasan hasil pengerjaan, tingkat kemahiran, dan soal dengan skor terendah."
+                      }
+                  </p>
             </div>
+           
             <div className="admin-hero-actions">
-              {view === "soal" && <button type="button" className="admin-button primary" onClick={addQuestion}>Tambah Soal Baru</button>}
-              {view === "konten" && <button type="button" className="admin-button secondary" onClick={() => void reset()}>Reset Konten</button>}
-              {view === "konten" && editorSection === "resources" && <button type="button" className="admin-button secondary" onClick={addResource}>Tambah Materi</button>}
-              {view === "berita" && <button type="button" className="admin-button primary" onClick={addNewsArticle}>Tambah Berita</button>}
-              {view === "berita" && activeNews && <button type="button" className="admin-button danger" onClick={deleteNewsArticle}>Hapus Berita</button>}
-              <button type="button" className="admin-button secondary" onClick={() => void signOut()} title={`Keluar dari akun ${username}`}>Keluar</button>
+                {(view === "ringkasan" || view === "konten") && (
+                    <Link
+                        href="/admin/materi"
+                        className="admin-button primary"
+                    >
+                        Kelola Materi
+                    </Link>
+                )}
+
+                {view === "soal" && (
+                    <button
+                        type="button"
+                        className="admin-button primary"
+                        onClick={addQuestion}
+                    >
+                        Tambah Soal Baru
+                    </button>
+                )}
+
+                {view === "berita" && (
+                    <button
+                        type="button"
+                        className="admin-button primary"
+                        onClick={addNewsArticle}
+                    >
+                        Tambah Berita
+                    </button>
+                )}
+
+                {view === "berita" && activeNews && (
+                    <button
+                        type="button"
+                        className="admin-button danger"
+                        onClick={deleteNewsArticle}
+                    >
+                        Hapus Berita
+                    </button>
+                )}
+
+                <button
+                    type="button"
+                    className="admin-button secondary"
+                    onClick={() => void signOut()}
+                    title={`Keluar dari akun ${username}`}
+                >
+                    Keluar
+                </button>
+
             </div>
+
           </div>
           {view === "ringkasan" && (
             <div className="admin-metrics">
@@ -631,7 +584,7 @@ function AdminDashboardContent({ username }: { username: string }) {
             <div className="admin-progress-card">
                 <div className="admin-card-heading">
                   <div>
-                    <h2>{selectedSummaryLesson?.title ?? "Progress Belajar CCUS"}</h2>
+                    <h2>{selectedSummaryLesson?.title ?? "Progress Belajar CCS"}</h2>
                     <p>{selectedSummaryLesson?.description ?? "Rata-rata progress pengguna selama 30 hari terakhir."} Data progress dihitung dari aktivitas 30 hari terakhir.</p>
                   </div>
                   <span>{selectedSummaryLesson?.category ?? "Semua materi"}</span>
@@ -667,148 +620,115 @@ function AdminDashboardContent({ username }: { username: string }) {
               {resources.map((resource) => (
                 <div key={resource.slug}><span><strong>{resource.title}</strong><small>{resource.format.toUpperCase()}</small></span><b>{downloadsBySlug.get(resource.slug) ?? 0}</b></div>
               ))}
-              <Link className="admin-card-button" href="/admin?view=konten&section=resources">Kelola File Unduhan <span>→</span></Link>
+              <Link
+                  className="admin-card-button"
+                  href="/admin/modul"
+              >
+                  Kelola File Unduhan <span>→</span>
+              </Link>
             </aside>
           </section>
         )}
 
         {view === "konten" && (
-          <section className="admin-content-layout">
-            <aside className="admin-sidebar">
-              <h2>Menu Admin</h2>
-              <button type="button" className={editorSection === "lessons" ? "active" : ""} onClick={() => { setEditorSection("lessons"); setSelectedSlide(0); }}><Icon name="book" /> Pengaturan Materi</button>
-              <button type="button" className={editorSection === "resources" ? "active" : ""} onClick={() => setEditorSection("resources")}><Icon name="download" /> Materi & Modul</button>
-              <button type="button" onClick={() => setView("berita")}><Icon name="book" /> Kelola Berita</button>
-              <button type="button" onClick={() => setView("hasil")}><Icon name="quiz" /> Analitik Uji Pemahaman</button>
-              <button type="button" onClick={() => setView("soal")}><Icon name="book" /> Bank Soal</button>
-              <div className="admin-completion"><strong>Progress Semua Pengguna</strong><b>{averageProgress}%</b><div><span style={{ width: `${averageProgress}%` }} /></div><small>{completedLessons} materi pernah diselesaikan</small></div>
-            </aside>
+            <section className="admin-content-layout">
 
-            {editorSection === "lessons" && activeLesson ? (
-              <div className="admin-content-main">
-                <div className="admin-card-heading admin-content-heading">
-                  <div><span>{activeLesson.category}</span><h2>{activeLesson.number}. {activeLesson.title}</h2></div>
-                </div>
-                <div className="admin-editor-card">
-                  <div className="admin-editor-topline"><strong>MATERI {String(activeLesson.number).padStart(2, "0")} / {activeLesson.category}</strong></div>
-                  <div className="admin-form-grid">
-                    <div className="admin-form-select"><span>Label/Kategori</span><SiteSelect ariaLabel="Label/Kategori" value={activeLesson.category} options={Array.from(new Set([activeLesson.category, "Pengenalan", "Penangkapan", "Pemanfaatan", "Penyimpanan"])).map((category) => ({ value: category, label: category }))} onChange={(category) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, category } : item) }))} /></div>
-                    <label><span>Jabatan/Kode</span><input value={activeLesson.slug} readOnly /></label>
-                    <label><span>Judul Materi</span><input value={activeLesson.title} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, title: event.target.value } : item) }))} /></label>
-                    <label><span>Durasi</span><input value={activeLesson.duration} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, duration: event.target.value } : item) }))} /></label>
-                    <label className="full"><span>Deskripsi Singkat</span><textarea rows={2} value={activeLesson.description} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, description: event.target.value } : item) }))} /></label>
-                  </div>
+                <aside className="admin-sidebar">
+                    <h2>Menu Admin</h2>
 
-                  <div className="admin-slide-tabs">
-                    {activeLesson.slides.map((slide, index) => (
-                      <button type="button" className={activeSlideIndex === index ? "active" : ""} onClick={() => setSelectedSlide(index)} key={slide.title}>Slide {index + 1}</button>
-                    ))}
-                    <button type="button" onClick={() => setStatus("Penambahan slide baru menyusul.")}>+ Tambah Slide</button>
-                  </div>
-                  {activeLesson.slides[activeSlideIndex] && (
-                    <div className="admin-slide-fields">
-                      <label><span>Judul Bagian Slide</span><input value={activeLesson.slides[activeSlideIndex].title} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, slides: item.slides.map((slide, slideIndex) => slideIndex === activeSlideIndex ? { ...slide, title: event.target.value } : slide) } : item) }))} /></label>
-                      <label><span>Teks Penjelasan Utama</span><textarea rows={4} value={activeLesson.slides[activeSlideIndex].body} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, slides: item.slides.map((slide, slideIndex) => slideIndex === activeSlideIndex ? { ...slide, body: event.target.value } : slide) } : item) }))} /></label>
-                      <div className="admin-takeaway"><span>Poin/Panduan Pembelajaran</span><input value={activeLesson.slides[activeSlideIndex].takeaway} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, slides: item.slides.map((slide, slideIndex) => slideIndex === activeSlideIndex ? { ...slide, takeaway: event.target.value } : slide) } : item) }))} /></div>
-                      <div className="admin-lesson-media-fields">
+                    <button
+                        type="button"
+                        onClick={() => router.push("/admin/materi")}
+                    >
+                        <Icon name="book" />
+                        Kelola Materi
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setView("berita")}
+                    >
+                        <Icon name="book" />
+                        Kelola Berita
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setView("hasil")}
+                    >
+                        <Icon name="quiz" />
+                        Analitik Uji Pemahaman
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setView("soal")}
+                    >
+                        <Icon name="book" />
+                        Bank Soal
+                    </button>
+
+                    <div className="admin-completion">
+                        <strong>Progress Semua Pengguna</strong>
+
+                        <b>{averageProgress}%</b>
+
                         <div>
-                          <label>
-                            <span>Gambar slide (JPG, PNG, atau WEBP; maks. 15 MB)</span>
-                            <input
-                              type="file"
-                              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                              onChange={(event) => {
-                                const file = event.target.files?.[0];
-                                if (file) void uploadLessonMedia("image", file);
-                                event.currentTarget.value = "";
-                              }}
+                            <span
+                                style={{
+                                    width: `${averageProgress}%`,
+                                }}
                             />
-                          </label>
-                          {activeLesson.slides[activeSlideIndex].imageFileSlug && (
-                            <div className="admin-media-preview">
-                              <Image
-                                src={`/api/resources/${activeLesson.slides[activeSlideIndex].imageFileSlug}?inline=1`}
-                                alt={`Gambar untuk ${activeLesson.slides[activeSlideIndex].title}`}
-                                width={480}
-                                height={270}
-                                unoptimized
-                              />
-                              <button type="button" className="admin-button danger" onClick={() => removeLessonMedia("image")}>Hapus Gambar</button>
-                            </div>
-                          )}
                         </div>
-                        <div>
-                          <label>
-                            <span>Video slide MP4 (maks. 15 MB)</span>
-                            <input
-                              type="file"
-                              accept=".mp4,video/mp4"
-                              onChange={(event) => {
-                                const file = event.target.files?.[0];
-                                if (file) void uploadLessonMedia("video", file);
-                                event.currentTarget.value = "";
-                              }}
-                            />
-                          </label>
-                          {activeLesson.slides[activeSlideIndex].videoFileSlug && (
-                            <div className="admin-media-preview">
-                              <video
-                                controls
-                                preload="metadata"
-                                src={`/api/resources/${activeLesson.slides[activeSlideIndex].videoFileSlug}?inline=1`}
-                              >
-                                Browser ini tidak mendukung pemutaran video.
-                              </video>
-                              <button type="button" className="admin-button danger" onClick={() => removeLessonMedia("video")}>Hapus Video</button>
-                            </div>
-                          )}
-                        </div>
-                      </div>
+
+                        <small>
+                            {completedLessons} materi pernah diselesaikan
+                        </small>
                     </div>
-                  )}
-                  <div className="admin-editor-footer"><small>Slide {activeSlideIndex + 1} dari {activeLesson.slides.length}</small><button type="button" className="admin-button primary" onClick={save}>Simpan Perubahan</button></div>
-                </div>
+                </aside>
 
-                <div className="admin-resource-strip">
-                  <div><strong>Kelola File Materi & Modul</strong><p>Cetak atau unduh file sesuai kategori.</p></div>
-                  <div className="admin-resource-cards">
-                    {resources.map((resource) => (
-                      <button type="button" key={resource.slug} onClick={() => setEditorSection("resources", resource.slug)}><b>{resource.format.toUpperCase()}</b><strong>{resource.title}</strong><span>Lihat & Edit</span></button>
-                    ))}
-                  </div>
+
+                <div className="admin-content-main">
+
+                    <div className="admin-editor-card">
+
+                        <div className="admin-card-heading">
+                            <div>
+                                <span>PENGELOLAAN KONTEN</span>
+
+                                <h2>
+                                    Pilih Area Pengelolaan
+                                </h2>
+
+                                <p>
+                                    Materi pembelajaran dan berkas unduhan
+                                    dikelola melalui halaman masing-masing.
+                                </p>
+                            </div>
+                        </div>
+
+
+                        <div className="admin-resource-cards large">
+
+                            <button
+                                type="button"
+                                onClick={() => router.push("/admin/materi")}
+                            >
+                                <b>MATERI PEMBELAJARAN</b>
+
+                                <strong>
+                                    Kelola Materi
+                                </strong>
+
+                                <span>
+                                    Tambah, edit, hapus materi,
+                                    slide, gambar, dan video.
+                                </span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
-              </div>
-            ) : activeResource ? (
-              <div className="admin-content-main">
-                <div className="admin-card-heading"><div><span>BERKAS UNDUHAN</span><h2>{activeResource.title}</h2></div><button type="button" className="admin-button secondary" onClick={deleteResource}>Hapus Materi</button></div>
-                <div className="admin-editor-card">
-                  <div className="admin-form-grid">
-                    <label><span>Judul File</span><input value={activeResource.title} onChange={(event) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, title: event.target.value } : item) }))} /></label>
-                    <label><span>Nama Berkas</span><input value={activeResource.filename} onChange={(event) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, filename: event.target.value } : item) }))} /></label>
-                    <div className="admin-form-select"><span>Kategori</span><SiteSelect ariaLabel="Kategori materi" value={activeResource.category} options={[{ value: "modul", label: "Modul" }, { value: "infografik", label: "Infografik" }, { value: "video", label: "Video" }]} onChange={(category) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, category: category as ResourceCategory } : item) }))} /></div>
-                    <div className="admin-form-select"><span>Format</span><SiteSelect ariaLabel="Format file" value={activeResource.format} options={[{ value: "pdf", label: "PDF" }, { value: "ppt", label: "PPT" }, { value: "mp4", label: "MP4" }]} onChange={(format) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, format: format as ResourceFormat } : item) }))} /></div>
-                    <label className="full"><span>Deskripsi</span><textarea rows={4} value={activeResource.description} onChange={(event) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, description: event.target.value } : item) }))} /></label>
-                    <label className="full"><span>Kata kunci/topik pencarian</span><input value={activeResource.topics} onChange={(event) => setContent((current) => ({ ...current, resources: current.resources.map((item, index) => index === resourceIndex ? { ...item, topics: event.target.value } : item) }))} /></label>
-                  </div>
-                  <div className="admin-upload-row">
-                    <label><span>Unggah file {activeResource.format === "ppt" ? ".ppt atau .pptx" : `.${activeResource.format}`} (maks. 15 MB)</span><input type="file" accept={activeResource.format === "ppt" ? ".ppt,.pptx" : `.${activeResource.format}`} onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (file) void uploadResource(file);
-                      event.currentTarget.value = "";
-                    }} /></label>
-                    <p>{storedFileName ? `Tersimpan untuk semua pengguna: ${storedFileName}` : "Belum ada file yang diunggah."} File akan tersedia bagi semua pengunjung.</p>
-                  </div>
-                  <div className="admin-editor-footer">
-                    <small>Perubahan metadata belum disimpan.</small>
-                    <button type="button" className="admin-button primary" onClick={save}>Simpan Materi</button>
-                  </div>
-                  <div className="admin-resource-cards large">
-                    {resources.map((resource, index) => <button type="button" className={resourceIndex === index ? "active" : ""} onClick={() => setEditorSection("resources", resource.slug)} key={resource.slug}><b>{resource.format.toUpperCase()}</b><strong>{resource.title}</strong><span>{resource.filename || "Belum ada file"}</span></button>)}
-                  </div>
-                </div>
-              </div>
-            ) : <div className="admin-content-main"><div className="admin-editor-card"><p>Belum ada materi. Gunakan “Tambah Materi” untuk membuat item baru.</p></div></div>}
-          </section>
+            </section>
         )}
 
         {view === "berita" && (

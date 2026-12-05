@@ -3,8 +3,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useSyncExternalStore } from "react";
+import {
+    useCallback,
+    useEffect,
+    useSyncExternalStore,
+} from "react";
 import { useSiteContent } from "@/lib/use-site-content";
+import {
+    getLessonSlides,
+} from "@/lib/materials";
 import {
     getProgressSnapshot,
     getServerProgressSnapshot,
@@ -32,6 +39,83 @@ const DEFAULT_MATERIAL_IMAGE =
 const TEACHER_COCO_IMAGE =
     "/assets/coco_game_education/Teacher_Coco.png";
 
+
+function CarbonMolecule()
+{
+    return (
+        <svg
+            viewBox="0 0 128 64"
+            fill="none"
+            aria-hidden="true"
+        >
+            {/* Double bonds */}
+            <path
+                d="M35 27H93M35 37H93"
+                stroke="#B9C5D1"
+                strokeWidth="7"
+                strokeLinecap="round"
+            />
+
+            {/* Oxygen — left */}
+            <circle
+                cx="25"
+                cy="32"
+                r="23"
+                fill="#C8373D"
+                stroke="#EF7474"
+                strokeWidth="2"
+            />
+
+            <ellipse
+                cx="18"
+                cy="24"
+                rx="8"
+                ry="5"
+                fill="#FFB0A7"
+                opacity=".7"
+            />
+
+            {/* Carbon — center */}
+            <circle
+                cx="64"
+                cy="32"
+                r="20"
+                fill="#202936"
+                stroke="#687482"
+                strokeWidth="2"
+            />
+
+            <ellipse
+                cx="57"
+                cy="24"
+                rx="8"
+                ry="4"
+                fill="#A4AFBB"
+                opacity=".55"
+            />
+
+            {/* Oxygen — right */}
+            <circle
+                cx="103"
+                cy="32"
+                r="23"
+                fill="#C8373D"
+                stroke="#EF7474"
+                strokeWidth="2"
+            />
+
+            <ellipse
+                cx="96"
+                cy="24"
+                rx="8"
+                ry="5"
+                fill="#FFB0A7"
+                opacity=".7"
+            />
+        </svg>
+    );
+}
+
 function toCcsLabel(value: string)
 {
     return value.replace(/\bCCUS\b/g, "CCS");
@@ -39,12 +123,26 @@ function toCcsLabel(value: string)
 
 export default function LearningIndexPage()
 {
-    const { lessons } = useSiteContent();
+    const { lessons: allLessons } = useSiteContent();
+
+    const lessons = allLessons.filter(
+        (lesson) => lesson.status !== "draft"
+    );
+
+    const getProgressSnapshotForLessons = useCallback(
+        () => getProgressSnapshot(lessons),
+        [lessons],
+    );
+
+    const getServerProgressSnapshotForLessons = useCallback(
+        () => getServerProgressSnapshot(lessons),
+        [lessons],
+    );
 
     const progressSnapshot = useSyncExternalStore(
         subscribeProgress,
-        getProgressSnapshot,
-        getServerProgressSnapshot,
+        getProgressSnapshotForLessons,
+        getServerProgressSnapshotForLessons,
     );
 
     const storedProgress = progressSnapshot
@@ -62,17 +160,22 @@ export default function LearningIndexPage()
     );
 
     const totalSlides = lessons.reduce(
-        (total, material) => total + material.slides.length,
+        (total, material) =>
+            total + getLessonSlides(material).length,
         0,
     );
 
     const completedSlides = lessons.reduce(
         (total, material) =>
-            total +
-            Math.min(
+        {
+            const slideCount =
+                getLessonSlides(material).length;
+
+            return total + Math.min(
                 progress[material.slug] ?? 0,
-                material.slides.length,
-            ),
+                slideCount,
+            );
+        },
         0,
     );
 
@@ -139,16 +242,42 @@ export default function LearningIndexPage()
             <section className="learn-hero">
                 <div className="container learn-hero-inner">
                     <div className="learn-hero-copy reveal">
+
+
+                        {/* FLOATING CO2 MOLECULES */}
+                        <div
+                            className="learn-co2-floaters"
+                            aria-hidden="true"
+                        >
+                            <span className="learn-co2-floater learn-molecule-one">
+                                <CarbonMolecule />
+                            </span>
+
+                            <span className="learn-co2-floater learn-molecule-two">
+                                <CarbonMolecule />
+                            </span>
+
+                            <span className="learn-co2-floater learn-molecule-three">
+                                <CarbonMolecule />
+                            </span>
+
+                            <span className="learn-co2-floater learn-molecule-four">
+                                <CarbonMolecule />
+                            </span>
+                        </div>
+
                         <div className="learn-eyebrow">
                             <span className="learn-eyebrow-line" />
                             <span>LEARNING CENTER</span>
                         </div>
 
-                        <h1>
-                            Pahami CCS.
-                            <br />
-                            <span>Mulai dari Dasar.</span>
-                        </h1>
+                        <div className="learn-title-stage">
+                            <h1>
+                                Pahami CCS.
+                                <br />
+                                <span>Mulai dari Dasar.</span>
+                            </h1>
+                        </div>
 
                         <p>
                             Jelajahi konsep, teknologi, dan penerapan Carbon
@@ -156,56 +285,131 @@ export default function LearningIndexPage()
                             yang terstruktur dan mudah dipahami.
                         </p>
 
-                        <div className="learn-hero-actions">
-                            <Link
-                                href="#semua-materi"
-                                className="learn-primary-button"
-                            >
-                                <span className="learn-primary-button-label">
-                                    Jelajahi Materi
-                                </span>
 
-                                <span
-                                    className="learn-primary-button-arrow"
-                                    aria-hidden="true"
-                                >
-                                    →
-                                </span>
-                            </Link>
+                        <div
+                            className="learn-hero-stats reveal"
+                            style={{ transitionDelay: "180ms" }}
+                        >
+                            <div className="learn-stat-card">
+                                <div className="learn-stat-icon">
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            d="M4 5.5C4 4.67 4.67 4 5.5 4H18.5C19.33 4 20 4.67 20 5.5V18.5C20 19.33 19.33 20 18.5 20H5.5C4.67 20 4 19.33 4 18.5V5.5Z"
+                                            stroke="currentColor"
+                                            strokeWidth="1.7"
+                                        />
 
-                            <div className="learn-hero-note">
-                                <span className="learn-note-icon">✦</span>
-                                Belajar dengan ritmemu sendiri
+                                        <path
+                                            d="M8 8H16M8 12H16M8 16H13"
+                                            stroke="currentColor"
+                                            strokeWidth="1.7"
+                                            strokeLinecap="round"
+                                        />
+                                    </svg>
+                                </div>
+
+                                <div className="learn-stat-content">
+                                    <strong>
+                                        {String(lessons.length).padStart(2, "0")}
+                                    </strong>
+
+                                    <span>Modul Pembelajaran</span>
+                                    <small>Materi CCS tersedia</small>
+                                </div>
                             </div>
-                        </div>
 
-                        <div className="learn-hero-stats">
-                            <div className="learn-stat">
-                                <strong>
-                                    {String(lessons.length).padStart(2, "0")}
-                                </strong>
-                                <span>Modul Pembelajaran</span>
-                            </div>
+                            <div className="learn-stat-card is-progress">
+                                <div className="learn-stat-icon">
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        aria-hidden="true"
+                                    >
+                                        <circle
+                                            cx="12"
+                                            cy="12"
+                                            r="8.5"
+                                            stroke="currentColor"
+                                            strokeWidth="1.7"
+                                        />
 
-                            <div className="learn-stat-divider" />
+                                        <path
+                                            d="M8.5 12.2L10.8 14.5L15.8 9.5"
+                                            stroke="currentColor"
+                                            strokeWidth="1.8"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        />
+                                    </svg>
+                                </div>
 
-                            <div className="learn-stat">
-                                <strong>{overallProgress}%</strong>
-                                <span>Progress Belajarmu</span>
+                                <div className="learn-stat-content">
+                                    <div className="learn-stat-value">
+                                        <strong>{overallProgress}%</strong>
+
+                                        <span>Progress Belajarmu</span>
+                                    </div>
+
+                                    <div
+                                        className="learn-stat-progress"
+                                        role="progressbar"
+                                        aria-label="Progress pembelajaran"
+                                        aria-valuenow={overallProgress}
+                                        aria-valuemin={0}
+                                        aria-valuemax={100}
+                                    >
+                                        <span
+                                            style={{
+                                                width: `${overallProgress}%`,
+                                            }}
+                                        />
+                                    </div>
+
+                                    <small>
+                                        {completedSlides} dari {totalSlides} slide selesai
+                                    </small>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                   <div
-                        className="learn-hero-visual reveal"
+                    <div className="learn-hero-visual reveal"
                         style={{ transitionDelay: "120ms" }}
                     >
                         <div className="learn-visual-orbit learn-orbit-one" />
                         <div className="learn-visual-orbit learn-orbit-two" />
+        
+                        <div className="learn-material-orbit">
+                            <div className="learn-material-orbit-item orbit-a">
+                                <Image
+                                    src="/assets/Materi_Hero/A_1.png"
+                                    alt="Ilustrasi Carbon Capture"
+                                    width={180}
+                                    height={180}
+                                />
+                            </div>
 
-                        <div className="learn-visual-label learn-label-top">
-                            <span className="learn-label-dot" />
-                            CCS EXPLORATION
+                            <div className="learn-material-orbit-item orbit-b">
+                                <Image
+                                    src="/assets/Materi_Hero/A_2.png"
+                                    alt="Ilustrasi Carbon Transport"
+                                    width={180}
+                                    height={180}
+                                />
+                            </div>
+
+                            <div className="learn-material-orbit-item orbit-c">
+                                <Image
+                                    src="/assets/Materi_Hero/A_3.png"
+                                    alt="Ilustrasi Carbon Storage"
+                                    width={180}
+                                    height={180}
+                                />
+                            </div>
                         </div>
 
                         <div className="learn-coco-stage">
@@ -219,14 +423,6 @@ export default function LearningIndexPage()
                             />
                         </div>
 
-                        <div className="learn-visual-label learn-label-bottom">
-                            <span className="learn-label-icon">✦</span>
-                            <div>
-                                <strong>Professor Coco</strong>
-                                <span>Your learning companion</span>
-                            </div>
-                        </div>
-
                         <span className="learn-floating-star learn-star-one">
                             ✦
                         </span>
@@ -237,190 +433,136 @@ export default function LearningIndexPage()
                     </div>
                 </div>
             </section>
-
+   
             <section
                 className="container learn-content"
                 id="semua-materi"
             >
                 <div className="learn-section-heading reveal">
-                    <div>
-                        <div className="learn-section-eyebrow">
-                            <span>YOUR LEARNING PATH</span>
-                            <span className="learn-section-line" />
+                    <div className="learn-section-heading-copy">
+                        <span className="learn-section-accent" />
+
+                        <div>
+                            <h2>Materi Pembelajaran CCS</h2>
+
+                            <p>
+                                Pelajari setiap tahapan Carbon Capture and Storage,
+                                mulai dari pengenalan dasar hingga penerapannya
+                                dalam pengelolaan karbon.
+                            </p>
                         </div>
-
-                        <h2>Jelajahi Materi CCS</h2>
-
-                        <p>
-                            Mulai dari pengenalan hingga penerapan CCS.
-                            Setiap modul membawamu selangkah lebih dekat
-                            memahami teknologi pengelolaan karbon.
-                        </p>
-                    </div>
-
-                    <div className="learn-heading-counter">
-                        <span>AVAILABLE MODULES</span>
-                        <strong>
-                            {String(lessons.length).padStart(2, "0")}
-                        </strong>
                     </div>
                 </div>
 
-                <div className="learn-layout">
-                    <div className="learn-main">
-                        <div className="learn-main-toolbar reveal">
-                            <div className="learn-main-title">
-                                <span className="learn-main-overline">
-                                    THE KNOWLEDGE LIBRARY
-                                </span>
+                <div className="material-grid">
+                    {lessons.map((material, index) => {
+                        const totalSlides =
+                            getLessonSlides(material).length;
 
-                                <h3>Materi Pembelajaran</h3>
-                            </div>
+                        const completed = Math.min(
+                            progress[material.slug] ?? 0,
+                            totalSlides,
+                        );
 
-                            <div className="learn-main-view">
-                                <span className="learn-view-indicator" />
-                                <span>Semua modul tersedia</span>
-                            </div>
-                        </div>
+                        const isCompleted =
+                            totalSlides > 0 && completed >= totalSlides;
 
-                        <div className="material-grid">
-                            {lessons.map((material, index) => {
-                                const completed = Math.min(
-                                    progress[material.slug] ?? 0,
-                                    material.slides.length,
-                                );
+                        const percentage =
+                            totalSlides > 0
+                                ? Math.round((completed / totalSlides) * 100)
+                                : 0;
 
-                                const isCompleted =
-                                    completed >= material.slides.length;
-
-                                const percentage =
-                                    material.slides.length > 0
-                                        ? Math.round(
-                                            (completed /
-                                                material.slides.length) *
-                                                100,
-                                        )
-                                        : 0;
-
-                                return (
-                                    <article
-                                        className={`material-card reveal${
-                                            isCompleted
-                                                ? " is-completed"
-                                                : ""
-                                        }`}
-                                        id={`material-${material.number}`}
-                                        key={material.slug}
-                                        style={{
-                                            transitionDelay: `${(index % 3) * 110}ms`,
-                                        }}
-                                    >
-                                        <div className="material-card-art">
-                                            <div className="material-art-grid" />
-
-                                            <span className="material-card-number">
-                                                {String(index + 1).padStart(2, "0")}
-                                            </span>
-
-                                            <span className="material-card-art-tag">
-                                                CCS MODULE
-                                            </span>
-
+                        return (
+                            <article
+                                className={`material-card reveal${
+                                    isCompleted
+                                        ? " is-completed"
+                                        : ""
+                                }`}
+                                id={`material-${material.number}`}
+                                key={material.slug}
+                                style={{
+                                    transitionDelay: `${(index % 3) * 110}ms`,
+                                }}
+                            >
+                                <div
+                                    className={
+                                        material.coverFileSlug
+                                            ? "material-card-art is-cover-uploaded"
+                                            : "material-card-art"
+                                    }
+                                >
+                                    {!material.coverFileSlug && (
+                                        <div className="material-art-grid" />
+                                    )}
+                                        {material.coverFileSlug ? (
+                                            <img
+                                                className="material-card-image is-cover-upload"
+                                                src={`/api/resources/${encodeURIComponent(material.coverFileSlug)}?inline=1`}
+                                                alt={`Cover ${toCcsLabel(material.title)}`}
+                                            />
+                                        ) : (
                                             <Image
                                                 src={
-                                                    materialIllustrations[
-                                                        material.slug
-                                                    ] ?? DEFAULT_MATERIAL_IMAGE
+                                                    materialIllustrations[material.slug]
+                                                    ?? DEFAULT_MATERIAL_IMAGE
                                                 }
-                                                alt={`Ilustrasi ${toCcsLabel(
-                                                    material.title,
-                                                )}`}
+                                                alt={`Ilustrasi ${toCcsLabel(material.title)}`}
                                                 width={640}
                                                 height={360}
-                                                className="material-card-image"
+                                                className="material-card-image is-cover-upload"
                                             />
+                                        )}
+                                </div>
 
-                                            <div className="material-art-bottom">
-                                                <span>
-                                                    {String(
-                                                        material.slides.length,
-                                                    ).padStart(2, "0")}{" "}
-                                                    SLIDES
-                                                </span>
-                                            </div>
+                                <div className="material-card-content">
+                                    <h3>
+                                        {toCcsLabel(material.title)}
+                                    </h3>
+
+                                    <p className="material-description">
+                                        {toCcsLabel(material.description)}
+                                    </p>
+
+                                    <div className="material-progress-area">
+                                        <div className="material-progress-info">
+                                            <span>Progress pembelajaran</span>
+
+                                            <strong>{percentage}%</strong>
                                         </div>
 
-                                        <div className="material-card-content">
-                                            <div className="material-card-meta">
-                                                <span className="material-category">
-                                                    MODULE{" "}
-                                                    {String(
-                                                        material.number,
-                                                    ).padStart(2, "0")}
-                                                </span>
-                                            </div>
-
-                                            <h3>
-                                                {toCcsLabel(material.title)}
-                                            </h3>
-
-                                            <p className="material-description">
-                                                {toCcsLabel(
-                                                    material.description,
-                                                )}
-                                            </p>
-
-                                            <div className="material-progress-area">
-                                                <div className="material-progress-info">
-                                                    <span>Progress modul</span>
-                                                    <strong>
-                                                        {percentage}%
-                                                    </strong>
-                                                </div>
-
-                                                <div className="material-progress-track">
-                                                    <span
-                                                        style={{
-                                                            width: `${percentage}%`,
-                                                        }}
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            <Link
-                                                href={`/belajar-ccus/${material.slug}`}
-                                                className="material-button"
-                                            >
-                                                <span>
-                                                    {isCompleted
-                                                        ? "Pelajari Kembali"
-                                                        : percentage > 0
-                                                            ? "Lanjutkan Belajar"
-                                                            : "Mulai Belajar"}
-                                                </span>
-
-                                                <span className="material-button-arrow">
-                                                    →
-                                                </span>
-                                            </Link>
+                                        <div className="material-progress-track">
+                                            <span
+                                                style={{
+                                                    width: `${percentage}%`,
+                                                }}
+                                            />
                                         </div>
-                                    </article>
-                                );
-                            })}
-                        </div>
+                                    </div>
 
-                        <div className="learn-gallery-footer reveal">
-                            <span className="learn-gallery-footer-mark">
-                                CCUS EDU
-                            </span>
+                                    <Link
+                                        href={`/belajar-ccus/${material.slug}`}
+                                        className="material-button"
+                                    >
+                                        <span>
+                                            {isCompleted
+                                                ? "Pelajari Kembali"
+                                                : percentage > 0
+                                                    ? "Lanjutkan Belajar"
+                                                    : "Mulai Belajar"}
+                                        </span>
 
-                            <span>
-                                Keep exploring. Keep learning.
-                            </span>
-
-                            <span className="learn-gallery-footer-line" />
-                        </div>
-                    </div>
+                                        <span
+                                            className="material-button-arrow"
+                                            aria-hidden="true"
+                                        >
+                                            →
+                                        </span>
+                                    </Link>
+                                </div>
+                            </article>
+                        );
+                    })}
                 </div>
             </section>
         </main>

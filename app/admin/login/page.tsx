@@ -1,5 +1,5 @@
-import AdminSetupMessage from "@/components/admin-setup-message";
-import { isAdminConfigured } from "@/lib/server/admin-auth";
+import AdminSetupMessage from "@/components/admin/admin-setup-message";
+import { isAdminConfigured } from "@/lib/server/admin/auth";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import AdminLoginForm from "./login-form";

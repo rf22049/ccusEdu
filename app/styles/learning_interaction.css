@@ -1,0 +1,864 @@
+
+/* =========================================================
+   LEARNING SPACE INTERACTION
+   CCUS EDU — STUDENT PLAYER
+========================================================= */
+
+.ccus-interaction
+{
+    display: grid;
+    min-width: 0;
+    gap: 18px;
+    border: 1px solid #dceaf2;
+    border-radius: 20px;
+    padding: clamp(16px, 3vw, 26px);
+    color: #25465a;
+    background: linear-gradient(145deg, #ffffff, #f5fafd);
+    box-shadow: 0 8px 24px rgba(7, 59, 101, .045);
+}
+
+.ccus-interaction-header
+{
+    display: grid;
+    gap: 7px;
+}
+
+.ccus-interaction-header > span
+{
+    color: #1685c5;
+    font: 900 8px/1.4 "Manrope", sans-serif;
+    letter-spacing: .13em;
+}
+
+.ccus-interaction-header h3
+{
+    margin: 0;
+    color: #073b65;
+    font: 900 clamp(18px, 2.5vw, 25px)/1.25 "Manrope", sans-serif;
+}
+
+.ccus-interaction-header p
+{
+    margin: 0;
+    color: #718594;
+    font-size: 11px;
+    line-height: 1.75;
+}
+
+
+/* =========================================================
+   SVG SCENES
+========================================================= */
+
+.ccus-interaction-scene
+{
+    display: block;
+    width: 100%;
+    max-height: 240px;
+    overflow: hidden;
+    border: 1px solid #d9eaf1;
+    border-radius: 15px;
+    background: #eaf5fa;
+}
+
+
+/* =========================================================
+   CLICK & EXPLORE
+========================================================= */
+
+.ccus-interaction-items,
+.ccus-interaction-options
+{
+    display: grid;
+    min-width: 0;
+    gap: 9px;
+}
+
+.ccus-interaction-choice,
+.ccus-interaction-option
+{
+    display: flex;
+    min-width: 0;
+    width: 100%;
+    align-items: center;
+    gap: 11px;
+    border: 1px solid #dce8ef;
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: #31566d;
+    background: #ffffff;
+    text-align: left;
+    font: 700 10px/1.55 "Manrope", sans-serif;
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.ccus-interaction-choice:hover,
+.ccus-interaction-option:hover:not(:disabled)
+{
+    transform: translateY(-1px);
+    border-color: #1685c5;
+    background: #f1f8fc;
+}
+
+.ccus-interaction-choice.is-selected,
+.ccus-interaction-option.is-selected
+{
+    border-color: #1685c5;
+    background: #eaf6fb;
+}
+
+.ccus-interaction-choice-index,
+.ccus-interaction-option > span
+{
+    display: grid;
+    width: 27px;
+    height: 27px;
+    flex: 0 0 27px;
+    place-items: center;
+    border-radius: 8px;
+    color: #1685c5;
+    background: #eaf5fa;
+    font: 900 9px/1 "Manrope", sans-serif;
+}
+
+
+/* =========================================================
+   IMAGE HOTSPOT
+========================================================= */
+
+.ccus-interaction-hotspot-list
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ccus-hotspot-scene
+{
+    position: relative;
+    min-width: 0;
+}
+
+.ccus-hotspot-scene .ccus-interaction-scene
+{
+    max-height: none;
+}
+
+.ccus-hotspot-pin
+{
+    position: absolute;
+    display: grid;
+    width: 29px;
+    height: 29px;
+    place-items: center;
+    transform: translate(-50%, -50%);
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    color: #073b65;
+    background: #b8e64a;
+    box-shadow: 0 2px 9px rgba(7, 59, 101, .25);
+    font: 900 10px/1 "Manrope", sans-serif;
+    cursor: pointer;
+}
+
+.ccus-hotspot-pin.is-active
+{
+    color: #ffffff;
+    background: #1685c5;
+}
+
+
+/* =========================================================
+   FEEDBACK
+========================================================= */
+
+.ccus-interaction-feedback
+{
+    display: grid;
+    gap: 5px;
+    border: 1px solid #d9e8ef;
+    border-left: 4px solid #1685c5;
+    border-radius: 11px;
+    padding: 12px 14px;
+    color: #496b7e;
+    background: #f3f9fc;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.ccus-interaction-feedback strong
+{
+    color: #174c6a;
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.ccus-interaction-feedback p
+{
+    margin: 0;
+}
+
+.ccus-interaction-feedback small
+{
+    color: #718594;
+}
+
+.ccus-interaction-feedback.is-success
+{
+    border-color: #d4eade;
+    border-left-color: #25a66a;
+    color: #42745a;
+    background: #f0f8f3;
+}
+
+.ccus-interaction-feedback.is-error
+{
+    border-color: #f0dfd7;
+    border-left-color: #c47b48;
+    color: #8d694f;
+    background: #fff8f2;
+}
+
+.ccus-interaction-feedback.is-low
+{
+    border-left-color: #1685c5;
+}
+
+.ccus-interaction-feedback.is-medium
+{
+    border-left-color: #d29a3c;
+}
+
+.ccus-interaction-feedback.is-high
+{
+    border-left-color: #25a66a;
+}
+
+
+/* =========================================================
+   SLIDER SIMULATION
+========================================================= */
+
+.ccus-interaction-slider
+{
+    display: grid;
+    gap: 13px;
+    border: 1px solid #d8e9f0;
+    border-radius: 14px;
+    padding: 15px;
+    background: #f0f8fc;
+}
+
+.ccus-interaction-slider label
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #526e80;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.ccus-interaction-slider label strong
+{
+    color: #073b65;
+    font: 900 18px/1.2 "Manrope", sans-serif;
+}
+
+.ccus-interaction-slider input[type="range"]
+{
+    width: 100%;
+    accent-color: #25a66a;
+    cursor: pointer;
+}
+
+.ccus-slider-scale
+{
+    display: flex;
+    justify-content: space-between;
+    color: #8498a5;
+    font-size: 9px;
+}
+
+
+/* =========================================================
+   DRAG AND DROP
+========================================================= */
+
+.ccus-interaction-drag-layout
+{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+}
+
+.ccus-interaction-drag-items
+{
+    display: grid;
+    align-content: start;
+    gap: 8px;
+}
+
+.ccus-drag-item
+{
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    border: 1px solid #dce8ef;
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #31566d;
+    background: #ffffff;
+    text-align: left;
+    font: 800 10px/1.4 "Manrope", sans-serif;
+    cursor: grab;
+}
+
+.ccus-drag-item small
+{
+    color: #8a9ca7;
+    font-size: 8px;
+    font-weight: 600;
+}
+
+.ccus-drag-item:disabled
+{
+    border-color: #cfe6d8;
+    color: #287b55;
+    background: #f0f8f3;
+    cursor: default;
+}
+
+.ccus-drag-item.is-dragging
+{
+    opacity: .5;
+}
+
+.ccus-drop-target
+{
+    display: grid;
+    min-height: 130px;
+    align-content: center;
+    justify-items: center;
+    gap: 9px;
+    border: 2px dashed #8bc4a7;
+    border-radius: 14px;
+    padding: 14px;
+    color: #287b55;
+    background: #f0f8f3;
+    text-align: center;
+}
+
+.ccus-drop-target strong
+{
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.ccus-drop-target > span
+{
+    color: #718594;
+    font-size: 9px;
+}
+
+.ccus-drop-target-items
+{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+.ccus-drop-target-items span
+{
+    border-radius: 999px;
+    padding: 5px 8px;
+    color: #287b55;
+    background: #dff1e5;
+    font-size: 8px;
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   SEQUENCE BUILDER
+========================================================= */
+
+.ccus-interaction-sequence
+{
+    display: grid;
+    gap: 8px;
+}
+
+.ccus-sequence-item
+{
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #dce8ef;
+    border-radius: 11px;
+    padding: 10px 11px;
+    background: #ffffff;
+}
+
+.ccus-sequence-number
+{
+    display: grid;
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+    place-items: center;
+    border-radius: 8px;
+    color: #ffffff;
+    background: #073b65;
+    font: 900 9px/1 "Manrope", sans-serif;
+}
+
+.ccus-sequence-copy
+{
+    display: grid;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 3px;
+}
+
+.ccus-sequence-copy strong
+{
+    color: #31566d;
+    font-size: 10px;
+}
+
+.ccus-sequence-copy small
+{
+    color: #8195a2;
+    font-size: 8px;
+    line-height: 1.5;
+}
+
+.ccus-sequence-controls
+{
+    display: flex;
+    flex: 0 0 auto;
+    gap: 4px;
+}
+
+.ccus-sequence-controls button
+{
+    display: grid;
+    width: 27px;
+    height: 27px;
+    place-items: center;
+    border: 1px solid #dce8ef;
+    border-radius: 7px;
+    color: #1685c5;
+    background: #f5fafc;
+    cursor: pointer;
+}
+
+.ccus-sequence-controls button:disabled
+{
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   SHARED ACTION BUTTONS
+========================================================= */
+
+.ccus-interaction-actions
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ccus-interaction-primary,
+.ccus-interaction-secondary
+{
+    display: inline-flex;
+    min-height: 37px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    padding: 9px 13px;
+    font: 800 9px/1.2 "Manrope", sans-serif;
+    cursor: pointer;
+}
+
+.ccus-interaction-primary
+{
+    border: 1px solid #a5d53d;
+    color: #073b65;
+    background: #b8e64a;
+}
+
+.ccus-interaction-primary:hover:not(:disabled)
+{
+    background: #a9d83b;
+}
+
+.ccus-interaction-secondary
+{
+    border: 1px solid #dce8ef;
+    color: #567284;
+    background: #ffffff;
+}
+
+.ccus-interaction-primary:disabled,
+.ccus-interaction-secondary:disabled
+{
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   MULTIPLE CHOICE & QUIZ
+========================================================= */
+
+.ccus-interaction-question
+{
+    color: #31566d;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.7;
+}
+
+.ccus-interaction-option > span
+{
+    text-align: center;
+}
+
+.ccus-interaction-option:disabled
+{
+    cursor: default;
+    opacity: .75;
+}
+
+
+/* =========================================================
+   SCENARIO & COMPARE
+========================================================= */
+
+.ccus-interaction-comparison-prompt
+{
+    margin: 0;
+    color: #526e80;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.ccus-interaction-compare
+{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+}
+
+.ccus-compare-card
+{
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 9px;
+    border: 1px solid #dce8ef;
+    border-radius: 13px;
+    padding: 14px;
+    background: #ffffff;
+}
+
+.ccus-compare-card > span
+{
+    color: #1685c5;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.ccus-compare-card > strong
+{
+    color: #174662;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.ccus-compare-card > p
+{
+    margin: 0;
+    color: #718594;
+    font-size: 9px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   PROCESS ANIMATION
+========================================================= */
+
+.ccus-interaction-process
+{
+    display: grid;
+    gap: 13px;
+    border: 1px solid #d8e9f0;
+    border-radius: 14px;
+    padding: 15px;
+    background: #f0f8fc;
+}
+
+.ccus-process-track
+{
+    display: flex;
+    gap: 6px;
+}
+
+.ccus-process-track span
+{
+    height: 8px;
+    flex: 1 1 0;
+    border-radius: 999px;
+    background: #d7e6ed;
+}
+
+.ccus-process-track span.is-complete
+{
+    background: #25a66a;
+}
+
+.ccus-process-current
+{
+    display: grid;
+    gap: 5px;
+}
+
+.ccus-process-current > span
+{
+    color: #1685c5;
+    font: 900 8px/1.3 "Manrope", sans-serif;
+    letter-spacing: .1em;
+}
+
+.ccus-process-current strong
+{
+    color: #174662;
+    font: 900 15px/1.3 "Manrope", sans-serif;
+}
+
+.ccus-process-current p,
+.ccus-interaction-process > p
+{
+    margin: 0;
+    color: #718594;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   EMPTY STATE AND RETRY ACTION
+========================================================= */
+
+.ccus-interaction-text-button
+{
+    width: fit-content;
+    border: 0;
+    padding: 3px 0;
+    color: #1685c5;
+    background: transparent;
+    font: 800 9px/1.3 "Manrope", sans-serif;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.ccus-interaction-empty
+{
+    display: grid;
+    min-height: 90px;
+    place-items: center;
+    border: 1px dashed #c8dce6;
+    border-radius: 12px;
+    padding: 15px;
+    color: #8297a4;
+    background: #f7fbfd;
+    text-align: center;
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+html[data-theme="dark"] .ccus-interaction
+{
+    border-color: #36586b;
+    color: #d0e2ec;
+    background: linear-gradient(145deg, #173747, #142f43);
+}
+
+html[data-theme="dark"] .ccus-interaction-header h3,
+html[data-theme="dark"] .ccus-process-current strong
+{
+    color: #e0edf5;
+}
+
+html[data-theme="dark"] .ccus-interaction-header p,
+html[data-theme="dark"] .ccus-process-current p,
+html[data-theme="dark"] .ccus-interaction-process > p
+{
+    color: #a6bdcc;
+}
+
+html[data-theme="dark"] .ccus-interaction-choice,
+html[data-theme="dark"] .ccus-interaction-option,
+html[data-theme="dark"] .ccus-sequence-item,
+html[data-theme="dark"] .ccus-compare-card
+{
+    border-color: #36586b;
+    color: #d0e2ec;
+    background: #1b4054;
+}
+
+html[data-theme="dark"] .ccus-interaction-choice:hover,
+html[data-theme="dark"] .ccus-interaction-option:hover:not(:disabled),
+html[data-theme="dark"] .ccus-interaction-choice.is-selected,
+html[data-theme="dark"] .ccus-interaction-option.is-selected
+{
+    border-color: #4b91b5;
+    background: #214e67;
+}
+
+html[data-theme="dark"] .ccus-interaction-choice-index,
+html[data-theme="dark"] .ccus-interaction-option > span
+{
+    color: #a5dff8;
+    background: #254d63;
+}
+
+html[data-theme="dark"] .ccus-interaction-feedback
+{
+    border-color: #36586b;
+    color: #c1d6e0;
+    background: #1a4054;
+}
+
+html[data-theme="dark"] .ccus-interaction-feedback strong
+{
+    color: #e0edf5;
+}
+
+html[data-theme="dark"] .ccus-interaction-feedback.is-success
+{
+    border-color: #3e7053;
+    color: #b5dfc2;
+    background: #203f30;
+}
+
+html[data-theme="dark"] .ccus-interaction-feedback.is-error
+{
+    border-color: #765747;
+    color: #e1bfa5;
+    background: #3c302d;
+}
+
+html[data-theme="dark"] .ccus-interaction-slider,
+html[data-theme="dark"] .ccus-interaction-process
+{
+    border-color: #36586b;
+    background: #1a4054;
+}
+
+html[data-theme="dark"] .ccus-interaction-slider label,
+html[data-theme="dark"] .ccus-interaction-question,
+html[data-theme="dark"] .ccus-interaction-comparison-prompt
+{
+    color: #c1d6e0;
+}
+
+html[data-theme="dark"] .ccus-interaction-slider label strong
+{
+    color: #e0edf5;
+}
+
+html[data-theme="dark"] .ccus-drop-target
+{
+    border-color: #4c8b67;
+    color: #b8e4c6;
+    background: #203f30;
+}
+
+html[data-theme="dark"] .ccus-drop-target > span,
+html[data-theme="dark"] .ccus-sequence-copy small,
+html[data-theme="dark"] .ccus-compare-card > p
+{
+    color: #a6bdcc;
+}
+
+html[data-theme="dark"] .ccus-sequence-number
+{
+    color: #073b65;
+    background: #b8e64a;
+}
+
+html[data-theme="dark"] .ccus-sequence-controls button,
+html[data-theme="dark"] .ccus-interaction-secondary
+{
+    border-color: #426174;
+    color: #bde2f3;
+    background: #21465b;
+}
+
+html[data-theme="dark"] .ccus-compare-card > strong
+{
+    color: #e0edf5;
+}
+
+html[data-theme="dark"] .ccus-process-track span
+{
+    background: #36586b;
+}
+
+html[data-theme="dark"] .ccus-process-track span.is-complete
+{
+    background: #25a66a;
+}
+
+html[data-theme="dark"] .ccus-interaction-empty
+{
+    border-color: #42687d;
+    color: #b0c9d6;
+    background: #193b4e;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 560px)
+{
+    .ccus-interaction-drag-layout,
+    .ccus-interaction-compare
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .ccus-interaction
+    {
+        gap: 14px;
+        border-radius: 15px;
+        padding: 14px;
+    }
+
+    .ccus-interaction-choice,
+    .ccus-interaction-option
+    {
+        padding: 10px;
+    }
+}

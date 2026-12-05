@@ -2,7 +2,7 @@ import {
   clearAdminSessionCookie,
   deleteAdminSession,
   getAdminSessionToken,
-} from "@/lib/server/admin-auth";
+} from "@/lib/server/admin/auth";
 import { ensureDatabase } from "@/lib/server/database";
 import { serviceUnavailable } from "@/lib/server/api";
 import { isSameOriginRequest } from "@/lib/server/http";

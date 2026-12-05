@@ -76,7 +76,7 @@ export default function Quiz() {
           <div className="quiz-heading-copy">
             <span className="quiz-kicker">BELAJAR SAMBIL BERMAIN</span>
             <h1>Uji Pemahaman</h1>
-            <h2>Seberapa Paham Kamu tentang CCUS?</h2>
+            <h2>Seberapa Paham Kamu tentang CCS?</h2>
             <p>Kerjakan soal pilihan ganda dan lihat sejauh mana pemahamanmu.</p>
           </div>
           
@@ -239,8 +239,8 @@ export default function Quiz() {
                 <h2 id="quiz-results-title">{mode === "evaluation" && score < 80 ? "Terus Belajar!" : mode === "evaluation" ? "Bagus!" : "Latihan Selesai!"}</h2>
                 <p>{mode === "evaluation"
                   ? score >= 80
-                    ? "Kamu sudah memahami konsep dasar CCUS dengan baik. Terus pelajari materi lainnya untuk memperdalam pemahamanmu."
-                    : "Tetap semangat! Pelajari kembali materi CCUS, lalu coba lagi untuk melihat perkembanganmu."
+                    ? "Kamu sudah memahami konsep dasar CCS dengan baik. Terus pelajari materi lainnya untuk memperdalam pemahamanmu."
+                    : "Tetap semangat! Pelajari kembali materi CCS, lalu coba lagi untuk melihat perkembanganmu."
                   : "Kamu sudah menyelesaikan latihan. Pelajari pembahasan untuk memahami setiap jawaban."}</p>
                 <div className="quiz-result-actions">
                   <button className="quiz-button quiz-button-primary" type="button" aria-expanded={showReview} aria-controls="quiz-review-list" onClick={() => setShowReview((visible) => !visible)}>

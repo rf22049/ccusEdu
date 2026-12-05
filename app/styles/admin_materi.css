@@ -1,0 +1,4874 @@
+
+/* =========================================================
+   ADMIN MATERI
+   CCS EDU — LEARNING CONTENT MANAGEMENT
+========================================================= */
+
+
+/* =========================================================
+   PAGE & BACKGROUND
+========================================================= */
+
+.admin-page.admin-materi-page
+{
+    position: relative;
+    isolation: isolate;
+
+    min-height: 100vh;
+
+    margin-top: -90px;
+
+    padding: 128px 0 80px;
+
+    color: #173b55;
+
+    background: #f1f6fa;
+}
+
+.admin-materi-page *,
+.admin-materi-page *::before,
+.admin-materi-page *::after
+{
+    box-sizing: border-box;
+}
+
+.admin-materi-shell
+{
+    max-width: 1400px;
+}
+
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.admin-materi-hero
+{
+    position: relative;
+    overflow: hidden;
+
+    padding: 22px 26px;
+
+    border: 1px solid #0b527d;
+    border-radius: 24px;
+
+    padding: 28px 30px;
+
+    color: #ffffff;
+
+    background:
+        radial-gradient(
+            circle at 90% 5%,
+            rgba(22, 133, 197, .42),
+            transparent 35%
+        ),
+        linear-gradient(
+            125deg,
+            #073b65 0%,
+            #07517c 58%,
+            #0b6590 100%
+        );
+
+    box-shadow: 0 18px 42px rgba(7, 59, 101, .15);
+}
+
+.admin-materi-hero::after
+{
+    position: absolute;
+
+    right: -110px;
+    bottom: -190px;
+
+    width: 420px;
+    height: 420px;
+
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 50%;
+
+    content: "";
+
+    pointer-events: none;
+}
+
+.admin-materi-hero-main
+{
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 22px;
+}
+
+.admin-materi-hero-copy
+{
+    min-width: 0;
+    max-width: 660px;
+}
+
+.admin-materi-eyebrow
+{
+    display: inline-flex;
+    align-items: center;
+
+    color: #8dd9f7;
+
+    font: 800 10px/1.4 "Manrope", sans-serif;
+
+    letter-spacing: .14em;
+}
+
+.admin-materi-hero-copy h1
+{
+    margin: 8px 0 9px;
+
+    color: #ffffff;
+
+    font: 800 clamp(29px, 3.5vw, 43px)/1.1 "Manrope", sans-serif;
+
+    letter-spacing: -.045em;
+}
+
+.admin-materi-hero-copy > p
+{
+    max-width: 580px;
+
+    margin: 0;
+
+    color: #c6e2f1;
+
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.admin-materi-admin-label
+{
+    display: inline-flex;
+    align-items: center;
+
+    margin-top: 19px;
+
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 999px;
+
+    padding: 7px 11px;
+
+    color: #c7e1ef;
+    background: rgba(255, 255, 255, .08);
+
+    font: 750 9px/1.3 "Manrope", sans-serif;
+
+    letter-spacing: .08em;
+}
+
+.admin-materi-hero-actions
+{
+    display: flex;
+
+    flex: 0 0 auto;
+
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.admin-materi-add-button
+{
+    display: inline-flex;
+
+    min-height: 43px;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    border: 1px solid #c7ef63;
+    border-radius: 11px;
+
+    padding: 10px 14px;
+
+    color: #ffffff;
+    background: #b8e64a;
+
+    box-shadow: 0 7px 18px rgba(184, 230, 74, .16);
+
+    font: 800 12px/1.2 "Manrope", sans-serif;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition:
+        transform .18s ease,
+        border-color .18s ease,
+        background .18s ease,
+        box-shadow .18s ease;
+}
+
+.admin-materi-add-button:hover
+{
+    transform: translateY(-1px);
+
+    border-color: #d5f58a;
+
+    background: #c8f16a;
+
+    box-shadow: 0 9px 21px rgba(184, 230, 74, .2);
+}
+
+.admin-materi-add-button > span
+{
+    font-size: 20px;
+    line-height: .8;
+}
+
+
+/* =========================================================
+   HERO STATISTIC
+========================================================= */
+.admin-materi-hero-stats
+{
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+
+    width: fit-content;
+    min-width: 205px;
+    min-height: 75px;
+
+    align-items: center;
+
+    gap: 13px;
+
+    margin-top: 18px;
+
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 14px;
+
+    padding: 13px 15px;
+
+    background: rgba(255, 255, 255, .085);
+
+    backdrop-filter: blur(10px);
+}
+
+.admin-materi-stat-icon
+{
+    display: grid;
+
+    width: 40px;
+    height: 40x;
+
+    flex: 0 0 40px;
+
+    place-items: center;
+
+    border: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 11px;
+
+    color: #ffffff;
+    background: rgba(255, 255, 255, .12);
+}
+
+.admin-materi-stat-icon svg
+{
+    width: 21px;
+    height: 21px;
+}
+
+.admin-materi-stat-copy
+{
+    display: grid;
+    gap: 4px;
+}
+
+.admin-materi-stat-copy small
+{
+    color: #c6e2f1;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.admin-materi-stat-copy strong
+{
+    color: #ffffff;
+
+    font: 800 23px/1 "Manrope", sans-serif;
+}
+
+
+/* =========================================================
+   MAIN LAYOUT
+========================================================= */
+
+.admin-materi-layout
+{
+    display: grid;
+
+    grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+
+    align-items: start;
+
+    gap: 19px;
+
+    margin-top: 26px;
+}
+
+.admin-materi-main
+{
+    display: grid;
+
+    min-width: 0;
+
+    align-content: start;
+
+    gap: 15px;
+}
+
+
+/* =========================================================
+   MATERIAL LIBRARY
+========================================================= */
+
+.admin-materi-library
+{
+    display: grid;
+
+    min-width: 0;
+
+    gap: 17px;
+
+    border: 1px solid #dce7ee;
+    border-radius: 18px;
+
+    padding: 19px;
+
+    background: #ffffff;
+
+    box-shadow: 0 8px 25px rgba(19, 67, 96, .045);
+}
+
+.admin-materi-library-heading
+{
+    display: flex;
+
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 12px;
+}
+
+.admin-materi-library-heading > div
+{
+    min-width: 0;
+}
+
+.admin-materi-library-heading > div > span
+{
+    color: #1685c5;
+
+    font: 800 9px/1.4 "Manrope", sans-serif;
+
+    letter-spacing: .12em;
+}
+
+.admin-materi-library-heading h2
+{
+    margin: 7px 0 5px;
+
+    color: #123f5e;
+
+    font: 800 19px/1.2 "Manrope", sans-serif;
+
+    letter-spacing: -.03em;
+}
+
+.admin-materi-library-heading p
+{
+    margin: 0;
+
+    color: #8093a1;
+
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.admin-materi-library-count
+{
+    display: grid;
+
+    min-width: 38px;
+    height: 38px;
+
+    flex: 0 0 38px;
+
+    place-items: center;
+
+    border: 1px solid #d8eaf3;
+    border-radius: 11px;
+
+    color: #12689b;
+    background: #eaf5fb;
+
+    font: 800 12px/1 "Manrope", sans-serif;
+}
+
+.admin-materi-library-caption
+{
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    border-bottom: 1px solid #edf2f5;
+
+    padding-bottom: 10px;
+
+    color: #91a2ad;
+
+    font: 800 8px/1.3 "Manrope", sans-serif;
+
+    letter-spacing: .1em;
+}
+
+.admin-materi-library-caption span:last-child
+{
+    font-weight: 650;
+
+    letter-spacing: 0;
+}
+
+.admin-materi-library-list
+{
+    display: grid;
+
+    gap: 8px;
+}
+
+.admin-materi-library-item
+{
+    display: grid;
+
+    width: 100%;
+    min-width: 0;
+
+    grid-template-columns: 38px minmax(0, 1fr) 15px;
+
+    align-items: center;
+
+    gap: 11px;
+
+    border: 1px solid transparent;
+    border-radius: 12px;
+
+    padding: 11px 9px;
+
+    color: #36556a;
+    background: transparent;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        border-color .18s ease,
+        background .18s ease,
+        transform .18s ease;
+}
+
+.admin-materi-library-item:hover
+{
+    transform: translateY(-1px);
+
+    border-color: #dce9ef;
+
+    background: #f7fafc;
+}
+
+.admin-materi-library-item.is-active
+{
+    border-color: #a9d5e9;
+
+    color: #174e70;
+
+    background: #edf7fc;
+
+    box-shadow: inset 3px 0 #1685c5;
+}
+
+.admin-materi-item-number
+{
+    display: grid;
+
+    width: 37px;
+    height: 39px;
+
+    place-items: center;
+
+    border: 1px solid #dbeaf1;
+    border-radius: 10px;
+
+    color: #397b9d;
+    background: #f1f8fb;
+
+    font: 800 10px/1 "Manrope", sans-serif;
+}
+
+.admin-materi-library-item.is-active .admin-materi-item-number
+{
+    border-color: #b9dfed;
+
+    color: #ffffff;
+    background: #1685c5;
+}
+
+.admin-materi-item-copy
+{
+    display: grid;
+
+    min-width: 0;
+
+    gap: 5px;
+}
+
+.admin-materi-item-copy strong
+{
+    overflow: hidden;
+
+    color: #24485f;
+
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.4;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-materi-item-copy small
+{
+    overflow: hidden;
+
+    color: #8b9ca7;
+
+    font-size: 9px;
+    line-height: 1.4;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-materi-item-chevron
+{
+    width: 15px;
+    height: 15px;
+
+    color: #a0b0ba;
+
+    transition:
+        transform .18s ease,
+        color .18s ease;
+}
+
+.admin-materi-library-item.is-active .admin-materi-item-chevron
+{
+    transform: translateX(2px);
+
+    color: #1685c5;
+}
+
+.admin-materi-library-empty
+{
+    display: grid;
+
+    gap: 6px;
+
+    border: 1px dashed #dce6ec;
+    border-radius: 11px;
+
+    padding: 24px 12px;
+
+    color: #6d8493;
+
+    text-align: center;
+
+    font-size: 11px;
+}
+
+.admin-materi-library-empty small
+{
+    color: #9aaab4;
+
+    font-size: 9px;
+}
+
+.admin-materi-library-footer
+{
+    border-top: 1px solid #edf1f4;
+
+    padding-top: 13px;
+
+    color: #a1afb8;
+
+    font: 800 8px/1.3 "Manrope", sans-serif;
+
+    letter-spacing: .12em;
+}
+
+
+/* =========================================================
+   ACTIVE MATERIAL HEADING
+========================================================= */
+
+.admin-materi-heading
+{
+    display: flex;
+
+    min-width: 0;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    border: 1px solid #dce7ee;
+    border-radius: 16px;
+
+    padding: 19px 21px;
+
+    background: #ffffff;
+
+    box-shadow: 0 7px 20px rgba(19, 67, 96, .035);
+}
+
+.admin-materi-heading-copy
+{
+    min-width: 0;
+}
+
+.admin-materi-heading-copy > span
+{
+    color: #2684ae;
+
+    font: 800 9px/1.4 "Manrope", sans-serif;
+
+    letter-spacing: .1em;
+}
+
+.admin-materi-heading-copy h2
+{
+    margin: 7px 0 5px;
+
+    color: #123f5e;
+
+    font: 800 22px/1.25 "Manrope", sans-serif;
+
+    letter-spacing: -.035em;
+
+    overflow-wrap: anywhere;
+}
+
+.admin-materi-heading-copy p
+{
+    margin: 0;
+
+    color: #8295a2;
+
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+.admin-materi-delete-button
+{
+    display: inline-flex;
+
+    min-height: 39px;
+
+    flex: 0 0 auto;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    border: 1px solid #f0d5d5;
+    border-radius: 10px;
+
+    padding: 9px 12px;
+
+    color: #b34b4b;
+    background: #fff5f4;
+
+    font: 800 10px/1.2 "Manrope", sans-serif;
+
+    cursor: pointer;
+
+    transition:
+        border-color .18s ease,
+        background .18s ease;
+}
+
+.admin-materi-delete-button svg
+{
+    width: 15px;
+    height: 15px;
+}
+
+.admin-materi-delete-button:hover
+{
+    border-color: #e4aaaa;
+
+    background: #ffebea;
+}
+
+
+/* =========================================================
+   EDITOR CARD
+========================================================= */
+.admin-materi-editor-card
+{
+    display: grid;
+
+    min-width: 0;
+
+    overflow: visible;
+
+    border: 1px solid #dce7ee;
+    border-radius: 18px;
+
+    background: #ffffff;
+
+    box-shadow: 0 8px 25px rgba(19, 67, 96, .045);
+}
+
+.admin-materi-editor-topline
+{
+    border-radius: 17px 17px 0 0;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    border-bottom: 1px solid #dce8ef;
+
+    padding: 17px 21px;
+
+    background: #f2f8fb;
+}
+
+.admin-materi-editor-number
+{
+    display: grid;
+
+    width: 35px;
+    height: 35px;
+
+    flex: 0 0 35px;
+
+    place-items: center;
+
+    border-radius: 10px;
+
+    color: #ffffff;
+    background: #073b65;
+
+    font: 800 10px/1 "Manrope", sans-serif;
+}
+
+.admin-materi-editor-topline > div
+{
+    display: grid;
+
+    gap: 4px;
+}
+
+.admin-materi-editor-topline strong
+{
+    color: #174662;
+
+    font: 800 12px/1.3 "Manrope", sans-serif;
+}
+
+.admin-materi-editor-topline small
+{
+    color: #8297a5;
+
+    font-size: 9px;
+}
+
+.admin-materi-editor-body
+{
+    display: grid;
+
+    min-width: 0;
+
+    gap: 22px;
+
+    padding: 22px;
+}
+
+
+/* =========================================================
+   EDITOR SECTIONS
+========================================================= */
+
+.admin-materi-section
+{
+    display: grid;
+
+    min-width: 0;
+
+    gap: 18px;
+}
+
+.admin-materi-section-heading
+{
+    display: flex;
+
+    min-width: 0;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+}
+
+.admin-materi-section-heading > div
+{
+    min-width: 0;
+}
+
+.admin-materi-section-heading > div > span
+{
+    color: #1685c5;
+
+    font: 800 8px/1.4 "Manrope", sans-serif;
+
+    letter-spacing: .12em;
+}
+
+.admin-materi-section-heading h3
+{
+    margin: 6px 0 4px;
+
+    color: #1685c5;
+
+    font: 800 16px/1.3 "Manrope", sans-serif;
+
+    letter-spacing: -.025em;
+}
+
+.admin-materi-section-heading p
+{
+    margin: 0;
+
+    color: #8699a5;
+
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+.admin-materi-slide-count
+{
+    flex: 0 0 auto;
+
+    border: 1px solid #d8eaf3;
+    border-radius: 8px;
+
+    padding: 7px 9px;
+
+    color: #267ba1;
+    background: #eff8fc;
+
+    font: 800 9px/1.2 "Manrope", sans-serif;
+}
+
+
+/* =========================================================
+   MATERIAL FORM
+========================================================= */
+
+.admin-materi-form-grid
+{
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 16px 14px;
+}
+
+.admin-materi-field
+{
+    display: grid;
+
+    min-width: 0;
+
+    align-content: start;
+
+    gap: 7px;
+}
+
+.admin-materi-field-full
+{
+    grid-column: 1 / -1;
+}
+
+.admin-materi-field > span
+{
+    color: #526e80;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.admin-materi-field > input,
+.admin-materi-field > textarea
+{
+    width: 100%;
+    min-width: 0;
+
+    min-height: 43px;
+
+    border: 1px solid #dce6ec;
+    border-radius: 10px;
+
+    outline: 0;
+
+    padding: 11px 12px;
+
+    color: #25475d;
+    background-color: #fbfdfe;
+
+    font: 500 11px/1.6 "Manrope", sans-serif;
+
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease,
+        background-color .18s ease;
+}
+
+.admin-materi-field > textarea
+{
+    min-height: 105px;
+
+    resize: vertical;
+}
+
+.admin-materi-field > input:focus,
+.admin-materi-field > textarea:focus
+{
+    border-color: #1685c5;
+
+    background-color: #ffffff;
+
+    box-shadow: 0 0 0 3px rgba(22, 133, 197, .1);
+}
+
+.admin-materi-field > input::placeholder,
+.admin-materi-field > textarea::placeholder
+{
+    color: #a3b1bb;
+}
+
+.admin-materi-field > input[readonly]
+{
+    color: #8296a4;
+
+    background: #f3f7f9;
+
+    cursor: default;
+}
+
+.admin-materi-field > small
+{
+    color: #96a5ae;
+
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+
+/* CUSTOM SELECT */
+
+.admin-materi-select
+{
+    width: 100%;
+    min-width: 0;
+}
+
+.admin-materi-select .site-select-trigger
+{
+    width: 100%;
+
+    min-height: 43px;
+
+    border: 1px solid #dce6ec;
+    border-radius: 10px;
+
+    padding: 9px 12px;
+
+    color: #25475d;
+    background: #fbfdfe;
+
+    box-shadow: none;
+}
+
+.admin-materi-select .site-select-trigger:hover
+{
+    border-color: #a8cadc;
+
+    background: #ffffff;
+}
+
+.admin-materi-select .site-select-trigger strong
+{
+    color: #25475d;
+
+    font-size: 11px;
+}
+
+.admin-materi-select .site-select-menu
+{
+    z-index: 50;
+}
+
+
+/* =========================================================
+   SLIDE NAVIGATION
+========================================================= */
+
+.admin-materi-slide-section
+{
+    border-top: 1px solid #e9eff3;
+
+    padding-top: 21px;
+}
+
+.admin-materi-slide-navigation
+{
+    display: grid;
+
+    min-width: 0;
+
+    gap: 11px;
+}
+
+.admin-materi-slide-tabs
+{
+    display: flex;
+
+    min-width: 0;
+
+    align-items: stretch;
+
+    gap: 8px;
+
+    overflow-x: auto;
+
+    padding: 2px 2px 9px;
+
+    scrollbar-width: thin;
+    scrollbar-color: #cbdde7 transparent;
+}
+
+.admin-materi-slide-tab
+{
+    display: flex;
+
+    min-width: 145px;
+    min-height: 58px;
+
+    flex: 0 0 auto;
+
+    align-items: center;
+
+    gap: 10px;
+
+    border: 1px solid #dce7ee;
+    border-radius: 11px;
+
+    padding: 9px 11px;
+
+    color: #617887;
+    background: #ffffff;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        border-color .18s ease,
+        background .18s ease,
+        box-shadow .18s ease;
+}
+
+.admin-materi-slide-tab:hover
+{
+    border-color: #a8cadc;
+
+    background: #f6fbfd;
+}
+
+.admin-materi-slide-tab.is-active
+{
+    border-color: #5c9dba;
+
+    color: #124a6b;
+    background: #eaf5fa;
+
+    box-shadow:
+        inset 0 0 0 1px rgba(22, 133, 197, .08),
+        0 3px 10px rgba(22, 133, 197, .05);
+}
+
+.admin-materi-slide-tab-number
+{
+    display: grid;
+
+    width: 32px;
+    height: 32px;
+
+    flex: 0 0 32px;
+
+    place-items: center;
+
+    border: 1px solid #e0eaf0;
+    border-radius: 9px;
+
+    color: #6e8796;
+    background: #f5f8fa;
+
+    font: 800 9px/1 "Manrope", sans-serif;
+}
+
+.admin-materi-slide-tab.is-active .admin-materi-slide-tab-number
+{
+    border-color: #1685c5;
+
+    color: #ffffff;
+    background: #1685c5;
+}
+
+.admin-materi-slide-tab-copy
+{
+    display: grid;
+
+    min-width: 0;
+
+    gap: 4px;
+}
+
+.admin-materi-slide-tab-copy strong
+{
+    color: inherit;
+
+    font: 800 10px/1.3 "Manrope", sans-serif;
+}
+
+.admin-materi-slide-tab-copy small
+{
+    max-width: 140px;
+
+    overflow: hidden;
+
+    color: #8a9eaa;
+
+    font-size: 8px;
+    line-height: 1.3;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-materi-add-slide-button
+{
+    display: inline-flex;
+
+    min-height: 39px;
+
+    width: fit-content;
+    max-width: 100%;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    border: 1px dashed #a9cbdc;
+    border-radius: 9px;
+
+    padding: 9px 12px;
+
+    color: #24799e;
+    background: #f4fafe;
+
+    font: 800 10px/1.2 "Manrope", sans-serif;
+
+    cursor: pointer;
+
+    transition:
+        border-color .18s ease,
+        background .18s ease;
+}
+
+.admin-materi-add-slide-button:hover
+{
+    border-color: #1685c5;
+
+    background: #eaf5fb;
+}
+
+.admin-materi-add-slide-button > span
+{
+    font-size: 16px;
+    line-height: .8;
+}
+
+/* =========================================================
+   MATERIAL PUBLICATION STATUS
+========================================================= */
+
+.admin-materi-status
+{
+    display: inline-flex;
+
+    width: fit-content;
+
+    align-items: center;
+
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    padding: 4px 7px;
+
+    font: 800 8px/1.2 "Manrope", sans-serif;
+
+    letter-spacing: .04em;
+}
+
+.admin-materi-status.is-draft
+{
+    border-color: #f0dfbd;
+
+    color: #a77526;
+    background: #fff8e9;
+}
+
+.admin-materi-status.is-published
+{
+    border-color: #cce9d7;
+
+    color: #278657;
+    background: #eff9f2;
+}
+
+html[data-theme="dark"] .admin-materi-status.is-draft
+{
+    border-color: #765e35;
+
+    color: #f2d091;
+    background: #423923;
+}
+
+html[data-theme="dark"] .admin-materi-status.is-published
+{
+    border-color: #3b7050;
+
+    color: #a8e2bb;
+    background: #203f30;
+}
+
+/* =========================================================
+   SLIDE EDITOR
+========================================================= */
+
+.admin-materi-slide-editor
+{
+    display: grid;
+
+    min-width: 0;
+
+    gap: 19px;
+
+    border: 1px solid #dce8ef;
+    border-radius: 15px;
+
+    padding: 19px;
+
+    background: #f8fbfd;
+}
+
+.admin-materi-active-slide-number
+{
+    flex: 0 0 auto;
+
+    border: 1px solid #cde3ee;
+    border-radius: 8px;
+
+    padding: 7px 9px;
+
+    color: #24799e;
+    background: #eaf5fb;
+
+    font: 800 8px/1.2 "Manrope", sans-serif;
+
+    letter-spacing: .08em;
+}
+
+.admin-materi-slide-fields
+{
+    display: grid;
+
+    min-width: 0;
+
+    gap: 17px;
+}
+
+.admin-materi-slide-fields > .admin-materi-field
+{
+    min-width: 0;
+}
+
+
+/* =========================================================
+   TAKEAWAY
+========================================================= */
+
+.admin-materi-takeaway
+{
+    display: grid;
+
+    gap: 12px;
+
+    border: 1px solid #d5e9dc;
+    border-left: 4px solid #25a66a;
+
+    border-radius: 11px;
+
+    padding: 14px;
+
+    background: #f0f8f3;
+}
+
+.admin-materi-takeaway-heading
+{
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+}
+
+.admin-materi-takeaway-heading > span
+{
+    display: grid;
+
+    width: 34px;
+    height: 34px;
+
+    flex: 0 0 34px;
+
+    place-items: center;
+
+    border-radius: 9px;
+
+    color: #278657;
+    background: #e1f2e7;
+}
+
+.admin-materi-takeaway-heading > span svg
+{
+    width: 19px;
+    height: 19px;
+}
+
+.admin-materi-takeaway-heading > div
+{
+    display: grid;
+
+    gap: 4px;
+}
+
+.admin-materi-takeaway-heading strong
+{
+    color: #456b54;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.admin-materi-takeaway-heading small
+{
+    color: #8a9e91;
+
+    font-size: 9px;
+}
+
+.admin-materi-takeaway > input
+{
+    width: 100%;
+    min-width: 0;
+
+    min-height: 42px;
+
+    border: 1px solid #d4e5d9;
+    border-radius: 9px;
+
+    outline: 0;
+
+    padding: 10px 12px;
+
+    color: #2c4436;
+    background: #ffffff;
+
+    font: 500 11px/1.5 "Manrope", sans-serif;
+}
+
+.admin-materi-takeaway > input:focus
+{
+    border-color: #4c9a6c;
+
+    box-shadow: 0 0 0 3px rgba(37, 166, 106, .09);
+}
+
+
+/* =========================================================
+   MEDIA SECTION
+========================================================= */
+
+.admin-materi-media-section
+{
+    display: grid;
+
+    min-width: 0;
+
+    gap: 15px;
+
+    border-top: 1px solid #e4edf2;
+
+    padding-top: 19px;
+}
+
+.admin-materi-media-section-heading > div > span
+{
+    color: #1685c5;
+
+    font: 800 8px/1.4 "Manrope", sans-serif;
+
+    letter-spacing: .12em;
+}
+
+.admin-materi-media-section-heading h3
+{
+    margin: 6px 0 4px;
+
+    color: #174662;
+
+    font: 800 15px/1.3 "Manrope", sans-serif;
+}
+
+.admin-materi-media-section-heading p
+{
+    margin: 0;
+
+    color: #8699a5;
+
+    font-size: 9px;
+    line-height: 1.55;
+}
+
+.admin-materi-media-grid
+{
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    align-items: start;
+
+    gap: 13px;
+}
+
+.admin-materi-media-card
+{
+    display: grid;
+
+    min-width: 0;
+
+    align-content: start;
+
+    gap: 13px;
+
+    border: 1px solid #dce7ee;
+    border-radius: 13px;
+
+    padding: 14px;
+
+    background: #ffffff;
+}
+
+.admin-materi-media-card-heading
+{
+    display: flex;
+
+    min-width: 0;
+
+    align-items: center;
+
+    gap: 10px;
+}
+
+.admin-materi-media-number
+{
+    display: grid;
+
+    width: 32px;
+    height: 32px;
+
+    flex: 0 0 32px;
+
+    place-items: center;
+
+    border-radius: 9px;
+
+    color: #126b99;
+    background: #eaf5fb;
+
+    font: 800 9px/1 "Manrope", sans-serif;
+}
+
+.admin-materi-media-card-heading > div
+{
+    display: grid;
+
+    min-width: 0;
+
+    gap: 4px;
+}
+
+.admin-materi-media-card-heading strong
+{
+    color: #31546b;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.admin-materi-media-card-heading small
+{
+    color: #8b9da9;
+
+    font-size: 8px;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   MEDIA UPLOAD ZONE
+========================================================= */
+
+.admin-materi-upload-zone
+{
+    position: relative;
+
+    display: flex;
+
+    min-height: 145px;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    overflow: hidden;
+
+    border: 1.5px dashed #a9ccdf;
+    border-radius: 12px;
+
+    padding: 16px;
+
+    background: linear-gradient(
+        135deg,
+        #f5fbff 0%,
+        #edf7fc 100%
+    );
+
+    text-align: center;
+
+    cursor: pointer;
+
+    transition:
+        border-color .18s ease,
+        background .18s ease;
+}
+
+.admin-materi-upload-zone:hover
+{
+    border-color: #1685c5;
+
+    background: #eaf5fb;
+}
+
+.admin-materi-upload-zone:focus-within
+{
+    outline: 3px solid rgba(22, 133, 197, .13);
+
+    outline-offset: 2px;
+}
+
+.admin-materi-file-input
+{
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    opacity: 0;
+
+    cursor: pointer;
+}
+
+.admin-materi-upload-icon
+{
+    display: grid;
+
+    width: 39px;
+    height: 39px;
+
+    place-items: center;
+
+    border: 1px solid #d0e8f4;
+    border-radius: 11px;
+
+    color: #1685c5;
+    background: #ffffff;
+}
+
+.admin-materi-upload-icon svg
+{
+    width: 20px;
+    height: 20px;
+}
+
+.admin-materi-upload-copy
+{
+    display: grid;
+
+    gap: 4px;
+}
+
+.admin-materi-upload-copy strong
+{
+    color: #174e70;
+
+    font: 800 10px/1.3 "Manrope", sans-serif;
+}
+
+.admin-materi-upload-copy small
+{
+    color: #8499a7;
+
+    font-size: 8px;
+}
+
+.admin-materi-upload-action
+{
+    display: inline-flex;
+
+    min-height: 29px;
+
+    align-items: center;
+    justify-content: center;
+
+    margin-top: 3px;
+
+    border: 1px solid #1685c5;
+    border-radius: 8px;
+
+    padding: 6px 10px;
+
+    color: #ffffff;
+    background: #1685c5;
+
+    font: 800 8px/1.2 "Manrope", sans-serif;
+}
+
+
+/* =========================================================
+   MEDIA PREVIEW
+========================================================= */
+
+.admin-materi-media-preview
+{
+    display: grid;
+
+    min-width: 0;
+
+    gap: 9px;
+
+    border: 1px solid #dce7ee;
+    border-radius: 11px;
+
+    padding: 10px;
+
+    background: #f8fbfd;
+}
+
+.admin-materi-preview-heading
+{
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+}
+
+.admin-materi-preview-heading strong
+{
+    color: #31546b;
+
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.admin-materi-preview-heading > span
+{
+    border-radius: 999px;
+
+    padding: 4px 7px;
+
+    color: #278657;
+    background: #e7f5eb;
+
+    font-size: 8px;
+    font-weight: 800;
+}
+
+.admin-materi-media-preview img,
+.admin-materi-media-preview video
+{
+    display: block;
+
+    width: 100%;
+    max-width: none;
+
+    height: auto;
+
+    aspect-ratio: 16 / 9;
+
+    overflow: hidden;
+
+    border: 1px solid #d5e0e7;
+    border-radius: 9px;
+
+    background: #102d43;
+
+    object-fit: cover;
+}
+
+.admin-materi-media-delete
+{
+    display: inline-flex;
+
+    min-height: 34px;
+
+    width: fit-content;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #f0d0d0;
+    border-radius: 8px;
+
+    padding: 7px 10px;
+
+    color: #b34444;
+    background: #fff4f3;
+
+    font: 800 9px/1.2 "Manrope", sans-serif;
+
+    cursor: pointer;
+
+    transition:
+        border-color .18s ease,
+        background .18s ease;
+}
+
+.admin-materi-media-delete:hover
+{
+    border-color: #e4aaaa;
+
+    background: #ffebea;
+}
+
+
+/* =========================================================
+   SAVE FOOTER
+========================================================= */
+
+.admin-materi-editor-footer
+{
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 14px;
+
+    border-top: 1px solid #e7eef2;
+
+    padding-top: 17px;
+}
+
+.admin-materi-slide-progress
+{
+    display: flex;
+
+    min-width: 0;
+
+    align-items: center;
+
+    gap: 8px;
+}
+
+.admin-materi-progress-dot
+{
+    width: 7px;
+    height: 7px;
+
+    flex: 0 0 7px;
+
+    border-radius: 50%;
+
+    background: #25a66a;
+}
+
+.admin-materi-slide-progress small
+{
+    color: #8295a2;
+
+    font-size: 9px;
+}
+
+.admin-materi-save-button
+{
+    display: inline-flex;
+
+    min-height: 43px;
+
+    flex: 0 0 auto;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 18px;
+
+    border: 1px solid #b8e64a;
+    border-radius: 10px;
+
+    padding: 10px 15px;
+
+    color: #ffffff;
+
+    background: #073b65;
+
+    font: 800 10px/1.2 "Manrope", sans-serif;
+
+    cursor: pointer;
+
+    transition:
+        transform .18s ease,
+        background .18s ease,
+        box-shadow .18s ease;
+}
+
+.admin-materi-save-button:hover
+{
+    transform: translateY(-1px);
+
+    background: #c8f16a;
+
+    box-shadow: 0 6px 15px rgba(184, 230, 74, .2);
+}
+
+.admin-materi-save-button > span
+{
+    font-size: 15px;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.admin-materi-empty-state
+{
+    display: flex;
+
+    min-height: 420px;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #dce7ee;
+    border-radius: 17px;
+
+    padding: 28px;
+
+    background: #ffffff;
+
+    text-align: center;
+}
+
+.admin-materi-empty-icon
+{
+    display: grid;
+
+    width: 66px;
+    height: 66px;
+
+    place-items: center;
+
+    margin-bottom: 18px;
+
+    border: 1px solid #d6eaf4;
+    border-radius: 18px;
+
+    color: #1685c5;
+    background: #eff8fc;
+}
+
+.admin-materi-empty-icon svg
+{
+    width: 32px;
+    height: 32px;
+}
+
+.admin-materi-empty-state .admin-materi-eyebrow
+{
+    color: #1685c5;
+
+    font: 800 9px/1.4 "Manrope", sans-serif;
+
+    letter-spacing: .12em;
+}
+
+.admin-materi-empty-state h2
+{
+    margin: 9px 0 7px;
+
+    color: #173f5a;
+
+    font: 800 21px/1.25 "Manrope", sans-serif;
+}
+
+.admin-materi-empty-state p
+{
+    max-width: 360px;
+
+    margin: 0 0 18px;
+
+    color: #8497a4;
+
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.admin-materi-loading
+{
+    display: grid;
+
+    min-height: 360px;
+
+    place-content: center;
+    justify-items: center;
+
+    gap: 13px;
+
+    color: #718c9d;
+
+    font-size: 11px;
+}
+
+.admin-materi-loading-spinner
+{
+    width: 29px;
+    height: 29px;
+
+    border: 3px solid #dcebf3;
+    border-top-color: #1685c5;
+
+    border-radius: 50%;
+
+    animation: admin-materi-spin .8s linear infinite;
+}
+
+@keyframes admin-materi-spin
+{
+    to
+    {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+html[data-theme="dark"] .admin-page.admin-materi-page
+{
+    color: #e3eff5;
+
+    background: #102b3a;
+}
+
+html[data-theme="dark"] .admin-materi-library,
+html[data-theme="dark"] .admin-materi-heading,
+html[data-theme="dark"] .admin-materi-editor-card,
+html[data-theme="dark"] .admin-materi-empty-state
+{
+    border-color: #2e5062;
+
+    background: #173747;
+
+    box-shadow: none;
+}
+
+html[data-theme="dark"] .admin-materi-library-heading h2,
+html[data-theme="dark"] .admin-materi-heading-copy h2,
+html[data-theme="dark"] .admin-materi-section-heading h3,
+html[data-theme="dark"] .admin-materi-empty-state h2
+{
+    color: #e4f2f8;
+}
+
+html[data-theme="dark"] .admin-materi-library-heading p,
+html[data-theme="dark"] .admin-materi-heading-copy p,
+html[data-theme="dark"] .admin-materi-section-heading p,
+html[data-theme="dark"] .admin-materi-empty-state p
+{
+    color: #a6c0ce;
+}
+
+html[data-theme="dark"] .admin-materi-library-caption
+{
+    border-color: #315365;
+
+    color: #9db6c5;
+}
+
+html[data-theme="dark"] .admin-materi-library-item
+{
+    color: #d1e2eb;
+}
+
+html[data-theme="dark"] .admin-materi-library-item:hover
+{
+    border-color: #34596b;
+
+    background: #1b4052;
+}
+
+html[data-theme="dark"] .admin-materi-library-item.is-active
+{
+    border-color: #337da2;
+
+    background: #1c4a64;
+}
+
+html[data-theme="dark"] .admin-materi-item-number
+{
+    border-color: #365a6e;
+
+    color: #c0e3f3;
+    background: #21465b;
+}
+
+html[data-theme="dark"] .admin-materi-library-item.is-active .admin-materi-item-number
+{
+    border-color: #4d9bc3;
+
+    color: #ffffff;
+    background: #1685c5;
+}
+
+html[data-theme="dark"] .admin-materi-item-copy strong
+{
+    color: #e0edf5;
+}
+
+html[data-theme="dark"] .admin-materi-item-copy small
+{
+    color: #a3bdcb;
+}
+
+html[data-theme="dark"] .admin-materi-editor-topline
+{
+    border-color: #315365;
+
+    background: #1b4052;
+}
+
+html[data-theme="dark"] .admin-materi-editor-topline strong
+{
+    color: #dcecf4;
+}
+
+html[data-theme="dark"] .admin-materi-editor-topline small
+{
+    color: #a6bdcc;
+}
+
+html[data-theme="dark"] .admin-materi-slide-section,
+html[data-theme="dark"] .admin-materi-media-section,
+html[data-theme="dark"] .admin-materi-editor-footer
+{
+    border-color: #315365;
+}
+
+html[data-theme="dark"] .admin-materi-field > span
+{
+    color: #c1d5df;
+}
+
+html[data-theme="dark"] .admin-materi-field > input,
+html[data-theme="dark"] .admin-materi-field > textarea,
+html[data-theme="dark"] .admin-materi-select .site-select-trigger
+{
+    border-color: #3a5c6d;
+
+    color: #e2f0f6;
+    background: #193d50;
+}
+
+html[data-theme="dark"] .admin-materi-field > input[readonly]
+{
+    color: #a7becb;
+
+    background: #203f51;
+}
+
+html[data-theme="dark"] .admin-materi-select .site-select-trigger strong
+{
+    color: #e2f0f6;
+}
+
+html[data-theme="dark"] .admin-materi-slide-editor
+{
+    border-color: #315365;
+
+    background: #193b4e;
+}
+
+html[data-theme="dark"] .admin-materi-slide-tab
+{
+    border-color: #3b5c6e;
+
+    color: #b7cbd6;
+    background: #193b4e;
+}
+
+html[data-theme="dark"] .admin-materi-slide-tab.is-active
+{
+    border-color: #4b91b5;
+
+    color: #d5effb;
+    background: #214e67;
+}
+
+html[data-theme="dark"] .admin-materi-slide-tab-number
+{
+    border-color: #3d6175;
+
+    color: #c5dce8;
+    background: #25485c;
+}
+
+html[data-theme="dark"] .admin-materi-slide-tab.is-active .admin-materi-slide-tab-number
+{
+    border-color: #1685c5;
+
+    color: #ffffff;
+    background: #1685c5;
+}
+
+html[data-theme="dark"] .admin-materi-slide-tab-copy small
+{
+    color: #9db5c3;
+}
+
+html[data-theme="dark"] .admin-materi-add-slide-button
+{
+    border-color: #426d83;
+
+    color: #bde2f3;
+    background: #20465b;
+}
+
+html[data-theme="dark"] .admin-materi-active-slide-number
+{
+    border-color: #426d83;
+
+    color: #bde2f3;
+    background: #20465b;
+}
+
+html[data-theme="dark"] .admin-materi-takeaway
+{
+    border-color: #345f4a;
+    border-left-color: #4cae7a;
+
+    background: #193f32;
+}
+
+html[data-theme="dark"] .admin-materi-takeaway-heading strong
+{
+    color: #d6eadc;
+}
+
+html[data-theme="dark"] .admin-materi-takeaway-heading small
+{
+    color: #a3c3ac;
+}
+
+html[data-theme="dark"] .admin-materi-takeaway > input
+{
+    border-color: #3a6650;
+
+    color: #e0eee4;
+    background: #214838;
+}
+
+html[data-theme="dark"] .admin-materi-media-card,
+html[data-theme="dark"] .admin-materi-media-preview
+{
+    border-color: #36586b;
+
+    background: #173b4f;
+}
+
+html[data-theme="dark"] .admin-materi-media-card-heading strong,
+html[data-theme="dark"] .admin-materi-preview-heading strong
+{
+    color: #dcecf4;
+}
+
+html[data-theme="dark"] .admin-materi-media-card-heading small
+{
+    color: #a6bdcc;
+}
+
+html[data-theme="dark"] .admin-materi-upload-zone
+{
+    border-color: #3b7590;
+
+    background: #1a4255;
+}
+
+html[data-theme="dark"] .admin-materi-upload-copy strong
+{
+    color: #d7edf8;
+}
+
+html[data-theme="dark"] .admin-materi-upload-copy small
+{
+    color: #a2c0cf;
+}
+
+html[data-theme="dark"] .admin-materi-upload-icon
+{
+    border-color: #426e85;
+
+    color: #72c5eb;
+    background: #244e64;
+}
+
+html[data-theme="dark"] .admin-materi-media-preview img,
+html[data-theme="dark"] .admin-materi-media-preview video
+{
+    border-color: #3c5e70;
+}
+
+html[data-theme="dark"] .admin-materi-progress-dot
+{
+    background: #54c88b;
+}
+
+html[data-theme="dark"] .admin-materi-slide-progress small
+{
+    color: #a9c0cd;
+}
+
+html[data-theme="dark"] .admin-materi-delete-button
+{
+    border-color: #754848;
+
+    color: #ffb7b7;
+    background: #402c31;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px)
+{
+    .admin-materi-layout
+    {
+        grid-template-columns: minmax(235px, .75fr) minmax(0, 1.7fr);
+    }
+
+    .admin-materi-media-grid
+    {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 760px)
+{
+    .admin-page.admin-materi-page
+    {
+        margin-top: -70px;
+
+        padding: 98px 0 50px;
+    }
+
+    .admin-materi-hero
+    {
+        border-radius: 18px;
+
+        padding: 22px;
+    }
+
+    .admin-materi-hero-main
+    {
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        gap: 21px;
+    }
+
+    .admin-materi-hero-actions
+    {
+        width: 100%;
+    }
+
+    .admin-materi-hero-actions .admin-materi-add-button
+    {
+        width: 100%;
+    }
+
+    .admin-materi-hero-stats
+    {
+        margin-top: 22px;
+    }
+
+    .admin-materi-layout
+    {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-materi-library
+    {
+        order: 0;
+    }
+
+    .admin-materi-main
+    {
+        order: 1;
+    }
+
+    .admin-materi-media-grid
+    {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px)
+{
+    .admin-materi-hero
+    {
+        padding: 18px;
+        border-radius: 17px;
+    }
+
+    .admin-materi-hero-copy h1
+    {
+        font-size: 29px;
+    }
+
+    .admin-materi-hero-stats
+    {
+        min-height: 66px;
+
+        gap: 8px;
+
+        padding: 9px;
+    }
+
+    .admin-materi-stat-icon
+    {
+        width: 33px;
+        height: 33px;
+
+        flex-basis: 33px;
+    }
+
+    .admin-materi-stat-copy strong
+    {
+        font-size: 19px;
+    }
+
+    .admin-materi-library,
+    .admin-materi-editor-body
+    {
+        padding: 15px;
+    }
+
+    .admin-materi-heading
+    {
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        padding: 16px;
+    }
+
+    .admin-materi-delete-button
+    {
+        width: 100%;
+    }
+
+    .admin-materi-editor-topline
+    {
+        padding: 13px 15px;
+    }
+
+    .admin-materi-form-grid
+    {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-materi-field-full
+    {
+        grid-column: auto;
+    }
+
+    .admin-materi-slide-editor
+    {
+        padding: 13px;
+    }
+
+    .admin-materi-media-grid
+    {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-materi-editor-footer
+    {
+        align-items: stretch;
+
+        flex-direction: column;
+    }
+
+    .admin-materi-save-button
+    {
+        width: 100%;
+    }
+
+    .admin-materi-library
+    {
+        padding: 15px;
+    }
+
+    .admin-materi-empty-state
+    {
+        min-height: 340px;
+
+        padding: 22px;
+    }
+}
+
+
+/* =========================================================
+   MATERIAL COVER EDITOR
+========================================================= */
+
+.admin-materi-cover-editor
+{
+    display: grid;
+
+    min-width: 0;
+
+    gap: 13px;
+
+    margin-top: 20px;
+
+    border: 1px solid #dce7ee;
+    border-radius: 13px;
+
+    padding: 16px;
+
+    background: #ffffff;
+}
+
+.admin-materi-cover-heading
+{
+    display: flex;
+
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 12px;
+}
+
+.admin-materi-cover-heading > div
+{
+    display: grid;
+
+    gap: 5px;
+}
+
+.admin-materi-cover-heading > div > span
+{
+    color: #1685c5;
+
+    font: 800 8px/1.4 "Manrope", sans-serif;
+
+    letter-spacing: .12em;
+}
+
+.admin-materi-cover-heading h3
+{
+    margin: 0;
+
+    color: #174662;
+
+    font: 800 14px/1.3 "Manrope", sans-serif;
+}
+
+.admin-materi-cover-heading p
+{
+    margin: 0;
+
+    color: #8498a5;
+
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+.admin-materi-cover-format
+{
+    flex: 0 0 auto;
+
+    border: 1px solid #d5e7ef;
+    border-radius: 7px;
+
+    padding: 6px 8px;
+
+    color: #52809a;
+    background: #f3f9fc;
+
+    font: 800 8px/1.2 "Manrope", sans-serif;
+}
+
+.admin-materi-cover-preview
+{
+    position: relative;
+
+    width: 100%;
+
+    aspect-ratio: 16 / 9;
+
+    overflow: hidden;
+
+    border: 1px solid #dce7ee;
+    border-radius: 11px;
+
+    background: #edf6fa;
+}
+
+.admin-materi-cover-preview > img
+{
+    position: absolute;
+
+    inset: 0;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+}
+
+.admin-materi-cover-placeholder
+{
+    position: absolute;
+
+    inset: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    padding: 18px;
+
+    background:
+        radial-gradient(
+            circle at 85% 10%,
+            rgba(22, 133, 197, .12),
+            transparent 40%
+        ),
+        linear-gradient(135deg, #f4fafc, #eaf4f9);
+
+    text-align: center;
+}
+
+.admin-materi-cover-placeholder > span
+{
+    color: #1685c5;
+
+    font: 800 9px/1.3 "Manrope", sans-serif;
+
+    letter-spacing: .15em;
+}
+
+.admin-materi-cover-placeholder > strong
+{
+    color: #123f5e;
+
+    font: 800 19px/1.3 "Manrope", sans-serif;
+}
+
+.admin-materi-cover-placeholder > small
+{
+    color: #8599a6;
+
+    font-size: 9px;
+}
+
+.admin-materi-cover-actions
+{
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 9px;
+}
+
+.admin-materi-cover-upload-button
+{
+    position: relative;
+
+    display: inline-flex;
+
+    min-height: 37px;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #1685c5;
+    border-radius: 9px;
+
+    padding: 9px 13px;
+
+    color: #ffffff;
+    background: #1685c5;
+
+    font: 800 9px/1.2 "Manrope", sans-serif;
+
+    cursor: pointer;
+}
+
+.admin-materi-cover-upload-button input
+{
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    overflow: hidden;
+
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+}
+
+.admin-materi-cover-upload-button:hover
+{
+    border-color: #0b6590;
+
+    background: #0b6590;
+}
+
+.admin-materi-cover-remove
+{
+    min-height: 37px;
+
+    border: 1px solid #f0d0d0;
+    border-radius: 9px;
+
+    padding: 8px 11px;
+
+    color: #b34444;
+    background: #fff4f3;
+
+    font: 800 9px/1.2 "Manrope", sans-serif;
+
+    cursor: pointer;
+}
+
+.admin-materi-cover-remove:hover
+{
+    border-color: #e4aaaa;
+
+    background: #ffebea;
+}
+
+.admin-materi-cover-note
+{
+    color: #8a9ba6;
+
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+
+
+/* =========================================================
+   CONTENT BUILDER — SLIDE SYSTEM
+========================================================= */
+
+.admin-materi-slide-builder
+{
+    display: grid;
+    min-width: 0;
+    gap: 18px;
+    border-top: 1px solid #e6edf1;
+    padding-top: 22px;
+}
+
+
+/* =========================================================
+   BUILDER HEADING
+========================================================= */
+
+.admin-materi-slide-builder-heading
+{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.admin-materi-slide-builder-heading > div > span
+{
+    color: #1685c5;
+    font: 800 8px/1.4 "Manrope", sans-serif;
+    letter-spacing: .12em;
+}
+
+.admin-materi-slide-builder-heading h3
+{
+    margin: 6px 0 5px;
+    color: #174662;
+    font: 800 17px/1.3 "Manrope", sans-serif;
+}
+
+.admin-materi-slide-builder-heading p
+{
+    max-width: 570px;
+    margin: 0;
+    color: #8498a5;
+    font-size: 10px;
+    line-height: 1.65;
+}
+
+.admin-materi-slide-total
+{
+    display: inline-flex;
+    min-height: 29px;
+    flex: 0 0 auto;
+    align-items: center;
+    border: 1px solid #d5e7ef;
+    border-radius: 8px;
+    padding: 6px 9px;
+    color: #267ba1;
+    background: #eff8fc;
+    font: 800 9px/1.2 "Manrope", sans-serif;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   SLIDE TABS
+========================================================= */
+
+.admin-materi-slide-tabs
+{
+    display: flex;
+    min-width: 0;
+    align-items: stretch;
+    gap: 7px;
+    overflow-x: auto;
+    border-bottom: 1px solid #e5edf2;
+    padding: 2px 2px 11px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbdde7 transparent;
+}
+
+.admin-materi-slide-tab
+{
+    display: grid;
+    min-width: 112px;
+    max-width: 170px;
+    min-height: 54px;
+    flex: 0 0 auto;
+    align-content: center;
+    gap: 4px;
+    border: 1px solid #dce7ee;
+    border-radius: 10px;
+    padding: 9px 12px;
+    color: #6b8190;
+    background: #ffffff;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        border-color .18s ease,
+        background .18s ease,
+        color .18s ease;
+}
+
+.admin-materi-slide-tab:hover
+{
+    border-color: #a9cedf;
+    background: #f5fafc;
+}
+
+.admin-materi-slide-tab.is-active
+{
+    border-color: #1685c5;
+    color: #14577e;
+    background: #eaf6fb;
+    box-shadow: inset 0 -3px #1685c5;
+}
+
+.admin-materi-slide-tab > span
+{
+    font: 800 10px/1.3 "Manrope", sans-serif;
+}
+
+.admin-materi-slide-tab > small
+{
+    overflow: hidden;
+    color: #8296a3;
+    font-size: 8px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-materi-slide-tab.is-active > small
+{
+    color: #5f8296;
+}
+
+.admin-materi-add-slide-tab
+{
+    display: inline-flex;
+    min-width: 120px;
+    min-height: 54px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px dashed #a9cbdc;
+    border-radius: 10px;
+    padding: 9px 12px;
+    color: #24799e;
+    background: #f5fafc;
+    font: 800 9px/1.2 "Manrope", sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        border-color .18s ease,
+        background .18s ease;
+}
+
+.admin-materi-add-slide-tab:hover
+{
+    border-color: #1685c5;
+    background: #eaf5fb;
+}
+
+.admin-materi-add-slide-tab > span
+{
+    font-size: 16px;
+    line-height: .8;
+}
+
+
+/* =========================================================
+   ACTIVE SLIDE PANEL
+========================================================= */
+
+.admin-materi-active-slide-panel
+{
+    display: grid;
+    min-width: 0;
+    gap: 17px;
+    border: 1px solid #dce7ee;
+    border-radius: 14px;
+    padding: 17px;
+    background: #ffffff;
+}
+
+
+/* =========================================================
+   FIXED SLIDE TITLE
+========================================================= */
+
+.admin-materi-slide-title-panel
+{
+    display: grid;
+    min-width: 0;
+    gap: 13px;
+    border: 1px solid #dce8ef;
+    border-radius: 11px;
+    padding: 14px;
+    background: #f7fafc;
+}
+
+.admin-materi-slide-title-heading
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.admin-materi-slide-title-heading > div
+{
+    display: grid;
+    gap: 4px;
+}
+
+.admin-materi-slide-title-heading > div > span
+{
+    color: #1685c5;
+    font: 800 8px/1.3 "Manrope", sans-serif;
+    letter-spacing: .1em;
+}
+
+.admin-materi-slide-title-heading h4
+{
+    margin: 0;
+    color: #174662;
+    font: 800 13px/1.3 "Manrope", sans-serif;
+}
+
+.admin-materi-delete-slide
+{
+    min-height: 31px;
+    flex: 0 0 auto;
+    border: 1px solid #f0d0d0;
+    border-radius: 8px;
+    padding: 6px 9px;
+    color: #b34444;
+    background: #fff4f3;
+    font: 800 8px/1.2 "Manrope", sans-serif;
+    cursor: pointer;
+}
+
+.admin-materi-delete-slide:hover:not(:disabled)
+{
+    border-color: #e4aaaa;
+    background: #ffebea;
+}
+
+.admin-materi-delete-slide:disabled
+{
+    border-color: #e5e9ed;
+    color: #a5b0b8;
+    background: #f3f6f8;
+    cursor: not-allowed;
+}
+
+.admin-materi-slide-title-field
+{
+    display: grid;
+    gap: 7px;
+}
+
+.admin-materi-slide-title-field > span
+{
+    color: #526e80;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.admin-materi-slide-title-field > span > strong
+{
+    color: #d64c4c;
+}
+
+.admin-materi-slide-title-field input
+{
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    border: 1px solid #dce6ec;
+    border-radius: 9px;
+    outline: 0;
+    padding: 10px 12px;
+    color: #25475d;
+    background: #ffffff;
+    font: 700 12px/1.5 "Manrope", sans-serif;
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease;
+}
+
+.admin-materi-slide-title-field input:focus
+{
+    border-color: #1685c5;
+    box-shadow: 0 0 0 3px rgba(22, 133, 197, .09);
+}
+
+.admin-materi-slide-title-field small
+{
+    color: #8a9da8;
+    font-size: 8px;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   ADD TOOLS PANEL
+========================================================= */
+
+.admin-materi-slide-content-layout
+{
+    display: grid;
+
+    grid-template-columns: 185px minmax(0, 1fr);
+
+    align-items: start;
+
+    gap: 15px;
+}
+
+.admin-materi-slide-tools-panel
+{
+    position: sticky;
+
+    top: 105px;
+
+    display: grid;
+
+    min-width: 0;
+
+    max-height: calc(100vh - 125px);
+
+    align-self: start;
+
+    overflow-y: auto;
+
+    gap: 12px;
+
+    border: 1px solid #dce8ef;
+    border-radius: 12px;
+
+    padding: 12px;
+
+    background: #f7fafc;
+
+    scrollbar-width: thin;
+}
+
+.admin-materi-slide-tools-heading
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.admin-materi-slide-tools-heading > div
+{
+    display: grid;
+    gap: 4px;
+}
+
+.admin-materi-slide-tools-heading > div > span
+{
+    color: #1685c5;
+    font: 800 8px/1.3 "Manrope", sans-serif;
+    letter-spacing: .1em;
+}
+
+.admin-materi-slide-tools-heading h4
+{
+    margin: 0;
+    color: #31566d;
+    font: 800 12px/1.3 "Manrope", sans-serif;
+}
+
+.admin-materi-slide-tools-heading > span
+{
+    color: #8195a2;
+    font: 800 9px/1.2 "Manrope", sans-serif;
+    white-space: nowrap;
+}
+
+.admin-materi-slide-tools-actions
+{
+    display: grid;
+
+    grid-template-columns: 1fr;
+
+    align-items: stretch;
+
+    gap: 8px;
+}
+
+.admin-materi-slide-tools-actions button
+{
+    display: flex;
+
+    width: 100%;
+    min-height: 43px;
+
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 9px;
+
+    border: 1px solid #d2e3eb;
+    border-radius: 9px;
+
+    padding: 8px 10px;
+
+    color: #38657e;
+    background: #ffffff;
+
+    font: 800 10px/1.2 "Manrope", sans-serif;
+
+    cursor: pointer;
+
+    transition:
+        border-color .18s ease,
+        background .18s ease,
+        color .18s ease;
+}
+
+.admin-materi-slide-tools-actions button:hover:not(:disabled)
+{
+    border-color: #1685c5;
+    color: #116d9d;
+    background: #edf7fc;
+}
+
+.admin-materi-slide-tools-actions button:disabled
+{
+    cursor: not-allowed;
+    opacity: .4;
+}
+
+
+.admin-materi-slide-tools-actions button > .admin-materi-tool-button-icon
+{
+    display: grid;
+
+    width: 25px;
+    height: 25px;
+
+    flex: 0 0 25px;
+
+    place-items: center;
+
+    overflow: hidden;
+
+    border: 1px solid #dceaf1;
+    border-radius: 7px;
+
+    color: #1685c5;
+    background: #f1f8fb;
+}
+
+.admin-materi-tool-button-icon svg
+{
+    display: block;
+
+    width: 18px;
+    height: 18px;
+}
+
+.admin-materi-tool-button-icon img
+{
+    display: block;
+
+    width: 25px;
+    height: 25px;
+
+    object-fit: contain;
+}
+
+.admin-materi-slide-tools-actions button:hover:not(:disabled) .admin-materi-tool-button-icon
+{
+    border-color: #c5e4f1;
+
+    background: #e2f3fa;
+}
+
+
+
+/* =========================================================
+   TOOLS LIST
+========================================================= */
+
+.admin-materi-slide-tool-list
+{
+    display: grid;
+    min-width: 0;
+    gap: 11px;
+}
+
+.admin-materi-slide-tool-card
+{
+    display: grid;
+    min-width: 0;
+
+    overflow: visible;
+
+    border: 1px solid #dce7ee;
+    border-radius: 11px;
+
+    background: #ffffff;
+
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease,
+        opacity .18s ease;
+}
+
+.admin-materi-slide-tool-header
+{
+    border-radius: 10px 10px 0 0;
+}
+
+.admin-materi-slide-tool-card:hover
+{
+    border-color: #bfd8e5;
+    box-shadow: 0 4px 13px rgba(19, 67, 96, .035);
+}
+
+.admin-materi-slide-tool-card.is-dragging
+{
+    border-color: #1685c5;
+    opacity: .5;
+}
+
+.admin-materi-slide-tool-header
+{
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #edf1f4;
+    padding: 9px 11px;
+    background: #f8fbfd;
+}
+
+.admin-materi-slide-tool-identity
+{
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 9px;
+}
+
+.admin-materi-slide-tool-drag
+{
+    display: grid;
+    width: 26px;
+    height: 29px;
+    flex: 0 0 26px;
+    place-items: center;
+    border: 1px solid #dfe8ed;
+    border-radius: 7px;
+    color: #8299a6;
+    background: #ffffff;
+    font-size: 16px;
+    cursor: grab;
+}
+
+.admin-materi-slide-tool-drag:active
+{
+    cursor: grabbing;
+}
+
+.admin-materi-slide-tool-number
+{
+    display: grid;
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+    place-items: center;
+    border-radius: 8px;
+    color: #ffffff;
+    background: #073b65;
+    font: 800 8px/1 "Manrope", sans-serif;
+}
+
+.admin-materi-slide-tool-identity > div
+{
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+}
+
+.admin-materi-slide-tool-identity strong
+{
+    color: #31566d;
+    font: 800 9px/1.3 "Manrope", sans-serif;
+}
+
+.admin-materi-slide-tool-identity small
+{
+    max-width: 300px;
+    overflow: hidden;
+    color: #8799a5;
+    font-size: 8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-materi-slide-tool-actions
+{
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+}
+
+.admin-materi-slide-tool-actions button
+{
+    display: grid;
+    width: 27px;
+    height: 27px;
+    place-items: center;
+    border: 1px solid #e0e9ee;
+    border-radius: 7px;
+    color: #718997;
+    background: #ffffff;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.admin-materi-slide-tool-actions button:hover:not(:disabled)
+{
+    border-color: #b5d6e5;
+    color: #1685c5;
+    background: #edf7fc;
+}
+
+.admin-materi-slide-tool-actions button:disabled
+{
+    cursor: not-allowed;
+    opacity: .35;
+}
+
+.admin-materi-slide-tool-actions button.is-delete
+{
+    border-color: #f0d5d5;
+    color: #b34b4b;
+    background: #fff5f4;
+}
+
+.admin-materi-slide-tool-actions button.is-delete:hover
+{
+    border-color: #e4aaaa;
+    background: #ffebea;
+}
+
+.admin-materi-slide-tool-body
+{
+    display: grid;
+    min-width: 0;
+    padding: 14px;
+}
+
+.admin-materi-slide-tool-fields
+{
+    display: grid;
+    min-width: 0;
+    gap: 12px;
+}
+
+.admin-materi-slide-tool-field
+{
+    display: grid;
+    min-width: 0;
+    gap: 6px;
+}
+
+.admin-materi-slide-tool-field > span
+{
+    color: #526e80;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.admin-materi-slide-tool-field input,
+.admin-materi-slide-tool-field textarea,
+.admin-materi-slide-tool-field select
+{
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    border: 1px solid #dce6ec;
+    border-radius: 9px;
+    outline: 0;
+    padding: 9px 11px;
+    color: #25475d;
+    background: #fbfdfe;
+    font: 500 10px/1.6 "Manrope", sans-serif;
+}
+
+.admin-materi-slide-tool-field textarea
+{
+    min-height: 85px;
+    resize: vertical;
+}
+
+.admin-materi-slide-tool-field input:focus,
+.admin-materi-slide-tool-field textarea:focus,
+.admin-materi-slide-tool-field select:focus
+{
+    border-color: #1685c5;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(22, 133, 197, .09);
+}
+
+
+/* =========================================================
+   SLIDE TOOL MEDIA
+========================================================= */
+.admin-materi-slide-media
+{
+    display: grid;
+    min-width: 0;
+    gap: 9px;
+}
+
+.admin-materi-slide-media-upload
+{
+    position: relative;
+    display: inline-flex;
+    min-height: 35px;
+    width: fit-content;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #1685c5;
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #ffffff;
+    background: #1685c5;
+    font: 800 9px/1.2 "Manrope", sans-serif;
+    cursor: pointer;
+}
+
+.admin-materi-slide-media-upload input
+{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+}
+
+.admin-materi-slide-media-upload:hover
+{
+    border-color: #0b6590;
+    background: #0b6590;
+}
+
+.admin-materi-slide-media-preview
+{
+    display: grid;
+    min-width: 0;
+    gap: 8px;
+    border: 1px solid #e0e9ee;
+    border-radius: 10px;
+    padding: 10px;
+    background: #f8fbfd;
+}
+
+.admin-materi-slide-media-preview img,
+.admin-materi-slide-media-preview video
+{
+    display: block;
+    width: 100%;
+    max-height: 280px;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    background: #102d43;
+    object-fit: contain;
+}
+
+.admin-materi-slide-media-preview button
+{
+    width: fit-content;
+    min-height: 31px;
+    border: 1px solid #f0d0d0;
+    border-radius: 8px;
+    padding: 6px 9px;
+    color: #b34444;
+    background: #fff4f3;
+    font: 800 8px/1.2 "Manrope", sans-serif;
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   TEXT FORMATTING TOOLBAR
+========================================================= */
+
+.admin-materi-text-format-toolbar
+{
+    display: grid;
+
+    grid-template-columns:
+        minmax(180px, 1.15fr)
+        minmax(135px, .85fr)
+        auto;
+
+    align-items: end;
+
+    gap: 16px;
+
+    border: 1px solid #dce8ef;
+    border-radius: 14px;
+
+    padding: 15px;
+
+    background: linear-gradient(
+        135deg,
+        #f9fcfe 0%,
+        #f2f7fa 100%
+    );
+
+    box-shadow:
+        0 2px 8px rgba(19, 67, 96, .035),
+        inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+
+
+/* =========================================================
+   FORMAT FIELD
+========================================================= */
+
+.admin-materi-text-format-field
+{
+    display: grid;
+
+    min-width: 0;
+
+    gap: 8px;
+}
+
+
+.admin-materi-text-format-field > span
+{
+    padding-left: 2px;
+
+    color: #567184;
+
+    font: 800 10px/1.4 "Manrope", sans-serif;
+
+    letter-spacing: .025em;
+}
+
+
+/* =========================================================
+   ALIGNMENT SELECT
+========================================================= */
+
+.admin-materi-text-format-toolbar .admin-materi-select
+{
+    width: 100%;
+    min-width: 0;
+}
+
+
+.admin-materi-text-format-toolbar .admin-materi-select .site-select-trigger
+{
+    display: flex;
+
+    width: 100%;
+    min-height: 47px;
+
+    align-items: center;
+    justify-content: space-between;
+
+    border: 1px solid #d8e5ed;
+    border-radius: 11px;
+
+    padding: 9px 11px 9px 13px;
+
+    color: #244b63;
+    background: #ffffff;
+
+    box-shadow:
+        0 2px 5px rgba(19, 67, 96, .035);
+
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease,
+        background .18s ease;
+}
+
+
+.admin-materi-text-format-toolbar .admin-materi-select .site-select-trigger:hover,
+.admin-materi-text-format-toolbar .admin-materi-select .site-select.is-open .site-select-trigger
+{
+    border-color: #80b9d6;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 0 0 3px rgba(22, 133, 197, .075);
+}
+
+
+.admin-materi-text-format-toolbar .admin-materi-select .site-select-trigger strong
+{
+    color: #244b63;
+
+    font: 750 12px/1.4 "Manrope", sans-serif;
+}
+
+
+.admin-materi-text-format-toolbar .admin-materi-select .site-select-chevron
+{
+    width: 29px;
+    height: 29px;
+
+    flex: 0 0 29px;
+
+    color: #1685bd;
+    background: #edf6fa;
+}
+
+
+.admin-materi-text-format-toolbar .admin-materi-select .site-select-menu
+{
+    width: 100%;
+
+    margin-top: 5px;
+
+    border: 1px solid #dce8ef;
+    border-radius: 11px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 12px 28px rgba(7, 59, 101, .13);
+}
+
+
+/* =========================================================
+   FONT SIZE INPUT
+========================================================= */
+
+.admin-materi-font-size-control
+{
+    position: relative;
+
+    width: 100%;
+    max-width: 185px;
+}
+
+
+.admin-materi-font-size-control input
+{
+    display: block;
+
+    width: 100%;
+    min-height: 47px;
+
+    border: 1px solid #d8e5ed;
+    border-radius: 11px;
+
+    outline: none;
+
+    padding: 10px 38px 10px 13px;
+
+    color: #244b63;
+    background: #ffffff;
+
+    font: 750 12px/1.4 "Manrope", sans-serif;
+
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease;
+}
+
+
+.admin-materi-font-size-control input:hover
+{
+    border-color: #a8cbdc;
+}
+
+
+.admin-materi-font-size-control input:focus
+{
+    border-color: #1685c5;
+
+    box-shadow:
+        0 0 0 3px rgba(22, 133, 197, .1);
+}
+
+
+.admin-materi-font-size-control input::placeholder
+{
+    color: #9aabb6;
+}
+
+
+/* Remove browser number spinner */
+
+.admin-materi-font-size-control input::-webkit-inner-spin-button,
+.admin-materi-font-size-control input::-webkit-outer-spin-button
+{
+    margin: 0;
+
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+
+.admin-materi-font-size-control input[type="number"]
+{
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+
+.admin-materi-font-size-control > span
+{
+    position: absolute;
+
+    top: 50%;
+    right: 13px;
+
+    transform: translateY(-50%);
+
+    color: #8298a6;
+
+    font: 800 10px/1 "Manrope", sans-serif;
+
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   BOLD / ITALIC / UNDERLINE
+========================================================= */
+
+.admin-materi-text-format-style-field
+{
+    min-width: max-content;
+}
+
+
+.admin-materi-text-format-buttons
+{
+    display: flex;
+
+    min-height: 47px;
+
+    align-items: center;
+
+    gap: 4px;
+
+    border: 1px solid #d8e5ed;
+    border-radius: 11px;
+
+    padding: 4px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 2px 5px rgba(19, 67, 96, .035);
+}
+
+
+.admin-materi-text-format-buttons button
+{
+    display: grid;
+
+    width: 39px;
+    height: 37px;
+
+    flex: 0 0 39px;
+
+    place-items: center;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    color: #48697d;
+    background: transparent;
+
+    font: 750 14px/1 "Manrope", sans-serif;
+
+    cursor: pointer;
+
+    transition:
+        color .18s ease,
+        background .18s ease,
+        border-color .18s ease,
+        transform .18s ease;
+}
+
+
+.admin-materi-text-format-buttons button:hover
+{
+    border-color: #e1edf3;
+
+    color: #0f719f;
+    background: #f1f8fb;
+}
+
+
+.admin-materi-text-format-buttons button:active
+{
+    transform: scale(.94);
+}
+
+
+.admin-materi-text-format-buttons button.is-active
+{
+    border-color: #c6e4f2;
+
+    color: #086a98;
+    background: #e9f5fb;
+
+    box-shadow:
+        inset 0 0 0 1px rgba(22, 133, 197, .035);
+}
+
+
+.admin-materi-text-format-buttons button:focus-visible
+{
+    outline: 3px solid rgba(22, 133, 197, .2);
+    outline-offset: 2px;
+}
+
+
+/* =========================================================
+   RESPONSIVE TOOLBAR
+========================================================= */
+
+@media (max-width: 760px)
+{
+    .admin-materi-text-format-toolbar
+    {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, .8fr);
+
+        gap: 13px;
+    }
+
+
+    .admin-materi-text-format-style-field
+    {
+        grid-column: 1 / -1;
+    }
+
+
+    .admin-materi-text-format-buttons
+    {
+        width: fit-content;
+    }
+}
+
+
+@media (max-width: 480px)
+{
+    .admin-materi-text-format-toolbar
+    {
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 14px;
+
+        padding: 12px;
+    }
+
+
+    .admin-materi-text-format-style-field
+    {
+        grid-column: auto;
+    }
+
+
+    .admin-materi-font-size-control
+    {
+        max-width: none;
+    }
+}
+
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+html[data-theme="dark"] .admin-materi-text-format-toolbar
+{
+    border-color: #294456;
+
+    background: linear-gradient(
+        135deg,
+        #172d3c 0%,
+        #132737 100%
+    );
+
+    box-shadow: none;
+}
+
+
+html[data-theme="dark"] .admin-materi-text-format-field > span
+{
+    color: #b2c8d5;
+}
+
+
+html[data-theme="dark"] .admin-materi-text-format-toolbar .admin-materi-select .site-select-trigger,
+html[data-theme="dark"] .admin-materi-font-size-control input
+{
+    border-color: #345365;
+
+    color: #e0edf4;
+    background: #102433;
+}
+
+
+html[data-theme="dark"] .admin-materi-text-format-toolbar .admin-materi-select .site-select-trigger strong
+{
+    color: #e0edf4;
+}
+
+
+html[data-theme="dark"] .admin-materi-text-format-toolbar .admin-materi-select .site-select-chevron
+{
+    color: #8ac9e8;
+    background: #1d4155;
+}
+
+
+html[data-theme="dark"] .admin-materi-text-format-buttons
+{
+    border-color: #345365;
+
+    background: #102433;
+
+    box-shadow: none;
+}
+
+
+html[data-theme="dark"] .admin-materi-text-format-buttons button
+{
+    color: #c0d5e0;
+}
+
+
+html[data-theme="dark"] .admin-materi-text-format-buttons button:hover
+{
+    border-color: #345365;
+
+    color: #a5ddf6;
+    background: #1b3a4d;
+}
+
+
+html[data-theme="dark"] .admin-materi-text-format-buttons button.is-active
+{
+    border-color: #376b86;
+
+    color: #b5e6fa;
+    background: #204b63;
+}
+
+
+/* =========================================================
+   TEACHER COCO — ADMIN PREVIEW
+========================================================= */
+
+.admin-materi-teacher-coco-preview
+{
+    display: flex;
+    min-width: 0;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 12px;
+    border: 1px solid #dce8ef;
+    border-radius: 12px;
+    padding: 12px;
+    background: #f5fafc;
+}
+
+.admin-materi-teacher-coco-chat
+{
+    display: grid;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 6px;
+    border: 1px solid #d7e8ef;
+    border-radius: 13px 13px 4px 13px;
+    padding: 11px 13px;
+    background: #ffffff;
+}
+
+.admin-materi-teacher-coco-chat > span
+{
+    color: #1685c5;
+    font: 800 8px/1.3 "Manrope", sans-serif;
+    letter-spacing: .1em;
+}
+
+.admin-materi-teacher-coco-chat p
+{
+    margin: 0;
+    color: #496b7e;
+    font-size: 10px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+}
+
+.admin-materi-teacher-coco-preview > img
+{
+    display: block;
+    width: 82px;
+    height: 94px;
+    flex: 0 0 82px;
+    object-fit: contain;
+    object-position: bottom;
+}
+
+
+/* =========================================================
+   EMPTY STATE & FOOTER
+========================================================= */
+
+.admin-materi-slide-tools-empty
+{
+    display: grid;
+    justify-items: center;
+    gap: 7px;
+    border: 1px dashed #c9dce6;
+    border-radius: 11px;
+    padding: 24px 14px;
+    text-align: center;
+}
+
+.admin-materi-slide-tools-empty strong
+{
+    color: #31566d;
+    font-size: 10px;
+}
+
+.admin-materi-slide-tools-empty p
+{
+    max-width: 350px;
+    margin: 0;
+    color: #8a9ca7;
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+.admin-materi-slide-footer
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid #e8eef2;
+    padding-top: 11px;
+    color: #899ba6;
+    font-size: 9px;
+}
+
+.admin-materi-slide-footer small
+{
+    color: #ad812f;
+    font-size: 8px;
+}
+
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+html[data-theme="dark"] .admin-materi-slide-tab
+{
+    border-color: #36586b;
+    color: #b7cbd6;
+    background: #193b4e;
+}
+
+html[data-theme="dark"] .admin-materi-slide-tab.is-active
+{
+    border-color: #4b91b5;
+    color: #d5effb;
+    background: #214e67;
+}
+
+html[data-theme="dark"] .admin-materi-slide-tab > small
+{
+    color: #9db5c3;
+}
+
+html[data-theme="dark"] .admin-materi-add-slide-tab
+{
+    border-color: #426d83;
+    color: #bde2f3;
+    background: #20465b;
+}
+
+html[data-theme="dark"] .admin-materi-active-slide-panel,
+html[data-theme="dark"] .admin-materi-slide-title-panel,
+html[data-theme="dark"] .admin-materi-slide-tools-panel,
+html[data-theme="dark"] .admin-materi-slide-tool-card
+{
+    border-color: #36586b;
+    background: #173b4f;
+}
+
+html[data-theme="dark"] .admin-materi-slide-title-heading h4,
+html[data-theme="dark"] .admin-materi-slide-tools-heading h4,
+html[data-theme="dark"] .admin-materi-slide-tool-identity strong
+{
+    color: #e0edf5;
+}
+
+html[data-theme="dark"] .admin-materi-slide-title-field > span,
+html[data-theme="dark"] .admin-materi-slide-tool-field > span
+{
+    color: #c1d5df;
+}
+
+html[data-theme="dark"] .admin-materi-slide-title-field input,
+html[data-theme="dark"] .admin-materi-slide-tool-field input,
+html[data-theme="dark"] .admin-materi-slide-tool-field textarea,
+html[data-theme="dark"] .admin-materi-slide-tool-field select
+{
+    border-color: #3a5c6d;
+    color: #e2f0f6;
+    background: #193d50;
+}
+
+html[data-theme="dark"] .admin-materi-slide-tool-header
+{
+    border-color: #36586b;
+    background: #1a4054;
+}
+
+html[data-theme="dark"] .admin-materi-slide-tool-drag,
+html[data-theme="dark"] .admin-materi-slide-tool-actions button
+{
+    border-color: #3b6074;
+    color: #c5dce8;
+    background: #21465b;
+}
+
+html[data-theme="dark"] .admin-materi-teacher-coco-preview
+{
+    border-color: #36586b;
+    background: #193d50;
+}
+
+html[data-theme="dark"] .admin-materi-teacher-coco-chat
+{
+    border-color: #36586b;
+    background: #21465b;
+}
+
+html[data-theme="dark"] .admin-materi-teacher-coco-chat p
+{
+    color: #d0e2ec;
+}
+
+html[data-theme="dark"] .admin-materi-slide-tools-empty
+{
+    border-color: #3b6074;
+}
+
+html[data-theme="dark"] .admin-materi-slide-tools-empty strong
+{
+    color: #d7e7f1;
+}
+
+html[data-theme="dark"] .admin-materi-slide-tools-empty p
+{
+    color: #a6bdcc;
+}
+
+html[data-theme="dark"] .admin-materi-slide-footer
+{
+    border-color: #36586b;
+    color: #a6bdcc;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+@media (max-width: 820px)
+{
+    .admin-materi-slide-content-layout
+    {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-materi-slide-tools-panel
+    {
+        position: static;
+    }
+
+    .admin-materi-slide-tools-actions
+    {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px)
+{
+    .admin-materi-slide-builder-heading
+    {
+        flex-direction: column;
+    }
+
+    .admin-materi-slide-tab
+    {
+        min-width: 100px;
+    }
+
+    .admin-materi-active-slide-panel
+    {
+        padding: 11px;
+    }
+
+    .admin-materi-slide-title-panel,
+    .admin-materi-slide-tools-panel
+    {
+        padding: 11px;
+    }
+
+    .admin-materi-slide-tool-header
+    {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-materi-slide-tool-actions
+    {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .admin-materi-slide-tool-body
+    {
+        padding: 11px;
+    }
+
+    .admin-materi-teacher-coco-preview
+    {
+        gap: 7px;
+        padding: 8px;
+    }
+
+    .admin-materi-teacher-coco-preview > img
+    {
+        width: 65px;
+        height: 78px;
+        flex-basis: 65px;
+    }
+}
+
+
+/* =========================================================
+   MATERIAL DELETE CONFIRMATION MODAL
+========================================================= */
+
+.admin-materi-delete-modal-backdrop
+{
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 2000;
+
+    display: grid;
+
+    place-items: center;
+
+    overflow-y: auto;
+
+    padding: 22px;
+
+    background: rgba(6, 31, 48, .58);
+
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+
+    animation: admin-materi-delete-backdrop-in .2s ease both;
+}
+
+
+.admin-materi-delete-modal
+{
+    position: relative;
+
+    display: grid;
+
+    width: min(100%, 445px);
+
+    min-width: 0;
+
+    overflow: hidden;
+
+    border: 1px solid #dce8ef;
+    border-radius: 19px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 25px 75px rgba(5, 36, 57, .22),
+        0 5px 16px rgba(5, 36, 57, .08);
+
+    animation: admin-materi-delete-modal-in .24s ease both;
+}
+
+
+/* =========================================================
+   MODAL HEADER
+========================================================= */
+
+.admin-materi-delete-modal-header
+{
+    display: flex;
+
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding: 22px 23px 0;
+}
+
+.admin-materi-delete-warning-icon
+{
+    display: grid;
+
+    width: 48px;
+    height: 48px;
+
+    flex: 0 0 48px;
+
+    place-items: center;
+
+    border: 1px solid #f2d7d3;
+    border-radius: 14px;
+
+    color: #c65a4e;
+    background: #fff1ef;
+}
+
+.admin-materi-delete-warning-icon svg
+{
+    width: 24px;
+    height: 24px;
+}
+
+.admin-materi-delete-modal-close
+{
+    display: grid;
+
+    width: 31px;
+    height: 31px;
+
+    flex: 0 0 31px;
+
+    place-items: center;
+
+    border: 1px solid #e3eaee;
+    border-radius: 9px;
+
+    color: #8598a4;
+    background: #f8fafb;
+
+    font-size: 20px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        border-color .18s ease,
+        color .18s ease,
+        background .18s ease;
+}
+
+.admin-materi-delete-modal-close:hover
+{
+    border-color: #e5b9b4;
+
+    color: #b34b4b;
+    background: #fff3f1;
+}
+
+
+/* =========================================================
+   MODAL CONTENT
+========================================================= */
+
+.admin-materi-delete-modal-content
+{
+    display: grid;
+
+    gap: 10px;
+
+    padding: 17px 23px 21px;
+}
+
+.admin-materi-delete-modal-eyebrow
+{
+    color: #1685c5;
+
+    font: 800 8px/1.4 "Manrope", sans-serif;
+
+    letter-spacing: .13em;
+}
+
+.admin-materi-delete-modal-content h2
+{
+    margin: 0;
+
+    color: #123f5e;
+
+    font: 800 23px/1.25 "Manrope", sans-serif;
+
+    letter-spacing: -.035em;
+}
+
+.admin-materi-delete-modal-content > p
+{
+    margin: 0;
+
+    color: #8194a1;
+
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   MATERIAL PREVIEW
+========================================================= */
+
+.admin-materi-delete-preview
+{
+    display: flex;
+
+    min-width: 0;
+
+    align-items: center;
+
+    gap: 11px;
+
+    margin-top: 5px;
+
+    border: 1px solid #e2eaf0;
+    border-radius: 11px;
+
+    padding: 12px;
+
+    background: #f7fafc;
+}
+
+.admin-materi-delete-preview-number
+{
+    display: grid;
+
+    width: 39px;
+    height: 39px;
+
+    flex: 0 0 39px;
+
+    place-items: center;
+
+    border: 1px solid #d5e5ed;
+    border-radius: 10px;
+
+    color: #1685c5;
+    background: #eaf5fb;
+
+    font: 800 10px/1 "Manrope", sans-serif;
+}
+
+.admin-materi-delete-preview-copy
+{
+    display: grid;
+
+    min-width: 0;
+
+    gap: 5px;
+}
+
+.admin-materi-delete-preview-copy strong
+{
+    overflow-wrap: anywhere;
+
+    color: #24485f;
+
+    font: 800 11px/1.4 "Manrope", sans-serif;
+}
+
+.admin-materi-delete-preview-copy small
+{
+    color: #8a9ca8;
+
+    font-size: 9px;
+    line-height: 1.4;
+}
+
+
+/* =========================================================
+   DELETE NOTICE
+========================================================= */
+
+.admin-materi-delete-notice
+{
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 9px;
+
+    border: 1px solid #f0ded4;
+    border-radius: 10px;
+
+    padding: 10px 11px;
+
+    background: #fff8f3;
+}
+
+.admin-materi-delete-notice svg
+{
+    width: 17px;
+    height: 17px;
+
+    flex: 0 0 17px;
+
+    margin-top: 1px;
+
+    color: #bd8050;
+}
+
+.admin-materi-delete-notice p
+{
+    margin: 0;
+
+    color: #94765f;
+
+    font-size: 9px;
+    line-height: 1.65;
+}
+
+
+/* =========================================================
+   MODAL FOOTER
+========================================================= */
+
+.admin-materi-delete-modal-footer
+{
+    display: flex;
+
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 9px;
+
+    border-top: 1px solid #edf1f4;
+
+    padding: 15px 23px;
+
+    background: #fbfcfd;
+}
+
+.admin-materi-delete-cancel,
+.admin-materi-delete-confirm
+{
+    display: inline-flex;
+
+    min-height: 39px;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    border-radius: 9px;
+
+    padding: 9px 13px;
+
+    font: 800 9px/1.2 "Manrope", sans-serif;
+
+    cursor: pointer;
+
+    transition:
+        border-color .18s ease,
+        background .18s ease,
+        color .18s ease,
+        transform .18s ease;
+}
+
+.admin-materi-delete-cancel
+{
+    border: 1px solid #dce6ec;
+
+    color: #607987;
+    background: #ffffff;
+}
+
+.admin-materi-delete-cancel:hover
+{
+    border-color: #b9cdd8;
+
+    color: #31566d;
+    background: #f3f8fa;
+}
+
+.admin-materi-delete-confirm
+{
+    border: 1px solid #d85c57;
+
+    color: #ffffff;
+    background: #c94d49;
+
+    box-shadow: 0 4px 11px rgba(201, 77, 73, .13);
+}
+
+.admin-materi-delete-confirm:hover
+{
+    transform: translateY(-1px);
+
+    border-color: #b83e3a;
+
+    background: #b83e3a;
+
+    box-shadow: 0 6px 15px rgba(201, 77, 73, .18);
+}
+
+.admin-materi-delete-confirm svg
+{
+    width: 15px;
+    height: 15px;
+}
+
+
+/* =========================================================
+   MODAL ANIMATIONS
+========================================================= */
+
+@keyframes admin-materi-delete-backdrop-in
+{
+    from
+    {
+        opacity: 0;
+    }
+
+    to
+    {
+        opacity: 1;
+    }
+}
+
+@keyframes admin-materi-delete-modal-in
+{
+    from
+    {
+        transform: translateY(9px) scale(.985);
+
+        opacity: 0;
+    }
+
+    to
+    {
+        transform: translateY(0) scale(1);
+
+        opacity: 1;
+    }
+}
+
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+html[data-theme="dark"] .admin-materi-delete-modal
+{
+    border-color: #36586b;
+
+    background: #173747;
+}
+
+html[data-theme="dark"] .admin-materi-delete-warning-icon
+{
+    border-color: #754b4b;
+
+    color: #ffaaa3;
+    background: #422f35;
+}
+
+html[data-theme="dark"] .admin-materi-delete-modal-content h2
+{
+    color: #e4f2f8;
+}
+
+html[data-theme="dark"] .admin-materi-delete-modal-content > p
+{
+    color: #a6bdcc;
+}
+
+html[data-theme="dark"] .admin-materi-delete-preview
+{
+    border-color: #36586b;
+
+    background: #1b4052;
+}
+
+html[data-theme="dark"] .admin-materi-delete-preview-number
+{
+    border-color: #42677d;
+
+    color: #a5dff8;
+    background: #234c64;
+}
+
+html[data-theme="dark"] .admin-materi-delete-preview-copy strong
+{
+    color: #e0edf5;
+}
+
+html[data-theme="dark"] .admin-materi-delete-preview-copy small
+{
+    color: #a6bdcc;
+}
+
+html[data-theme="dark"] .admin-materi-delete-notice
+{
+    border-color: #765747;
+
+    background: #3c302d;
+}
+
+html[data-theme="dark"] .admin-materi-delete-notice p
+{
+    color: #e1bfa5;
+}
+
+html[data-theme="dark"] .admin-materi-delete-modal-footer
+{
+    border-color: #36586b;
+
+    background: #193b4e;
+}
+
+html[data-theme="dark"] .admin-materi-delete-cancel
+{
+    border-color: #426174;
+
+    color: #c2d6e0;
+    background: #21465b;
+}
+
+html[data-theme="dark"] .admin-materi-delete-cancel:hover
+{
+    border-color: #5b829a;
+
+    background: #285269;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 520px)
+{
+    .admin-materi-delete-modal-backdrop
+    {
+        padding: 14px;
+    }
+
+    .admin-materi-delete-modal
+    {
+        border-radius: 15px;
+    }
+
+    .admin-materi-delete-modal-header
+    {
+        padding: 17px 17px 0;
+    }
+
+    .admin-materi-delete-modal-content
+    {
+        padding: 14px 17px 17px;
+    }
+
+    .admin-materi-delete-modal-footer
+    {
+        padding: 13px 17px;
+    }
+
+    .admin-materi-delete-modal-footer button
+    {
+        flex: 1;
+    }
+}

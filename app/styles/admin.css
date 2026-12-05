@@ -522,15 +522,6 @@
   accent-color: #287452;
 }
 
-.admin-content-heading {
-  margin: 0;
-  border: 1px solid #e0e9e2;
-  border-radius: 15px;
-  padding: 18px;
-  background: #fff;
-}
-
-.admin-content-heading > div > span,
 .admin-card-heading > div > span {
   color: #4a8963;
   font-size: 10px;
@@ -538,23 +529,8 @@
   letter-spacing: .08em;
 }
 
-.admin-content-heading h2 {
-  margin-top: 5px;
-}
-
 .admin-editor-card {
   padding: 22px;
-}
-
-.admin-editor-topline {
-  margin: -22px -22px 20px;
-  border-bottom: 1px solid #e8eee9;
-  border-radius: 17px 17px 0 0;
-  padding: 13px 22px;
-  color: #4c795c;
-  background: #f5f9f5;
-  font-size: 10px;
-  letter-spacing: .08em;
 }
 
 .admin-form-grid {
@@ -565,8 +541,6 @@
 
 .admin-form-grid label,
 .admin-form-select,
-.admin-slide-fields label,
-.admin-takeaway,
 .admin-explanation,
 .admin-upload-row label,
 .admin-new-category {
@@ -577,8 +551,6 @@
 
 .admin-form-grid label > span,
 .admin-form-select > span,
-.admin-slide-fields label > span,
-.admin-takeaway > span,
 .admin-explanation > span,
 .admin-upload-row label > span,
 .admin-new-category > label {
@@ -593,9 +565,6 @@
 
 .admin-form-grid input,
 .admin-form-grid textarea,
-.admin-slide-fields input,
-.admin-slide-fields textarea,
-.admin-takeaway input,
 .admin-explanation textarea,
 .admin-upload-row input,
 .admin-new-category input,
@@ -612,61 +581,17 @@
 }
 
 .admin-form-grid textarea,
-.admin-slide-fields textarea,
 .admin-explanation textarea {
   min-height: 92px;
   resize: vertical;
 }
 
-.admin-slide-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 19px 0;
-}
-
-.admin-slide-tabs button {
-  border: 1px solid #dce7de;
-  border-radius: 8px;
-  padding: 8px 11px;
-  color: #5d7164;
-  background: #fff;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.admin-slide-tabs button.active {
-  border-color: #4d9166;
-  color: #236443;
-  background: #edf6ef;
-}
-
-.admin-slide-fields {
-  display: grid;
-  gap: 14px;
-}
-
-.admin-lesson-media-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.admin-lesson-media-fields > div,
 .admin-news-cover {
   display: grid;
   min-width: 0;
   gap: 10px;
 }
 
-.admin-media-preview {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-}
-
-.admin-media-preview img,
-.admin-media-preview video,
 .admin-news-cover > img {
   display: block;
   width: 100%;
@@ -746,13 +671,6 @@
   accent-color: #1685bd;
 }
 
-.admin-takeaway {
-  border-left: 3px solid #69a87c;
-  border-radius: 0 10px 10px 0;
-  padding: 12px;
-  background: #f2f8f3;
-}
-
 .admin-editor-footer {
   display: flex;
   align-items: center;
@@ -767,26 +685,6 @@
 .admin-editor-footer small {
   margin-right: auto;
   color: #829087;
-  font-size: 11px;
-}
-
-.admin-resource-strip {
-  display: grid;
-  gap: 12px;
-  border: 1px solid #e0e9e2;
-  border-radius: 15px;
-  padding: 18px;
-  background: #fff;
-}
-
-.admin-resource-strip > div:first-child strong {
-  color: #315742;
-  font-size: 13px;
-}
-
-.admin-resource-strip p {
-  margin: 4px 0 0;
-  color: #7a8a80;
   font-size: 11px;
 }
 
@@ -1109,8 +1007,6 @@ html[data-theme="dark"] .admin-category-card,
 html[data-theme="dark"] .admin-question-table,
 html[data-theme="dark"] .admin-top-answers,
 html[data-theme="dark"] .admin-history-card,
-html[data-theme="dark"] .admin-content-heading,
-html[data-theme="dark"] .admin-resource-strip,
 html[data-theme="dark"] .admin-result-metrics > div {
   border-color: #315448;
   background: #17372f;
@@ -1151,9 +1047,6 @@ html[data-theme="dark"] .admin-mini-metrics > span,
 html[data-theme="dark"] .admin-button.secondary,
 html[data-theme="dark"] .admin-form-grid input,
 html[data-theme="dark"] .admin-form-grid textarea,
-html[data-theme="dark"] .admin-slide-fields input,
-html[data-theme="dark"] .admin-slide-fields textarea,
-html[data-theme="dark"] .admin-takeaway input,
 html[data-theme="dark"] .admin-explanation textarea,
 html[data-theme="dark"] .admin-upload-row input,
 html[data-theme="dark"] .admin-new-category input {
@@ -1277,7 +1170,6 @@ html[data-theme="dark"] .admin-sidebar > button.active {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .admin-lesson-media-fields,
   .admin-news-cover {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1313,11 +1205,6 @@ html[data-theme="dark"] .admin-sidebar > button.active {
   .admin-top-answers,
   .admin-history-card {
     padding: 15px;
-  }
-
-  .admin-editor-topline {
-    margin: -15px -15px 16px;
-    padding-inline: 15px;
   }
 
   .admin-editor-footer {

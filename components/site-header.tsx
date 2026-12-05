@@ -50,12 +50,45 @@ function isAdminViewActive(path: string, search: string, view: string) {
 }
 
 const adminLinks = [
-  { href: "/", label: "Situs Utama", active: () => false },
-  { href: "/admin?view=ringkasan", label: "Ringkasan", active: (path: string, search: string) => isAdminViewActive(path, search, "ringkasan") },
-  { href: "/admin?view=konten", label: "Kelola Konten", active: (path: string, search: string) => isAdminViewActive(path, search, "konten") },
-  { href: "/admin?view=berita", label: "Kelola Berita", active: (path: string, search: string) => isAdminViewActive(path, search, "berita") },
-  { href: "/admin?view=soal", label: "Kelola Soal", active: (path: string, search: string) => isAdminViewActive(path, search, "soal") },
-  { href: "/admin?view=hasil", label: "Hasil Uji", active: (path: string, search: string) => isAdminViewActive(path, search, "hasil") },
+    {
+        href: "/",
+        label: "Situs Utama",
+        active: () => false,
+    },
+    {
+        href: "/admin?view=ringkasan",
+        label: "Ringkasan",
+        active: (path: string, search: string) =>
+            isAdminViewActive(path, search, "ringkasan"),
+    },
+    {
+        href: "/admin/materi",
+        label: "Kelola Materi",
+        active: (path: string) => path === "/admin/materi",
+    },
+    {
+        href: "/admin/modul",
+        label: "Kelola Modul",
+        active: (path: string) => path === "/admin/modul",
+    },
+    {
+        href: "/admin?view=berita",
+        label: "Kelola Berita",
+        active: (path: string, search: string) =>
+            isAdminViewActive(path, search, "berita"),
+    },
+    {
+        href: "/admin?view=soal",
+        label: "Kelola Soal",
+        active: (path: string, search: string) =>
+            isAdminViewActive(path, search, "soal"),
+    },
+    {
+        href: "/admin?view=hasil",
+        label: "Hasil Uji",
+        active: (path: string, search: string) =>
+            isAdminViewActive(path, search, "hasil"),
+    },
 ];
 
 export default function SiteHeader() {

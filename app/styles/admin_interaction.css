@@ -1,0 +1,371 @@
+
+/* =========================================================
+   ADMIN INTERACTION EDITOR
+   CCUS EDU — INTERACTION CONFIGURATION
+========================================================= */
+
+.admin-interaction-editor
+{
+    display: grid;
+    min-width: 0;
+    gap: 18px;
+    border: 1px solid #dce8ef;
+    border-radius: 16px;
+    padding: 18px;
+    background: #f8fbfd;
+}
+
+.admin-interaction-editor-heading
+{
+    display: grid;
+    gap: 6px;
+}
+
+.admin-interaction-editor-heading > span
+{
+    color: #1685c5;
+    font: 800 8px/1.4 "Manrope", sans-serif;
+    letter-spacing: .12em;
+}
+
+.admin-interaction-editor-heading h4
+{
+    margin: 0;
+    color: #073b65;
+    font: 800 18px/1.3 "Manrope", sans-serif;
+}
+
+.admin-interaction-editor-heading p
+{
+    margin: 0;
+    color: #718594;
+    font-size: 10px;
+    line-height: 1.65;
+}
+
+.admin-interaction-field
+{
+    display: grid;
+    min-width: 0;
+    gap: 7px;
+}
+
+.admin-interaction-field > span
+{
+    color: #456171;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.admin-interaction-field input,
+.admin-interaction-field select,
+.admin-interaction-field textarea
+{
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    min-height: 39px;
+    border: 1px solid #d7e2e9;
+    border-radius: 10px;
+    outline: 0;
+    padding: 10px 12px;
+    color: #25465a;
+    background: #ffffff;
+    font: 500 10px/1.6 "Manrope", sans-serif;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.admin-interaction-field textarea
+{
+    min-height: 84px;
+    resize: vertical;
+}
+
+.admin-interaction-field input:focus,
+.admin-interaction-field select:focus,
+.admin-interaction-field textarea:focus
+{
+    border-color: #1685c5;
+    box-shadow: 0 0 0 3px rgba(22, 133, 197, .1);
+}
+
+.admin-interaction-settings
+{
+    display: grid;
+    min-width: 0;
+    gap: 15px;
+    border: 1px solid #dceae2;
+    border-radius: 13px;
+    padding: 14px;
+    background: #f1f8f3;
+}
+
+.admin-interaction-settings-heading
+{
+    display: grid;
+    gap: 5px;
+}
+
+.admin-interaction-settings-title
+{
+    color: #287b55;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .04em;
+}
+
+.admin-interaction-settings-heading p
+{
+    margin: 0;
+    color: #718b7e;
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+.admin-interaction-item-list
+{
+    display: grid;
+    min-width: 0;
+    gap: 11px;
+}
+
+.admin-interaction-item-card
+{
+    display: grid;
+    min-width: 0;
+    gap: 11px;
+    border: 1px solid #dce7ed;
+    border-radius: 11px;
+    padding: 12px;
+    background: #ffffff;
+}
+
+.admin-interaction-item-heading
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.admin-interaction-item-heading strong,
+.admin-interaction-item-card > strong
+{
+    color: #31566d;
+    font: 800 10px/1.35 "Manrope", sans-serif;
+}
+
+.admin-interaction-remove,
+.admin-interaction-add
+{
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font: 800 8px/1.2 "Manrope", sans-serif;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease;
+}
+
+.admin-interaction-remove
+{
+    border: 1px solid #f0d5d5;
+    color: #b34b4b;
+    background: #fff5f4;
+}
+
+.admin-interaction-remove:hover:not(:disabled)
+{
+    border-color: #e4aaaa;
+    background: #ffebea;
+}
+
+.admin-interaction-remove:disabled,
+.admin-interaction-add:disabled
+{
+    cursor: not-allowed;
+    opacity: .4;
+}
+
+.admin-interaction-add
+{
+    width: fit-content;
+    border: 1px solid #bcd9e8;
+    color: #176f9d;
+    background: #eff8fc;
+}
+
+.admin-interaction-add:hover
+{
+    border-color: #1685c5;
+    background: #e2f3fa;
+}
+
+.admin-interaction-help
+{
+    margin: 0;
+    color: #8195a2;
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+.admin-interaction-grid-two
+{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.admin-interaction-checkbox
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #526e80;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.admin-interaction-checkbox input
+{
+    width: 16px;
+    height: 16px;
+    accent-color: #1685c5;
+}
+
+.admin-interaction-hotspot-preview
+{
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 640 / 300;
+    border: 1px solid #d4e4ed;
+    border-radius: 12px;
+    background: #e9f5fa;
+}
+
+.admin-interaction-hotspot-preview > svg
+{
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.admin-interaction-hotspot-marker
+{
+    position: absolute;
+    display: grid;
+    width: 27px;
+    height: 27px;
+    place-items: center;
+    transform: translate(-50%, -50%);
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    color: #073b65;
+    background: #b8e64a;
+    box-shadow: 0 2px 8px rgba(7, 59, 101, .2);
+    font: 900 9px/1 "Manrope", sans-serif;
+}
+
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+html[data-theme="dark"] .admin-interaction-editor
+{
+    border-color: #36586b;
+    background: #173747;
+}
+
+html[data-theme="dark"] .admin-interaction-editor-heading h4
+{
+    color: #e0edf5;
+}
+
+html[data-theme="dark"] .admin-interaction-editor-heading p,
+html[data-theme="dark"] .admin-interaction-help
+{
+    color: #a6bdcc;
+}
+
+html[data-theme="dark"] .admin-interaction-field > span,
+html[data-theme="dark"] .admin-interaction-item-heading strong,
+html[data-theme="dark"] .admin-interaction-item-card > strong
+{
+    color: #c5d9e3;
+}
+
+html[data-theme="dark"] .admin-interaction-field input,
+html[data-theme="dark"] .admin-interaction-field select,
+html[data-theme="dark"] .admin-interaction-field textarea
+{
+    border-color: #3a5c6d;
+    color: #e2f0f6;
+    background: #193d50;
+}
+
+html[data-theme="dark"] .admin-interaction-settings
+{
+    border-color: #36586b;
+    background: #1a4054;
+}
+
+html[data-theme="dark"] .admin-interaction-settings-title
+{
+    color: #a9dfbd;
+}
+
+html[data-theme="dark"] .admin-interaction-settings-heading p
+{
+    color: #a6bdcc;
+}
+
+html[data-theme="dark"] .admin-interaction-item-card
+{
+    border-color: #36586b;
+    background: #193b4e;
+}
+
+html[data-theme="dark"] .admin-interaction-hotspot-preview
+{
+    border-color: #36586b;
+}
+
+html[data-theme="dark"] .admin-interaction-remove
+{
+    border-color: #754b4b;
+    color: #ffaaa3;
+    background: #422f35;
+}
+
+html[data-theme="dark"] .admin-interaction-add
+{
+    border-color: #42677d;
+    color: #bde2f3;
+    background: #20465b;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 620px)
+{
+    .admin-interaction-editor
+    {
+        padding: 13px;
+    }
+
+    .admin-interaction-settings
+    {
+        padding: 11px;
+    }
+
+    .admin-interaction-grid-two
+    {
+        grid-template-columns: 1fr;
+    }
+}

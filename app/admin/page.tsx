@@ -1,12 +1,12 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import AdminSetupMessage from "@/components/admin-setup-message";
+import AdminSetupMessage from "@/components/admin/admin-setup-message";
 import {
   ADMIN_COOKIE_NAME,
   getAdminSession,
   isAdminConfigured,
-} from "@/lib/server/admin-auth";
+} from "@/lib/server/admin/auth";
 import AdminDashboard from "./admin-dashboard";
 
 export default function AdminPage() {

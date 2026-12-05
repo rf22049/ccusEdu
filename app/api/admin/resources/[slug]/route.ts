@@ -1,11 +1,16 @@
-import { getAdminSession, getAdminSessionToken } from "@/lib/server/admin-auth";
+import { getAdminSession, getAdminSessionToken } from "@/lib/server/admin/auth";
 import { serviceUnavailable } from "@/lib/server/api";
 import { ensureDatabase, getDatabasePool } from "@/lib/server/database";
 import { isSameOriginRequest } from "@/lib/server/http";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
-const MAX_FILE_BYTES = 15 * 1024 * 1024;
+const MAX_RESOURCE_FILE_BYTES = 100 * 1024 * 1024;
+
+const MAX_COVER_FILE_BYTES = 15 * 1024 * 1024;
+
+const MULTIPART_OVERHEAD_BYTES = 1024 * 1024;
+
 const allowedTypes: Record<string, string> = {
   ".pdf": "application/pdf",
   ".ppt": "application/vnd.ms-powerpoint",
@@ -72,48 +77,183 @@ export async function GET(request: Request, { params }: RouteContext) {
   }
 }
 
-export async function PUT(request: Request, { params }: RouteContext) {
-  const denied = await authorize(request);
-  if (denied) return denied;
-  const { slug } = await params;
-  if (!validSlug(slug)) return Response.json({ error: "Materi tidak valid." }, { status: 400 });
 
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > MAX_FILE_BYTES + 32_768) {
-    return Response.json({ error: "Ukuran berkas maksimum 15 MB." }, { status: 413 });
-  }
+export async function PUT(request: Request, { params }: RouteContext)
+{
+    const denied = await authorize(request);
 
-  try {
-    const form = await request.formData();
-    const file = form.get("file");
-    if (!(file instanceof File) || file.size < 1 || file.size > MAX_FILE_BYTES) {
-      return Response.json({ error: "Pilih berkas dengan ukuran maksimum 15 MB." }, { status: 400 });
-    }
-    const filename = file.name.split(/[\\/]/).pop()?.replace(/[\u0000-\u001f]/g, "").trim() ?? "";
-    const extension = filename.slice(filename.lastIndexOf(".")).toLowerCase();
-    const mediaType = allowedTypes[extension];
-    if (!mediaType || filename.length > 180) {
-      return Response.json({ error: "Format file harus PDF, PPT, PPTX, MP4, JPG, PNG, atau WEBP." }, { status: 400 });
+    if (denied)
+    {
+        return denied;
     }
 
-    await ensureDatabase();
-    await getDatabasePool().query(
-      `INSERT INTO resource_files (slug, original_name, media_type, file_data, updated_at)
-       VALUES (?, ?, ?, ?, UTC_TIMESTAMP(3))
-       ON DUPLICATE KEY UPDATE
-         original_name = VALUES(original_name),
-         media_type = VALUES(media_type),
-         file_data = VALUES(file_data),
-         updated_at = UTC_TIMESTAMP(3)`,
-      [slug, filename, mediaType, Buffer.from(await file.arrayBuffer())],
+    const { slug } = await params;
+
+    if (!validSlug(slug))
+    {
+        return Response.json(
+            { error: "Materi tidak valid." },
+            { status: 400 }
+        );
+    }
+
+
+    // ==========================================
+    // FILE SIZE LIMIT
+    // ==========================================
+
+    const isCoverUpload = slug.startsWith("cover-");
+
+    const maxFileBytes = isCoverUpload
+        ? MAX_COVER_FILE_BYTES
+        : MAX_RESOURCE_FILE_BYTES;
+
+    const maxSizeLabel = isCoverUpload
+        ? "15 MB"
+        : "100 MB";
+
+    const contentLength = Number(
+        request.headers.get("content-length") ?? 0
     );
-    return Response.json(
-      { name: filename, size: file.size },
-      { headers: { "Cache-Control": "no-store" } },
-    );
-  } catch (error) {
-    return serviceUnavailable("Shared resource upload", error);
-  }
+
+    if (
+        contentLength >
+        maxFileBytes + MULTIPART_OVERHEAD_BYTES
+    )
+    {
+        return Response.json(
+            {
+                error: `Ukuran berkas maksimum ${maxSizeLabel}.`,
+            },
+            { status: 413 }
+        );
+    }
+
+
+    try
+    {
+        const form = await request.formData();
+
+        const file = form.get("file");
+
+        if (!(file instanceof File))
+        {
+            return Response.json(
+                { error: "Pilih berkas terlebih dahulu." },
+                { status: 400 }
+            );
+        }
+
+        if (file.size < 1)
+        {
+            return Response.json(
+                { error: "Berkas tidak boleh kosong." },
+                { status: 400 }
+            );
+        }
+
+        if (file.size > maxFileBytes)
+        {
+            return Response.json(
+                {
+                    error: `Ukuran berkas maksimum ${maxSizeLabel}.`,
+                },
+                { status: 413 }
+            );
+        }
+
+
+        // ======================================
+        // FILE VALIDATION
+        // ======================================
+
+        const filename = file.name
+            .split(/[\\/]/)
+            .pop()
+            ?.replace(/[\u0000-\u001f]/g, "")
+            .trim() ?? "";
+
+        const extension = filename
+            .slice(filename.lastIndexOf("."))
+            .toLowerCase();
+
+        const mediaType = allowedTypes[extension];
+
+        if (!mediaType || filename.length > 180)
+        {
+            return Response.json(
+                {
+                    error: "Format file harus PDF, PPT, PPTX, MP4, JPG, PNG, atau WEBP.",
+                },
+                { status: 400 }
+            );
+        }
+
+        if (
+            isCoverUpload &&
+            !mediaType.startsWith("image/")
+        )
+        {
+            return Response.json(
+                {
+                    error: "Sampul hanya menerima JPG, PNG, atau WEBP.",
+                },
+                { status: 400 }
+            );
+        }
+
+
+        // ======================================
+        // DATABASE STORAGE
+        // ======================================
+
+        await ensureDatabase();
+
+        const fileBuffer = Buffer.from(
+            await file.arrayBuffer()
+        );
+
+        await getDatabasePool().query(
+            `INSERT INTO resource_files (
+                slug,
+                original_name,
+                media_type,
+                file_data,
+                updated_at
+            )
+            VALUES (?, ?, ?, ?, UTC_TIMESTAMP(3))
+            ON DUPLICATE KEY UPDATE
+                original_name = VALUES(original_name),
+                media_type = VALUES(media_type),
+                file_data = VALUES(file_data),
+                updated_at = UTC_TIMESTAMP(3)`,
+            [
+                slug,
+                filename,
+                mediaType,
+                fileBuffer,
+            ],
+        );
+
+        return Response.json(
+            {
+                name: filename,
+                size: file.size,
+            },
+            {
+                headers: {
+                    "Cache-Control": "no-store",
+                },
+            },
+        );
+    }
+    catch (error)
+    {
+        return serviceUnavailable(
+            "Shared resource upload",
+            error
+        );
+    }
 }
 
 export async function DELETE(request: Request, { params }: RouteContext) {

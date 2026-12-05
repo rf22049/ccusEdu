@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Belajar CCUS — CCUS Edu",
-  description: "Pelajari konsep, proses, teknologi, dan penerapan CCUS.",
+  title: "Belajar CCS — CCS Edu",
+  description: "Pelajari konsep, proses, teknologi, dan penerapan CCS.",
 };
 
 export default function LearningLayout({

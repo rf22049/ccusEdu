@@ -5,7 +5,7 @@ import {
   createAdminSession,
   isAdminConfigured,
   verifyAdminCredentials,
-} from "@/lib/server/admin-auth";
+} from "@/lib/server/admin/auth";
 import { isRecord, readJsonBody, serviceUnavailable } from "@/lib/server/api";
 import { isSameOriginRequest } from "@/lib/server/http";
 

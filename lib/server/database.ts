@@ -72,7 +72,7 @@ export function getDatabasePool() {
       connectTimeout: 10_000,
       timezone: "Z",
       ssl: useSsl ? { rejectUnauthorized: true } : undefined,
-    }));
+  }));
     globals.ccusDatabasePool.on("connection", (connection) => {
       connection.on("error", (error) => {
         console.error("MySQL connection failed.", error);

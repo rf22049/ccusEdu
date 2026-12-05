@@ -1,4 +1,11 @@
-import { learningMaterials, type LearningMaterial } from "@/lib/materials";
+import {
+    getLessonSlides,
+    learningMaterials,
+    type ContentBlock,
+    type LearningMaterial,
+    INTERACTION_KINDS,
+} from "@/lib/materials";
+
 import { defaultNews, type Article } from "@/lib/news-content";
 
 export type ResourceCategory = "modul" | "infografik" | "video";
@@ -11,13 +18,14 @@ export type QuestionCategory = {
 };
 
 export type DownloadableMaterial = {
-  slug: string;
-  title: string;
-  description: string;
-  category: ResourceCategory;
-  format: ResourceFormat;
-  topics: string;
-  filename: string;
+    slug: string;
+    title: string;
+    description: string;
+    category: ResourceCategory;
+    format: ResourceFormat;
+    topics: string;
+    filename: string;
+    coverImage?: string;
 };
 
 export type QuizQuestion = {
@@ -136,26 +144,267 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isLesson(value: unknown): value is LearningMaterial {
-  if (!isRecord(value) || !Array.isArray(value.slides)) return false;
-  return typeof value.slug === "string"
-    && typeof value.number === "number"
-    && typeof value.title === "string"
-    && typeof value.short_title === "string"
-    && typeof value.category === "string"
-    && typeof value.icon === "string"
-    && typeof value.description === "string"
-    && typeof value.duration === "string"
-    && value.slides.every((slide) => (
-      isRecord(slide)
-      && typeof slide.title === "string"
-      && typeof slide.body === "string"
-      && typeof slide.takeaway === "string"
-      && (slide.imageFileSlug === undefined
-        || (typeof slide.imageFileSlug === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/.test(slide.imageFileSlug)))
-      && (slide.videoFileSlug === undefined
-        || (typeof slide.videoFileSlug === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/.test(slide.videoFileSlug)))
-    ));
+function isSafeMediaSlug(value: unknown): value is string
+{
+    return typeof value === "string"
+        && /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/.test(value);
+}
+
+
+function isInteractionSettings(
+    value: unknown
+): boolean
+{
+    if (
+        typeof value !== "object"
+        || value === null
+        || Array.isArray(value)
+    )
+    {
+        return false;
+    }
+
+    return Object.values(value).every((setting) =>
+        setting === null
+        || typeof setting === "string"
+        || typeof setting === "boolean"
+        || (
+            typeof setting === "number"
+            && Number.isFinite(setting)
+        )
+    );
+}
+
+
+function isContentBlock(value: unknown): value is ContentBlock
+{
+    if (
+        !isRecord(value)
+        || typeof value.id !== "string"
+        || !/^[A-Za-z0-9_-]{1,100}$/.test(value.id)
+    )
+    {
+        return false;
+    }
+
+    if (value.type === "text")
+    {
+        return typeof value.heading === "string"
+            && typeof value.body === "string"
+            && (
+                value.takeaway === undefined
+                || typeof value.takeaway === "string"
+            )
+            && (
+                value.imageFileSlug === undefined
+                || isSafeMediaSlug(value.imageFileSlug)
+            )
+            && (
+                value.videoFileSlug === undefined
+                || isSafeMediaSlug(value.videoFileSlug)
+            )
+            && (
+                value.legacyCocoMessage === undefined
+                || typeof value.legacyCocoMessage === "boolean"
+            );
+    }
+
+    if (value.type === "image")
+    {
+        return (
+            value.mediaKind === "image"
+            || value.mediaKind === "video"
+        )
+            && (
+                value.fileSlug === undefined
+                || isSafeMediaSlug(value.fileSlug)
+            )
+            && typeof value.alt === "string"
+            && typeof value.caption === "string";
+    }
+
+    if (value.type === "interaction")
+    {
+        return INTERACTION_KINDS.some(
+            (kind) => kind === value.interactionType)
+            && typeof value.title === "string"
+            && typeof value.instructions === "string"
+            && (
+                value.settings === undefined
+                || isInteractionSettings(value.settings)
+            );
+    }
+
+    if (value.type === "coco_dialogue")
+    {
+        return typeof value.dialogue === "string"
+            && [
+                "on-enter",
+                "on-view",
+                "manual",
+            ].includes(String(value.trigger));
+    }
+
+    return false;
+}
+
+
+
+function isSlideTool(value: unknown): boolean
+{
+    if (
+        !isRecord(value)
+        || typeof value.id !== "string"
+        || !/^[A-Za-z0-9_-]{1,100}$/.test(value.id)
+    )
+    {
+        return false;
+    }
+
+
+    if (value.type === "text")
+    {
+        return typeof value.content === "string";
+    }
+
+
+    if (
+        value.type === "image"
+        || value.type === "video"
+    )
+    {
+        return (
+            (
+                value.fileSlug === undefined
+                || isSafeMediaSlug(value.fileSlug)
+            )
+            && typeof value.alt === "string"
+            && typeof value.caption === "string"
+        );
+    }
+
+
+    if (value.type === "coco_dialogue")
+    {
+        return typeof value.dialogue === "string"
+            && (
+                value.trigger === undefined
+                || value.trigger === "on-slide-enter"
+                || value.trigger === "manual"
+            );
+    }
+
+    if (value.type === "interaction")
+    {
+        return INTERACTION_KINDS.some(
+            (kind) => kind === value.interactionType)
+            && typeof value.title === "string"
+            && typeof value.instructions === "string"
+            && (
+                value.settings === undefined
+                || isInteractionSettings(value.settings)
+            );
+    }
+
+    return false;
+}
+
+function isLesson(value: unknown): value is LearningMaterial
+{
+    if (
+        !isRecord(value)
+        || !Array.isArray(value.slides)
+    )
+    {
+        return false;
+    }
+
+
+    const validSlides = value.slides.every((slide) =>
+    {
+        if (
+            !isRecord(slide)
+            || typeof slide.title !== "string"
+            || slide.title.trim().length === 0
+            || slide.title.length > 180
+        )
+        {
+            return false;
+        }
+
+
+        const validId =
+            slide.id === undefined
+            || (
+                typeof slide.id === "string"
+                && /^[A-Za-z0-9_-]{1,100}$/.test(slide.id)
+            );
+
+
+        const validTools =
+            slide.tools === undefined
+                ? (
+                    (
+                        slide.body === undefined
+                        || typeof slide.body === "string"
+                    )
+                    && (
+                        slide.takeaway === undefined
+                        || typeof slide.takeaway === "string"
+                    )
+                    && (
+                        slide.imageFileSlug === undefined
+                        || isSafeMediaSlug(slide.imageFileSlug)
+                    )
+                    && (
+                        slide.videoFileSlug === undefined
+                        || isSafeMediaSlug(slide.videoFileSlug)
+                    )
+                )
+                : (
+                    Array.isArray(slide.tools)
+                    && slide.tools.length <= 20
+                    && slide.tools.every(isSlideTool)
+                );
+
+
+        return validId && validTools;
+    });
+
+
+    const validLegacyBlocks =
+        value.contentBlocks === undefined
+        || (
+            Array.isArray(value.contentBlocks)
+            && value.contentBlocks.length <= 100
+            && value.contentBlocks.every(isContentBlock)
+        );
+
+
+    const validStatus =
+        value.status === undefined
+        || value.status === "draft"
+        || value.status === "published";
+
+
+    const validCover =
+        value.coverFileSlug === undefined
+        || isSafeMediaSlug(value.coverFileSlug);
+
+
+    return typeof value.slug === "string"
+        && typeof value.number === "number"
+        && Number.isInteger(value.number)
+        && typeof value.title === "string"
+        && typeof value.short_title === "string"
+        && typeof value.category === "string"
+        && typeof value.icon === "string"
+        && typeof value.description === "string"
+        && typeof value.duration === "string"
+        && validSlides
+        && validLegacyBlocks
+        && validStatus
+        && validCover;
 }
 
 function isArticleSection(value: unknown) {
@@ -195,14 +444,18 @@ function isArticle(value: unknown): value is Article {
 }
 
 function isResource(value: unknown): value is DownloadableMaterial {
-  return isRecord(value)
-    && typeof value.slug === "string"
-    && typeof value.title === "string"
-    && typeof value.description === "string"
-    && ["modul", "infografik", "video"].includes(String(value.category))
-    && ["pdf", "ppt", "mp4"].includes(String(value.format))
-    && typeof value.topics === "string"
-    && typeof value.filename === "string";
+    return isRecord(value)
+        && typeof value.slug === "string"
+        && typeof value.title === "string"
+        && typeof value.description === "string"
+        && ["modul", "infografik", "video"].includes(String(value.category))
+        && ["pdf", "ppt", "mp4"].includes(String(value.format))
+        && typeof value.topics === "string"
+        && typeof value.filename === "string"
+        && (
+            value.coverImage === undefined
+            || typeof value.coverImage === "string"
+        );
 }
 
 function isQuestion(value: unknown): value is QuizQuestion {
@@ -260,14 +513,43 @@ export function isSiteContent(value: unknown): value is SiteContent {
     && value.questions.every((question) => categoryIds.has(question.category));
 }
 
-export function normalizeSiteContent(value: unknown): SiteContent | null {
-  if (!isStoredSiteContent(value)) return null;
-  const content: SiteContent = {
-    ...value,
-    news: value.news ?? defaultSiteContent.news,
-    questionCategories: value.questionCategories ?? defaultQuestionCategories,
-  };
-  return isSiteContent(content) ? content : null;
+export function normalizeSiteContent(
+    value: unknown
+): SiteContent | null
+{
+    if (!isStoredSiteContent(value))
+    {
+        return null;
+    }
+
+
+    const lessons = value.lessons.map((storedLesson) =>
+    {
+        const {
+            contentBlocks: _legacyContentBlocks,
+            ...lesson
+        } = storedLesson;
+
+        return {
+            ...lesson,
+            slides: getLessonSlides(storedLesson),
+            status: storedLesson.status ?? "published",
+        };
+    });
+
+
+    const content: SiteContent = {
+        ...value,
+        lessons,
+        news: value.news ?? defaultSiteContent.news,
+        questionCategories:
+            value.questionCategories ?? defaultQuestionCategories,
+    };
+
+
+    return isSiteContent(content)
+        ? content
+        : null;
 }
 
 export function getDefaultSiteContent() {

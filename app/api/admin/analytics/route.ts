@@ -1,7 +1,7 @@
-import { getAdminSession, getAdminSessionToken } from "@/lib/server/admin-auth";
+import { getAdminSession, getAdminSessionToken } from "@/lib/server/admin/auth";
 import { serviceUnavailable } from "@/lib/server/api";
 import { ensureDatabase } from "@/lib/server/database";
-import { getAdminAnalyticsSummary } from "@/lib/server/admin-analytics";
+import { getAdminAnalyticsSummary } from "@/lib/server/admin/analytics";
 
 export async function GET(request: Request) {
   const token = getAdminSessionToken(request);

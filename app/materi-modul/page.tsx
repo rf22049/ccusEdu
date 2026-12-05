@@ -229,40 +229,54 @@ export default function MaterialsPage() {
 
                       {/* CARD VISUAL CONTENT */}
                       <div className="material-card-visual">
+                        <div className={`material-card-art material-card-art-${material.category}`}>
 
-                          <div className={`material-card-art material-card-art-${material.category}`}>
+                            {material.coverImage ? (
+                              <img
+                                  className="material-card-image is-cover-upload"
+                                  src={material.coverImage}
+                                  alt={`Sampul ${material.title}`}
+                                  width={600}
+                                  height={340}
+                                  loading="lazy"
+                                  decoding="async"
+                              />
+                            ) : material.category === "modul" ? (
+                                <img
+                                    className="material-card-image"
+                                    src="/images/ccus_edu_asset_library/ccus_process_nature/ccus_process_nature_04.png"
+                                    alt=""
+                                    width={220}
+                                    height={126}
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            ) : material.category === "infografik" ? (
+                                <img
+                                    className="material-card-image"
+                                    src="/images/ccus_edu_asset_library/ccus_process_nature/ccus_process_nature_06.png"
+                                    alt=""
+                                    width={220}
+                                    height={126}
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            ) : (
+                                <img
+                                    className="material-card-image"
+                                    src="/images/ccus_edu_asset_library/coco_game_education/coco_game_education_03.png"
+                                    alt=""
+                                    width={220}
+                                    height={126}
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            )}
 
-                              {material.category === "modul" ? (
-                                  <Image
-                                      className="material-card-image"
-                                      src="/images/ccus_edu_asset_library/ccus_process_nature/ccus_process_nature_04.png"
-                                      alt=""
-                                      width={220}
-                                      height={126}
-                                  />
-                              ) : material.category === "infografik" ? (
-                                  <Image
-                                      className="material-card-image"
-                                      src="/images/ccus_edu_asset_library/ccus_process_nature/ccus_process_nature_06.png"
-                                      alt=""
-                                      width={220}
-                                      height={126}
-                                  />
-                              ) : (
-                                  <Image
-                                      className="material-card-image"
-                                      src="/images/ccus_edu_asset_library/coco_game_education/coco_game_education_03.png"
-                                      alt=""
-                                      width={220}
-                                      height={126}
-                                  />
-                              )}
-
-                              <span className="material-format-badge">
-                                  {material.format.toUpperCase()}
-                              </span>
-
-                          </div>
+                            <span className="material-format-badge">
+                                {material.format.toUpperCase()}
+                            </span>
+                        </div>
 
                           <div className="material-card-body">
 

@@ -229,7 +229,7 @@ export default function SiteFooter()
             <div className="container footer-bottom">
 
                 <span>
-                    © 2026 CCUS Edu. All rights reserved.
+                    © 2026 CCS Edu. All rights reserved.
                 </span>
 
                 <Link

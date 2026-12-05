@@ -1,0 +1,493 @@
+
+import type {
+    InteractionKind,
+    InteractionSettings,
+} from "@/lib/materials";
+
+
+/* =========================================================
+   INTERACTION DATA TYPES
+========================================================= */
+
+export type ExploreItem = {
+    id: string;
+    label: string;
+    description: string;
+};
+
+export type HotspotItem = {
+    id: string;
+    label: string;
+    description: string;
+    x: number;
+    y: number;
+};
+
+export type DragDropItem = {
+    id: string;
+    label: string;
+    accepted: boolean;
+    feedback: string;
+};
+
+export type ChoiceOption = {
+    id: string;
+    label: string;
+    correct: boolean;
+    feedback: string;
+};
+
+export type DecisionChoice = {
+    id: string;
+    label: string;
+    consequence: string;
+    feedback: string;
+    recommended: boolean;
+};
+
+export type ProcessStep = {
+    id: string;
+    title: string;
+    description: string;
+};
+
+export type ScenarioDefinition = {
+    title: string;
+    description: string;
+};
+
+
+export type InteractionDefinition = {
+    type: InteractionKind;
+    label: string;
+    description: string;
+    defaultTitle: string;
+    defaultInstructions: string;
+    defaults: InteractionSettings;
+};
+
+
+/* =========================================================
+   DEFAULT CONFIGURATIONS
+========================================================= */
+
+const DEFAULT_EXPLORE_ITEMS: ExploreItem[] = [
+    {
+        id: "source",
+        label: "Sumber Emisi",
+        description: "CO₂ dapat berasal dari aliran emisi fasilitas industri dan pembangkit.",
+    },
+    {
+        id: "capture",
+        label: "Penangkapan",
+        description: "Teknologi pemisahan menangkap CO₂ dari aliran gas sebelum dilepaskan.",
+    },
+    {
+        id: "storage",
+        label: "Penyimpanan",
+        description: "CO₂ dapat disimpan pada formasi geologi yang telah dinilai sesuai.",
+    },
+];
+
+
+const DEFAULT_HOTSPOTS: HotspotItem[] = [
+    {
+        id: "well",
+        label: "Sumur Injeksi",
+        description: "Sumur menjadi jalur terkontrol untuk menginjeksikan CO₂ ke formasi bawah permukaan.",
+        x: 50,
+        y: 35,
+    },
+    {
+        id: "caprock",
+        label: "Batuan Penutup",
+        description: "Lapisan batuan berpermeabilitas rendah membantu membatasi migrasi CO₂ ke atas.",
+        x: 75,
+        y: 61,
+    },
+    {
+        id: "reservoir",
+        label: "Reservoir",
+        description: "Ruang pori dalam batuan reservoir menjadi tempat CO₂ tersimpan.",
+        x: 38,
+        y: 78,
+    },
+];
+
+
+const DEFAULT_DRAG_ITEMS: DragDropItem[] = [
+    {
+        id: "co2",
+        label: "CO₂",
+        accepted: true,
+        feedback: "CO₂ merupakan komponen yang menjadi sasaran proses penangkapan.",
+    },
+    {
+        id: "oxygen",
+        label: "Oksigen",
+        accepted: false,
+        feedback: "Aktivitas ini berfokus pada pemisahan CO₂, bukan memindahkan oksigen sebagai objek sasaran.",
+    },
+    {
+        id: "nitrogen",
+        label: "Nitrogen",
+        accepted: false,
+        feedback: "Nitrogen bukan objek sasaran pada aktivitas penangkapan CO₂ ini.",
+    },
+];
+
+
+const DEFAULT_OPTIONS: ChoiceOption[] = [
+    {
+        id: "option-1",
+        label: "Menangkap CO₂ dari sumber emisi",
+        correct: true,
+        feedback: "Tepat. CO₂ dipisahkan dari aliran emisi agar dapat ditangani lebih lanjut.",
+    },
+    {
+        id: "option-2",
+        label: "Mengubah seluruh CO₂ menjadi oksigen",
+        correct: false,
+        feedback: "Teknologi CCS tidak mengubah seluruh CO₂ menjadi oksigen.",
+    },
+    {
+        id: "option-3",
+        label: "Menghilangkan seluruh kebutuhan energi",
+        correct: false,
+        feedback: "CCS bukan teknologi yang menghilangkan kebutuhan energi.",
+    },
+];
+
+
+const DEFAULT_DECISIONS: DecisionChoice[] = [
+    {
+        id: "capture",
+        label: "Menangkap CO₂ sebelum dilepaskan",
+        consequence: "Aliran CO₂ dapat dipisahkan dan dikondisikan untuk tahap berikutnya.",
+        feedback: "Pilihan ini mengikuti tujuan dasar teknologi penangkapan karbon.",
+        recommended: true,
+    },
+    {
+        id: "release",
+        label: "Melepaskan CO₂ langsung ke atmosfer",
+        consequence: "CO₂ tetap dilepaskan ke atmosfer dan tidak masuk ke rantai penanganan CCS.",
+        feedback: "Pilihan ini tidak mencapai tujuan penangkapan CO₂.",
+        recommended: false,
+    },
+];
+
+
+const DEFAULT_PROCESS_STEPS: ProcessStep[] = [
+    {
+        id: "capture",
+        title: "Capture",
+        description: "CO₂ dipisahkan dari aliran emisi pada fasilitas penangkap.",
+    },
+    {
+        id: "transport",
+        title: "Transport",
+        description: "CO₂ yang telah dikondisikan diangkut melalui sarana yang sesuai.",
+    },
+    {
+        id: "storage",
+        title: "Storage",
+        description: "CO₂ diinjeksi ke formasi geologi yang telah dinilai layak dan dipantau.",
+    },
+];
+
+
+/* =========================================================
+   INTERACTION REGISTRY
+========================================================= */
+
+export const INTERACTION_REGISTRY: Record<
+    InteractionKind,
+    InteractionDefinition
+> = {
+    "click-explore": {
+        type: "click-explore",
+        label: "Click & Explore",
+        description: "Siswa memilih objek untuk membuka penjelasan masing-masing.",
+        defaultTitle: "Jelajahi Objek",
+        defaultInstructions: "Pilih setiap objek untuk mengetahui perannya dalam proses CCUS.",
+        defaults: {
+            items: JSON.stringify(DEFAULT_EXPLORE_ITEMS),
+        },
+    },
+
+    "image-hotspot": {
+        type: "image-hotspot",
+        label: "Image Hotspot",
+        description: "Siswa memilih titik pada ilustrasi untuk melihat penjelasan.",
+        defaultTitle: "Kenali Bagian Ilustrasi",
+        defaultInstructions: "Pilih titik bernomor pada ilustrasi untuk mempelajari bagian tersebut.",
+        defaults: {
+            hotspots: JSON.stringify(DEFAULT_HOTSPOTS),
+        },
+    },
+
+    "slider-simulation": {
+        type: "slider-simulation",
+        label: "Slider Simulation",
+        description: "Siswa mengubah parameter dan mengamati perubahan visual serta keterangannya.",
+        defaultTitle: "Simulasi Perubahan Parameter",
+        defaultInstructions: "Geser pengatur untuk melihat bagaimana perubahan nilai memengaruhi simulasi.",
+        defaults: {
+            variableLabel: "Intensitas parameter",
+            min: 0,
+            max: 100,
+            initial: 50,
+            unit: "%",
+            lowThreshold: 34,
+            highThreshold: 67,
+            lowLabel: "Rentang rendah",
+            mediumLabel: "Rentang sedang",
+            highLabel: "Rentang tinggi",
+            lowFeedback: "Nilai berada pada rentang rendah.",
+            mediumFeedback: "Nilai berada pada rentang sedang.",
+            highFeedback: "Nilai berada pada rentang tinggi.",
+        },
+    },
+
+    "drag-and-drop": {
+        type: "drag-and-drop",
+        label: "Drag and Drop",
+        description: "Siswa memindahkan objek ke area tujuan dan menerima feedback.",
+        defaultTitle: "Tempatkan Objek yang Tepat",
+        defaultInstructions: "Seret objek yang sesuai ke area tujuan. Pada perangkat sentuh, kamu juga bisa mengetuk objek lalu memilih area tujuan.",
+        defaults: {
+            targetLabel: "Area Penangkapan CO₂",
+            successFeedback: "Tepat! Objek sesuai berhasil ditempatkan.",
+            items: JSON.stringify(DEFAULT_DRAG_ITEMS),
+        },
+    },
+
+    "sequence-builder": {
+        type: "sequence-builder",
+        label: "Sequence Builder",
+        description: "Siswa menyusun kembali tahapan sesuai urutan proses.",
+        defaultTitle: "Susun Tahapan Proses",
+        defaultInstructions: "Atur tahapan dari awal hingga akhir, lalu periksa urutannya.",
+        defaults: {
+            steps: JSON.stringify(DEFAULT_PROCESS_STEPS),
+            successFeedback: "Urutannya benar. Kamu sudah menyusun seluruh tahapan dengan tepat.",
+            retryFeedback: "Belum tepat. Periksa kembali hubungan antar-tahap.",
+        },
+    },
+
+    "multiple-choice": {
+        type: "multiple-choice",
+        label: "Multiple Choice",
+        description: "Siswa memilih satu jawaban dan langsung melihat feedback.",
+        defaultTitle: "Pilih Jawaban yang Tepat",
+        defaultInstructions: "Baca pertanyaan, kemudian pilih satu jawaban yang paling tepat.",
+        defaults: {
+            question: "Apa tujuan utama proses penangkapan CO₂?",
+            options: JSON.stringify(DEFAULT_OPTIONS),
+            successFeedback: "Benar. Kamu memahami tujuan proses penangkapan CO₂.",
+            retryFeedback: "Belum tepat. Coba telaah kembali penjelasan materi.",
+        },
+    },
+
+    "decision-path": {
+        type: "decision-path",
+        label: "Decision Path",
+        description: "Siswa memilih tindakan dan melihat konsekuensi dari keputusan tersebut.",
+        defaultTitle: "Tentukan Keputusan",
+        defaultInstructions: "Baca situasinya, pilih tindakan, lalu amati konsekuensi yang muncul.",
+        defaults: {
+            scenario: "Sebuah fasilitas menghasilkan aliran emisi yang mengandung CO₂. Apa tindakan yang sesuai dengan tujuan CCS?",
+            choices: JSON.stringify(DEFAULT_DECISIONS),
+        },
+    },
+
+    "scenario-compare": {
+        type: "scenario-compare",
+        label: "Scenario & Compare",
+        description: "Siswa membandingkan dua kondisi atau pendekatan berdasarkan informasi yang diberikan.",
+        defaultTitle: "Bandingkan Dua Skenario",
+        defaultInstructions: "Baca kedua skenario, lalu tampilkan perbandingannya.",
+        defaults: {
+            comparisonPrompt: "Apa perbedaan utama dari kedua skenario ini?",
+            scenarioA: JSON.stringify({
+                title: "Dengan CCS",
+                description: "CO₂ dipisahkan dari aliran emisi dan ditangani melalui rangkaian penyimpanan yang sesuai.",
+            } satisfies ScenarioDefinition),
+            scenarioB: JSON.stringify({
+                title: "Tanpa CCS",
+                description: "CO₂ dari aliran emisi tidak melalui proses penangkapan dalam skenario ini.",
+            } satisfies ScenarioDefinition),
+            comparisonFeedback: "Bandingkan batas sistem, sumber emisi, dan tahapan yang benar-benar dilakukan. CCS bukan satu-satunya solusi pengurangan emisi.",
+        },
+    },
+
+    "quiz-feedback": {
+        type: "quiz-feedback",
+        label: "Quiz and Feedback",
+        description: "Siswa menjawab kuis, mengirim jawaban, lalu membaca penjelasan feedback.",
+        defaultTitle: "Uji Pemahaman",
+        defaultInstructions: "Pilih jawabanmu, lalu tekan Periksa Jawaban untuk melihat feedback.",
+        defaults: {
+            question: "Tahap apa yang dilakukan setelah CO₂ ditangkap jika akan disimpan di lokasi lain?",
+            options: JSON.stringify([
+                {
+                    id: "transport",
+                    label: "Transport",
+                    correct: true,
+                    feedback: "Tepat. CO₂ perlu dikondisikan dan diangkut menuju lokasi penyimpanan yang sesuai.",
+                },
+                {
+                    id: "release",
+                    label: "Dilepaskan kembali ke atmosfer",
+                    correct: false,
+                    feedback: "Pilihan ini tidak sesuai dengan tujuan penyimpanan CO₂.",
+                },
+                {
+                    id: "combustion",
+                    label: "Pembakaran ulang",
+                    correct: false,
+                    feedback: "Pembakaran ulang bukan tahapan umum setelah CO₂ ditangkap untuk disimpan.",
+                },
+            ] satisfies ChoiceOption[]),
+            successFeedback: "Jawabanmu benar!",
+            retryFeedback: "Jawaban belum tepat. Baca feedback, lalu coba lagi.",
+        },
+    },
+
+    "process-animation": {
+        type: "process-animation",
+        label: "Interactive Process Animation",
+        description: "Siswa menjalankan proses tahap demi tahap dan melihat perubahan visualnya.",
+        defaultTitle: "Jalankan Proses CCUS",
+        defaultInstructions: "Tekan Mulai, lalu lanjutkan setiap tahap untuk melihat perjalanan proses.",
+        defaults: {
+            steps: JSON.stringify(DEFAULT_PROCESS_STEPS),
+            completionFeedback: "Kamu sudah mengikuti seluruh tahapan proses.",
+        },
+    },
+};
+
+
+/* =========================================================
+   REGISTRY HELPERS
+========================================================= */
+
+export function getInteractionDefinition(
+    type: InteractionKind
+): InteractionDefinition
+{
+    return INTERACTION_REGISTRY[type];
+}
+
+
+export function getInteractionDefaults(
+    type: InteractionKind
+): InteractionSettings
+{
+    return {
+        ...INTERACTION_REGISTRY[type].defaults,
+    };
+}
+
+
+export function parseJsonSetting<T>(
+    settings: InteractionSettings | undefined,
+    key: string,
+    fallback: T[]
+): T[]
+{
+    const raw = settings?.[key];
+
+    if (typeof raw !== "string")
+    {
+        return fallback;
+    }
+
+    try
+    {
+        const parsed: unknown = JSON.parse(raw);
+
+        return Array.isArray(parsed)
+            ? parsed as T[]
+            : fallback;
+    }
+    catch
+    {
+        return fallback;
+    }
+}
+
+
+export function parseJsonObjectSetting<T>(
+    settings: InteractionSettings | undefined,
+    key: string,
+    fallback: T
+): T
+{
+    const raw = settings?.[key];
+
+    if (typeof raw !== "string")
+    {
+        return fallback;
+    }
+
+    try
+    {
+        const parsed: unknown = JSON.parse(raw);
+
+        return parsed
+            && typeof parsed === "object"
+            && !Array.isArray(parsed)
+                ? parsed as T
+                : fallback;
+    }
+    catch
+    {
+        return fallback;
+    }
+}
+
+
+export function getStringSetting(
+    settings: InteractionSettings | undefined,
+    key: string,
+    fallback: string
+): string
+{
+    const value = settings?.[key];
+
+    return typeof value === "string"
+        ? value
+        : fallback;
+}
+
+
+export function getNumberSetting(
+    settings: InteractionSettings | undefined,
+    key: string,
+    fallback: number
+): number
+{
+    const value = settings?.[key];
+
+    const parsed = typeof value === "number"
+        ? value
+        : Number(value);
+
+    return Number.isFinite(parsed)
+        ? parsed
+        : fallback;
+}
+
+
+export function getInteractionListDefaults<T>(
+    type: InteractionKind,
+    key: string
+): T[]
+{
+    return parseJsonSetting<T>(
+        INTERACTION_REGISTRY[type].defaults,
+        key,
+        []
+    );
+}

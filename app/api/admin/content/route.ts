@@ -1,4 +1,4 @@
-import { getAdminSession, getAdminSessionToken } from "@/lib/server/admin-auth";
+import { getAdminSession, getAdminSessionToken } from "@/lib/server/admin/auth";
 import { isRecord, readJsonBody, serviceUnavailable } from "@/lib/server/api";
 import {
   ensureDatabase,
