@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-export default function AdminLoginForm() {
+export default function AdminLoginForm({ canRecover }: { canRecover: boolean }) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -68,6 +69,11 @@ export default function AdminLoginForm() {
       <button className="admin-button primary" type="submit" disabled={isSubmitting}>
         {isSubmitting ? "Memeriksa..." : "Masuk"}
       </button>
+      {canRecover && (
+        <Link className="admin-login-recovery-link" href="/admin/forgot-password">
+          Lupa kata sandi?
+        </Link>
+      )}
     </form>
   );
 }

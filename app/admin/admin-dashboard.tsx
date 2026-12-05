@@ -17,6 +17,8 @@ import {
 
 import SiteSelect from "@/components/site-select";
 
+import AdminGameCatalog from "@/components/admin-game-catalog";
+import AdminCertificatesPanel from "@/components/admin-certificates-panel";
 import {
     isAdminAnalyticsSummary,
     type AdminAnalyticsSummary,
@@ -30,6 +32,11 @@ import {
 import {
     type QuizQuestion,
     type SiteContent,
+  type QuizQuestion,
+  type ResourceCategory,
+  type ResourceFormat,
+  type SiteContent,
+  getDefaultSiteContent,
 } from "@/lib/site-content";
 
 import type {
@@ -123,6 +130,25 @@ function getManagedMediaSlugs(content: SiteContent)
 
 
     return slugs;
+function getManagedMediaSlugs(content: SiteContent) {
+  const slugs = new Set<string>();
+  const addResourcePath = (path: string) => {
+    const match = /^\/api\/resources\/([^/?]+)(?:\?|$)/.exec(path);
+    if (match && /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/.test(match[1])) {
+      slugs.add(match[1]);
+    }
+  };
+  content.lessons.forEach((lesson) => {
+    lesson.slides.forEach((slide) => {
+      if (slide.imageFileSlug) slugs.add(slide.imageFileSlug);
+      if (slide.videoFileSlug) slugs.add(slide.videoFileSlug);
+    });
+  });
+  content.news.forEach((article) => addResourcePath(article.image));
+  content.games.forEach((game) => {
+    if (game.image) addResourcePath(game.image);
+  });
+  return slugs;
 }
 
 export default function AdminDashboard({ username }: { username: string }) {
@@ -187,7 +213,13 @@ function AdminDashboardContent({ username }: { username: string }) {
   const quizResults = summary.quizHistory;
   const averageScore = summary.averageScore;
   const viewParam = searchParams.get("view");
-  const view: AdminView = viewParam === "konten" || viewParam === "berita" || viewParam === "soal" || viewParam === "hasil" || viewParam === "ringkasan"
+  const view: AdminView = viewParam === "konten"
+    || viewParam === "berita"
+    || viewParam === "soal"
+    || viewParam === "hasil"
+    || viewParam === "permainan"
+    || viewParam === "sertifikat"
+    || viewParam === "ringkasan"
     ? viewParam
     : "ringkasan";
   const setView = (nextView: AdminView) => router.push(`/admin?view=${nextView}`);
@@ -215,6 +247,26 @@ function AdminDashboardContent({ username }: { username: string }) {
         : "Perubahan berhasil disimpan.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Perubahan gagal disimpan.");
+    }
+  }
+
+  async function reset() {
+    if (!window.confirm("Kembalikan semua konten ke pengaturan bawaan?")) return;
+    try {
+      const previousMediaSlugs = getManagedMediaSlugs(content);
+      const defaultMediaSlugs = getManagedMediaSlugs(getDefaultSiteContent());
+      await resetSiteContent();
+      setDraftContent(null);
+      const cleanupResults = await Promise.allSettled(
+        Array.from(previousMediaSlugs)
+          .filter((slug) => !defaultMediaSlugs.has(slug))
+          .map((slug) => deleteResourceFile(slug)),
+      );
+      setStatus(cleanupResults.some((result) => result.status === "rejected")
+        ? "Konten bawaan dipulihkan, tetapi sebagian berkas media lama gagal dihapus."
+        : "Konten bawaan berhasil dipulihkan.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Konten bawaan gagal dipulihkan.");
     }
   }
 
@@ -462,7 +514,7 @@ function AdminDashboardContent({ username }: { username: string }) {
     <main className="admin-page">
       <div className="container admin-shell">
         <section className="admin-hero">
-          <span className="admin-kicker">{view === "ringkasan" ? "PANEL ADMINISTRATOR" : view === "konten" ? "EDITOR KONTEN" : view === "berita" ? "EDITOR BERITA" : view === "soal" ? "BANK SOAL" : "HASIL PEMAHAMAN"} · {username}</span>
+          <span className="admin-kicker">{ADMIN_VIEW_CONTENT[view].kicker} · {username}</span>
           <div className="admin-hero-row">
             <div>
               <h1>{view === "ringkasan" ? "Aktivitas Belajar & Retensi Pelajar" : view === "konten" ? "Kelola Materi Pembelajaran CCS Edu" : view === "berita" ? "Kelola Berita Situs" : view === "soal" ? "Kelola Soal Pilihan Ganda CCS" : "Analitik Uji Pemahaman & Bank Soal"}</h1>
@@ -478,6 +530,8 @@ function AdminDashboardContent({ username }: { username: string }) {
                                       : "Ringkasan hasil pengerjaan, tingkat kemahiran, dan soal dengan skor terendah."
                       }
                   </p>
+              <h1>{ADMIN_VIEW_CONTENT[view].title}</h1>
+              <p>{ADMIN_VIEW_CONTENT[view].description}</p>
             </div>
            
             <div className="admin-hero-actions">
@@ -562,7 +616,25 @@ function AdminDashboardContent({ username }: { username: string }) {
               <span><Icon name="chart" /> {averageScore}% Rata-rata</span>
             </div>
           )}
+          {view === "permainan" && (
+            <div className="admin-mini-metrics">
+              <span><Icon name="quiz" /> {content.games.length} Permainan</span>
+              <span><Icon name="users" /> {content.games.filter((game) => game.enabled).length} Ditampilkan</span>
+            </div>
+          )}
         </section>
+        <nav className="admin-view-nav" aria-label="Navigasi panel admin">
+          {ADMIN_VIEWS.map(({ id, label }) => (
+            <Link
+              className={view === id ? "active" : ""}
+              aria-current={view === id ? "page" : undefined}
+              href={`/admin?view=${id}`}
+              key={id}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
         {analyticsSummary === null && !analyticsError && (
           <p className="admin-data-scope" role="status">Memuat analitik global...</p>
         )}
@@ -673,6 +745,41 @@ function AdminDashboardContent({ username }: { username: string }) {
 
                         <b>{averageProgress}%</b>
 
+          <section className="admin-content-layout">
+            <aside className="admin-sidebar">
+              <h2>Editor Konten</h2>
+              <button type="button" className={editorSection === "lessons" ? "active" : ""} onClick={() => { setEditorSection("lessons"); setSelectedSlide(0); }}><Icon name="book" /> Pengaturan Materi</button>
+              <button type="button" className={editorSection === "resources" ? "active" : ""} onClick={() => setEditorSection("resources")}><Icon name="download" /> Materi & Modul</button>
+              <div className="admin-completion"><strong>Progress Semua Pengguna</strong><b>{averageProgress}%</b><div><span style={{ width: `${averageProgress}%` }} /></div><small>{completedLessons} materi pernah diselesaikan</small></div>
+            </aside>
+
+            {editorSection === "lessons" && activeLesson ? (
+              <div className="admin-content-main">
+                <div className="admin-card-heading admin-content-heading">
+                  <div><span>{activeLesson.category}</span><h2>{activeLesson.number}. {activeLesson.title}</h2></div>
+                </div>
+                <div className="admin-editor-card">
+                  <div className="admin-editor-topline"><strong>MATERI {String(activeLesson.number).padStart(2, "0")} / {activeLesson.category}</strong></div>
+                  <div className="admin-form-grid">
+                    <div className="admin-form-select"><span>Label/Kategori</span><SiteSelect ariaLabel="Label/Kategori" value={activeLesson.category} options={Array.from(new Set([activeLesson.category, "Pengenalan", "Penangkapan", "Pemanfaatan", "Penyimpanan"])).map((category) => ({ value: category, label: category }))} onChange={(category) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, category } : item) }))} /></div>
+                    <label><span>Jabatan/Kode</span><input value={activeLesson.slug} readOnly /></label>
+                    <label><span>Judul Materi</span><input value={activeLesson.title} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, title: event.target.value } : item) }))} /></label>
+                    <label><span>Durasi</span><input value={activeLesson.duration} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, duration: event.target.value } : item) }))} /></label>
+                    <label className="full"><span>Deskripsi Singkat</span><textarea rows={2} value={activeLesson.description} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, description: event.target.value } : item) }))} /></label>
+                  </div>
+
+                  <div className="admin-slide-tabs">
+                    {activeLesson.slides.map((slide, index) => (
+                      <button type="button" className={activeSlideIndex === index ? "active" : ""} onClick={() => setSelectedSlide(index)} key={slide.title}>Slide {index + 1}</button>
+                    ))}
+                    <button type="button" onClick={() => setStatus("Penambahan slide baru menyusul.")}>+ Tambah Slide</button>
+                  </div>
+                  {activeLesson.slides[activeSlideIndex] && (
+                    <div className="admin-slide-fields">
+                      <label><span>Judul Bagian Slide</span><input value={activeLesson.slides[activeSlideIndex].title} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, slides: item.slides.map((slide, slideIndex) => slideIndex === activeSlideIndex ? { ...slide, title: event.target.value } : slide) } : item) }))} /></label>
+                      <label><span>Teks Penjelasan Utama</span><textarea rows={4} value={activeLesson.slides[activeSlideIndex].body} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, slides: item.slides.map((slide, slideIndex) => slideIndex === activeSlideIndex ? { ...slide, body: event.target.value } : slide) } : item) }))} /></label>
+                      <div className="admin-takeaway"><span>Poin/Panduan Pembelajaran</span><input value={activeLesson.slides[activeSlideIndex].takeaway} onChange={(event) => setContent((current) => ({ ...current, lessons: current.lessons.map((item, index) => index === lessonIndex ? { ...item, slides: item.slides.map((slide, slideIndex) => slideIndex === activeSlideIndex ? { ...slide, takeaway: event.target.value } : slide) } : item) }))} /></div>
+                      <div className="admin-lesson-media-fields">
                         <div>
                             <span
                                 style={{
@@ -986,6 +1093,14 @@ function AdminDashboardContent({ username }: { username: string }) {
             </div>
           </section>
         )}
+        {view === "permainan" && (
+          <AdminGameCatalog
+            games={content.games}
+            onChange={(games) => setContent((current) => ({ ...current, games }))}
+            onStatus={setStatus}
+          />
+        )}
+        {view === "sertifikat" && <AdminCertificatesPanel />}
         {status && <div className="admin-toast" role="status">{status}</div>}
       </div>
     </main>

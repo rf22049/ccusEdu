@@ -5,19 +5,34 @@ import { useMemo, useState } from "react";
 import SiteSelect from "@/components/site-select";
 import { recordQuizResult } from "@/lib/analytics";
 import type { QuizQuestion } from "@/lib/site-content";
+import {
+  isEvaluationResult,
+  isEvaluationStartResponse,
+  type EvaluationResult,
+} from "@/lib/quiz-evaluation";
 import { useSiteContent } from "@/lib/use-site-content";
 
 type QuizMode = "practice" | "evaluation";
+type QuizDisplayQuestion = Omit<QuizQuestion, "correctIndex" | "explanation"> & {
+  correctIndex?: number;
+  explanation?: string;
+};
 
 export default function Quiz() {
   const [category, setCategory] = useState("all");
   const [count, setCount] = useState(5);
   const [mode, setMode] = useState<QuizMode>("practice");
-  const [questions, setQuestions] = useState<QuizQuestion[]>([]);
+  const [questions, setQuestions] = useState<QuizDisplayQuestion[]>([]);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [current, setCurrent] = useState(0);
   const [finished, setFinished] = useState(false);
   const [showReview, setShowReview] = useState(false);
+  const [certificateName, setCertificateName] = useState("");
+  const [attemptToken, setAttemptToken] = useState<string | null>(null);
+  const [evaluationResult, setEvaluationResult] = useState<EvaluationResult | null>(null);
+  const [isStarting, setIsStarting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [requestError, setRequestError] = useState("");
   const {
     questions: questionBank,
     questionCategories,
@@ -28,17 +43,71 @@ export default function Quiz() {
     () => questionBank.filter((question) => category === "all" || question.category === category),
     [category, questionBank],
   );
-  const correctCount = questions.reduce(
-    (total, question, index) => total + Number(answers[index] === question.correctIndex),
+  const calculatedCorrectCount = questions.reduce(
+    (total, question, index) => total
+      + Number(question.correctIndex !== undefined && answers[index] === question.correctIndex),
     0,
   );
-  const score = questions.length ? Math.round((correctCount / questions.length) * 100) : 0;
+  const correctCount = evaluationResult?.correctCount ?? calculatedCorrectCount;
+  const score = evaluationResult?.score
+    ?? (questions.length ? Math.round((correctCount / questions.length) * 100) : 0);
   const selectedQuestion = questions[current];
   const selectedAnswer = answers[current];
 
-  function startQuiz(event: React.FormEvent<HTMLFormElement>) {
+  async function startQuiz(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const newQuestions = available.slice(0, count).map((question) => {
+    setRequestError("");
+    setEvaluationResult(null);
+
+    if (mode === "evaluation") {
+      if (certificateName.trim().length < 2) {
+        setRequestError("Masukkan nama lengkap untuk sertifikat sebelum memulai evaluasi.");
+        return;
+      }
+
+      setIsStarting(true);
+      try {
+        const response = await fetch("/api/quiz/evaluation/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ category, count }),
+        });
+        const payload: unknown = await response.json();
+        if (!response.ok) {
+          setRequestError(
+            typeof payload === "object"
+              && payload !== null
+              && "error" in payload
+              && typeof payload.error === "string"
+              ? payload.error
+              : "Evaluasi tidak dapat dimulai. Coba lagi.",
+          );
+          return;
+        }
+        if (!isEvaluationStartResponse(payload)) {
+          setRequestError("Server mengirim soal evaluasi dengan format yang tidak valid.");
+          return;
+        }
+
+        setAttemptToken(payload.attemptToken);
+        setQuestions(payload.questions);
+        setAnswers(Array(payload.questions.length).fill(null));
+        setCurrent(0);
+        setFinished(false);
+        setShowReview(false);
+      } catch (error) {
+        setRequestError(
+          error instanceof Error
+            ? `Tidak dapat memulai evaluasi: ${error.message}`
+            : "Tidak dapat memulai evaluasi. Periksa koneksi lalu coba lagi.",
+        );
+      } finally {
+        setIsStarting(false);
+      }
+      return;
+    }
+
+    const newQuestions = available.slice(0, count).map((question): QuizDisplayQuestion => {
       if (!randomizeAnswers) return question;
       const options = question.options.map((option, index) => ({ option, index }));
       for (let index = options.length - 1; index > 0; index -= 1) {
@@ -51,6 +120,7 @@ export default function Quiz() {
         correctIndex: options.findIndex(({ index }) => index === question.correctIndex),
       };
     });
+    setAttemptToken(null);
     setQuestions(newQuestions);
     setAnswers(Array(newQuestions.length).fill(null));
     setCurrent(0);
@@ -67,6 +137,92 @@ export default function Quiz() {
     setAnswers([]);
     setCurrent(0);
     setShowReview(false);
+    setCertificateName("");
+    setAttemptToken(null);
+    setEvaluationResult(null);
+    setRequestError("");
+    setIsStarting(false);
+    setIsSubmitting(false);
+  }
+
+  async function finishQuiz() {
+    if (mode === "evaluation") {
+      if (!attemptToken) {
+        setRequestError("Sesi evaluasi tidak ditemukan. Silakan mulai ulang.");
+        return;
+      }
+      if (certificateName.trim().length < 2) {
+        setRequestError("Masukkan nama lengkap untuk sertifikat.");
+        return;
+      }
+
+      setRequestError("");
+      setIsSubmitting(true);
+      try {
+        const response = await fetch("/api/quiz/evaluation/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            attemptToken,
+            name: certificateName.trim(),
+            answers,
+          }),
+        });
+        const payload: unknown = await response.json();
+        if (!response.ok) {
+          setRequestError(
+            typeof payload === "object"
+              && payload !== null
+              && "error" in payload
+              && typeof payload.error === "string"
+              ? payload.error
+              : "Jawaban evaluasi tidak dapat dikirim. Coba lagi.",
+          );
+          return;
+        }
+        if (!isEvaluationResult(payload)) {
+          setRequestError("Server mengirim hasil evaluasi dengan format yang tidak valid.");
+          return;
+        }
+
+        setQuestions((currentQuestions) => currentQuestions.map((question, index) => ({
+          ...question,
+          correctIndex: payload.correctAnswers[index],
+          explanation: payload.explanations[index],
+        })));
+        setEvaluationResult(payload);
+        recordQuizResult({
+          mode: "evaluation",
+          score: payload.score,
+          total: payload.total,
+          questions: questions.map((question, index) => ({
+            text: question.question,
+            correct: answers[index] === payload.correctAnswers[index],
+          })),
+        });
+        setFinished(true);
+      } catch (error) {
+        setRequestError(
+          error instanceof Error
+            ? `Jawaban tidak dapat dikirim: ${error.message}`
+            : "Jawaban tidak dapat dikirim. Periksa koneksi lalu coba lagi.",
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
+    recordQuizResult({
+      mode: "practice",
+      score,
+      total: questions.length,
+      questions: questions.map((question, index) => ({
+        text: question.question,
+        correct: answers[index] === question.correctIndex,
+      })),
+    });
+    setFinished(true);
   }
 
   return (
@@ -143,6 +299,22 @@ export default function Quiz() {
                     />
                     {available.length < count && <small>Hanya {available.length} soal tersedia. Semua soal yang tersedia akan digunakan.</small>}
                   </div>
+                  {mode === "evaluation" && (
+                    <label className="quiz-field" htmlFor="quiz-certificate-name">
+                      <span>Nama lengkap untuk sertifikat</span>
+                      <input
+                        id="quiz-certificate-name"
+                        className="quiz-name-input"
+                        type="text"
+                        autoComplete="name"
+                        maxLength={120}
+                        value={certificateName}
+                        onChange={(event) => setCertificateName(event.target.value)}
+                        required
+                      />
+                      <small>Nama ini dicantumkan pada sertifikat setelah evaluasi selesai.</small>
+                    </label>
+                  )}
                 </div>
                 <fieldset className="quiz-mode">
                   <legend>Mode</legend>
@@ -158,9 +330,10 @@ export default function Quiz() {
                   </label>
                 </fieldset>
               </div>
-              <button className="quiz-button quiz-button-primary quiz-start-button" type="submit">
-                Mulai Ujian <span aria-hidden="true">→</span>
+              <button className="quiz-button quiz-button-primary quiz-start-button" type="submit" disabled={isStarting}>
+                {isStarting ? "Menyiapkan Evaluasi..." : "Mulai Ujian"} <span aria-hidden="true">→</span>
               </button>
+              {requestError && <p className="quiz-request-error" role="alert">{requestError}</p>}
             </form>
           </section>
         )}
@@ -205,25 +378,21 @@ export default function Quiz() {
               <button
                 className="quiz-button quiz-button-primary"
                 type="button"
-                disabled={selectedAnswer === null || selectedAnswer === undefined}
+                disabled={selectedAnswer === null || selectedAnswer === undefined || isSubmitting}
                 onClick={() => {
                   if (current === questions.length - 1) {
-                    recordQuizResult({
-                      mode,
-                      score,
-                      total: questions.length,
-                      questions: questions.map((question, index) => ({
-                        text: question.question,
-                        correct: answers[index] === question.correctIndex,
-                      })),
-                    });
-                    setFinished(true);
+                    void finishQuiz();
                   } else setCurrent((index) => index + 1);
                 }}
               >
-                {current === questions.length - 1 ? "Lihat Hasil" : "Lanjut"} <span aria-hidden="true">→</span>
+                {isSubmitting
+                  ? "Memeriksa Jawaban..."
+                  : current === questions.length - 1
+                    ? "Lihat Hasil"
+                    : "Lanjut"} <span aria-hidden="true">→</span>
               </button>
             </div>
+            {requestError && <p className="quiz-request-error" role="alert">{requestError}</p>}
           </section>
         )}
 
@@ -239,15 +408,39 @@ export default function Quiz() {
                 <h2 id="quiz-results-title">{mode === "evaluation" && score < 80 ? "Terus Belajar!" : mode === "evaluation" ? "Bagus!" : "Latihan Selesai!"}</h2>
                 <p>{mode === "evaluation"
                   ? score >= 80
-                    ? "Kamu sudah memahami konsep dasar CCS dengan baik. Terus pelajari materi lainnya untuk memperdalam pemahamanmu."
-                    : "Tetap semangat! Pelajari kembali materi CCS, lalu coba lagi untuk melihat perkembanganmu."
+                    ? "Kamu sudah memahami konsep dasar CCUS dengan baik. Terus pelajari materi lainnya untuk memperdalam pemahamanmu."
+                  : "Tetap semangat! Pelajari kembali materi CCUS, lalu coba lagi untuk melihat perkembanganmu. Sertifikat penyelesaian tetap tersedia."
                   : "Kamu sudah menyelesaikan latihan. Pelajari pembahasan untuk memahami setiap jawaban."}</p>
+                {evaluationResult?.certificateNumber && (
+                  <p className="quiz-certificate-number">
+                    Sertifikat {evaluationResult.certificateNumber} diterbitkan atas nama {certificateName.trim()}.
+                  </p>
+                )}
                 <div className="quiz-result-actions">
                   <button className="quiz-button quiz-button-primary" type="button" aria-expanded={showReview} aria-controls="quiz-review-list" onClick={() => setShowReview((visible) => !visible)}>
                     {showReview ? "Tutup Pembahasan" : "Lihat Pembahasan"}
                   </button>
+                  {evaluationResult?.certificateId && (
+                    <a
+                      className="quiz-button quiz-button-primary quiz-certificate-download"
+                      href={`/api/certificates/${evaluationResult.certificateId}`}
+                    >
+                      Unduh Sertifikat
+                    </a>
+                  )}
+                  {mode === "evaluation" && evaluationResult && !evaluationResult.certificateId && (
+                    <button
+                      className="quiz-button quiz-button-primary quiz-certificate-download"
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() => void finishQuiz()}
+                    >
+                      {isSubmitting ? "Menerbitkan Sertifikat..." : "Terbitkan Sertifikat"}
+                    </button>
+                  )}
                   <button className="quiz-button quiz-button-secondary" type="button" onClick={restartQuiz}><span aria-hidden="true">↻</span> Ulangi Ujian</button>
                 </div>
+                {requestError && <p className="quiz-request-error" role="alert">{requestError}</p>}
               </div>
             </div>
             <div className="quiz-review-summary">
@@ -266,9 +459,9 @@ export default function Quiz() {
                       <strong>{index + 1}. {question.question}</strong>
                       <p className="quiz-review-answer">
                         Jawaban kamu: {question.options[answers[index] ?? 0]}
-                        {!isCorrect && <> · Jawaban benar: {question.options[question.correctIndex]}</>}
+                        {!isCorrect && question.correctIndex !== undefined && <> · Jawaban benar: {question.options[question.correctIndex]}</>}
                       </p>
-                      <p>{question.explanation}</p>
+                      {question.explanation && <p>{question.explanation}</p>}
                     </article>
                   );
                 })}

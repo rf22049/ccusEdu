@@ -1,5 +1,5 @@
 import AdminSetupMessage from "@/components/admin/admin-setup-message";
-import { isAdminConfigured } from "@/lib/server/admin/auth";
+import { isAdminConfigured, isAdminRecoveryConfigured } from "@/lib/server/admin/auth";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import AdminLoginForm from "./login-form";
@@ -22,7 +22,7 @@ async function AdminLoginContent() {
         <span className="admin-kicker">AREA TERBATAS</span>
         <h1>Masuk sebagai admin</h1>
         <p>Gunakan kredensial administrator untuk mengelola konten dan analitik.</p>
-        <AdminLoginForm />
+        <AdminLoginForm canRecover={isAdminRecoveryConfigured()} />
       </section>
     </main>
   );

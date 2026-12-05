@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="CO2 particle">
+<circle cx="24" cy="24" r="21" fill="#e0f2fe" fill-opacity=".9" stroke="#0ea5e9" stroke-width="2"/>
+<circle cx="12" cy="14" r="5" fill="#0b3b60"/><circle cx="35" cy="13" r="5" fill="#0b3b60"/><circle cx="24" cy="34" r="5" fill="#0b3b60"/>
+<path d="M16 17l5 12M32 17l-5 12M17 14h13" stroke="#0b3b60" stroke-width="2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-label="Monitoring beacon">
+<defs><radialGradient id="r"><stop stop-color="#a3e635" stop-opacity=".9"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient></defs>
+<circle cx="60" cy="50" r="47" fill="url(#r)"/><circle cx="60" cy="50" r="32" fill="none" stroke="#a3e635" stroke-width="2.5" stroke-dasharray="5 5"/>
+<path d="M60 12v24M60 64v24M22 50h24M74 50h24" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>
+<path d="M43 48l17-17 17 17-17 17z" fill="#0b3b60" stroke="#e0f2fe" stroke-width="3"/>
+<circle cx="60" cy="48" r="7" fill="#a3e635"/><path d="M60 7v8M13 50h8M99 50h8M60 85v8" stroke="#0ea5e9" stroke-width="4" stroke-linecap="round"/>
+</svg>

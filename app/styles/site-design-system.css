@@ -702,7 +702,7 @@ html[data-theme="dark"] .admin-card-button {
 }
 
 .about-team-photo img {
-  object-fit: contain;
+  object-fit: cover;
   object-position: center bottom;
 }
 
@@ -806,5 +806,64 @@ html[data-theme="dark"] .about-team-heading p {
 
   html[data-theme="dark"] .about-page .about-hero {
     background: linear-gradient(180deg, #0b4567 0%, #123f59 58%, #fff 100%);
+  }
+}
+
+@media (max-width: 980px) {
+  .site-header .nav-links {
+    display: none;
+  }
+
+  .site-header .nav-links.is-open {
+    display: flex;
+  }
+
+  .site-header .mobile-menu-toggle {
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .site-header .theme-toggle {
+    min-height: 44px;
+  }
+
+  .site-header .nav-link {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-header > .navbar.container {
+    gap: 8px;
+  }
+
+  .site-header .nav-actions {
+    flex: 0 0 64px;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header > .navbar.container {
+    width: calc(100% - 16px);
+    margin-inline: auto;
+    gap: 2px;
+    padding-inline: 8px;
+  }
+
+  .site-header .institution-brand-logos {
+    gap: 3px;
+  }
+
+  .site-header .nav-actions {
+    flex: 0 0 56px;
+    width: 56px;
+  }
+
+  .site-header .theme-toggle {
+    width: 56px;
   }
 }

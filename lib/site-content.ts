@@ -36,12 +36,25 @@ export type QuizQuestion = {
   explanation: string;
 };
 
+export type GameListing = {
+  id: string;
+  category: string;
+  title: string;
+  description: string;
+  image: string | null;
+  imageAlt: string;
+  href: string;
+  action: string;
+  enabled: boolean;
+};
+
 export type SiteContent = {
   lessons: LearningMaterial[];
   resources: DownloadableMaterial[];
   questions: QuizQuestion[];
   questionCategories: QuestionCategory[];
   news: Article[];
+  games: GameListing[];
   randomizeAnswers?: boolean;
 };
 
@@ -53,6 +66,30 @@ const defaultQuestionCategories: QuestionCategory[] = [
 const defaultSiteContent: SiteContent = {
   lessons: learningMaterials,
   news: defaultNews,
+  games: [
+    {
+      id: "commander",
+      category: "CCS STRATEGY SIMULATION",
+      title: "Misi Karbon: CCS Commander",
+      description: "Pimpin proyek CCS Nusantara, ambil keputusan di setiap tahap, dan seimbangkan anggaran, penyimpanan CO₂, kepercayaan publik, serta tekanan reservoir.",
+      image: "/games/misi-karbon-ccs/Assets/Generated/ccs-crest.svg",
+      imageAlt: "Lencana permainan Misi Karbon: CCS Commander",
+      href: "/permainan/misi-karbon-ccs",
+      action: "Mainkan Misi Karbon",
+      enabled: true,
+    },
+    {
+      id: "driller",
+      category: "CCS EXPLORATION GAME",
+      title: "CO₂ Deep Journey: CCS Driller",
+      description: "Jelajahi dunia bawah tanah, bor menuju reservoir, dan pelajari penyimpanan CO₂ melalui permainan interaktif.",
+      image: null,
+      imageAlt: "Ilustrasi permainan CCS Driller",
+      href: "/permainan/ccs-driller",
+      action: "Mainkan CCS Driller",
+      enabled: true,
+    },
+  ],
   questionCategories: defaultQuestionCategories,
   randomizeAnswers: false,
   resources: [
@@ -481,9 +518,39 @@ function isQuestionCategory(value: unknown): value is QuestionCategory {
     && value.name.trim().length > 0;
 }
 
-type StoredSiteContent = Omit<SiteContent, "news" | "questionCategories"> & {
+function isGameListing(value: unknown): value is GameListing {
+  return isRecord(value)
+    && typeof value.id === "string"
+    && /^[a-z0-9][a-z0-9-]{0,59}$/.test(value.id)
+    && typeof value.category === "string"
+    && value.category.trim().length > 0
+    && value.category.length <= 80
+    && typeof value.title === "string"
+    && value.title.trim().length > 0
+    && value.title.length <= 140
+    && typeof value.description === "string"
+    && value.description.trim().length > 0
+    && value.description.length <= 1200
+    && (value.image === null
+      || (typeof value.image === "string"
+        && value.image.startsWith("/")
+        && !value.image.startsWith("//")
+        && value.image.length <= 500))
+    && typeof value.imageAlt === "string"
+    && value.imageAlt.trim().length > 0
+    && value.imageAlt.length <= 180
+    && typeof value.href === "string"
+    && /^\/permainan\/[a-z0-9][a-z0-9-]{0,100}$/.test(value.href)
+    && typeof value.action === "string"
+    && value.action.trim().length > 0
+    && value.action.length <= 120
+    && typeof value.enabled === "boolean";
+}
+
+type StoredSiteContent = Omit<SiteContent, "news" | "questionCategories" | "games"> & {
   news?: Article[];
   questionCategories?: QuestionCategory[];
+  games?: GameListing[];
 };
 
 function isStoredSiteContent(value: unknown): value is StoredSiteContent {
@@ -494,6 +561,10 @@ function isStoredSiteContent(value: unknown): value is StoredSiteContent {
     && value.resources.every(isResource)
     && Array.isArray(value.questions)
     && value.questions.every(isQuestion)
+    && (value.games === undefined
+      || (Array.isArray(value.games)
+        && value.games.length <= 100
+        && value.games.every(isGameListing)))
     && (value.news === undefined
       || (Array.isArray(value.news) && value.news.every(isArticle)))
     && (value.questionCategories === undefined
@@ -503,13 +574,18 @@ function isStoredSiteContent(value: unknown): value is StoredSiteContent {
 }
 
 export function isSiteContent(value: unknown): value is SiteContent {
-  if (!isStoredSiteContent(value) || !value.questionCategories || !value.news) return false;
+  if (!isStoredSiteContent(value)
+    || !value.questionCategories
+    || !value.news
+    || !value.games) return false;
   const categoryIds = new Set(value.questionCategories.map((category) => category.id));
   const articleIds = new Set(value.news.map((article) => article.id));
+  const gameIds = new Set(value.games.map((game) => game.id));
   return value.questionCategories.length > 0
     && new Set(value.questionCategories.map((category) => category.id)).size === value.questionCategories.length
     && value.news.length > 0
     && articleIds.size === value.news.length
+    && gameIds.size === value.games.length
     && value.questions.every((question) => categoryIds.has(question.category));
 }
 
@@ -544,7 +620,8 @@ export function normalizeSiteContent(
         news: value.news ?? defaultSiteContent.news,
         questionCategories:
             value.questionCategories ?? defaultQuestionCategories,
-    };
+      games: value.games ?? defaultSiteContent.games,
+  };
 
 
     return isSiteContent(content)

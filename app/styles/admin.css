@@ -1321,6 +1321,34 @@ html[data-theme="dark"] .admin-sidebar > button.active {
   font-size: 13px;
 }
 
+.admin-login-success {
+  margin: 0 0 18px !important;
+  border: 1px solid #b8d9c1;
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #245e42 !important;
+  background: #f0faf2;
+  font-size: 13px;
+}
+
+.admin-login-recovery-link,
+.admin-login-back-link {
+  color: #287452;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.admin-login-recovery-link {
+  justify-self: center;
+}
+
+.admin-login-back-link {
+  display: inline-flex;
+  margin-top: 16px;
+}
+
 .admin-data-error {
   margin: 0 0 16px;
 }
@@ -1351,4 +1379,392 @@ html[data-theme="dark"] .admin-login-form input {
   border-color: #426456;
   color: #e5f1e8;
   background: #102b25;
+}
+
+html[data-theme="dark"] .admin-login-success {
+  border-color: #426456;
+  color: #d3e6d9 !important;
+  background: #102b25;
+}
+
+html[data-theme="dark"] .admin-login-recovery-link,
+html[data-theme="dark"] .admin-login-back-link {
+  color: #a9d8b7;
+}
+
+.admin-view-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 18px;
+  border: 1px solid #dfe9e1;
+  border-radius: 14px;
+  padding: 8px;
+  background: #fff;
+}
+
+.admin-view-nav a {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  padding: 8px 12px;
+  color: #5b6f63;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.admin-view-nav a:hover,
+.admin-view-nav a.active {
+  color: #1e6446;
+  background: #eaf4ec;
+}
+
+.admin-game-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, .75fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.admin-game-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.admin-game-list-heading .admin-button {
+  min-height: 34px;
+  padding: 7px 10px;
+}
+
+.admin-category-card .admin-game-help {
+  margin: 15px 0 0;
+  border-top: 1px solid #e8eee9;
+  padding-top: 13px;
+  color: #7d8c82;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.admin-game-preview {
+  width: min(100%, 520px);
+  overflow: hidden;
+  border: 1px solid #e0e9e2;
+  border-radius: 12px;
+  background: #f3f8f4;
+}
+
+.admin-game-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 280px;
+  object-fit: contain;
+}
+
+.admin-game-enabled {
+  display: flex !important;
+  align-items: center;
+  gap: 9px !important;
+  color: #405d4c;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.admin-game-enabled input {
+  width: 18px !important;
+  min-height: 18px !important;
+  accent-color: #287452;
+}
+
+.admin-game-upload input,
+.admin-certificate-file input {
+  min-height: 0;
+  padding: 8px;
+  font-size: 11px;
+}
+
+.admin-certificate-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, .85fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.admin-certificate-list-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.admin-certificate-list-actions > span {
+  color: #478060;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.admin-certificate-list-actions .admin-button {
+  min-height: 34px;
+  padding: 7px 10px;
+}
+
+.admin-certificate-list-card,
+.admin-certificate-template-card {
+  min-width: 0;
+  border: 1px solid #e0e9e2;
+  border-radius: 17px;
+  padding: 19px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(30, 80, 57, .055);
+}
+
+.admin-certificate-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.admin-certificate-search label,
+.admin-certificate-file {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  color: #52685a;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.admin-certificate-search input,
+.admin-certificate-file input {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid #d5e0d7;
+  border-radius: 9px;
+  padding: 9px 11px;
+  color: #2c4436;
+  background: #fff;
+  font: 500 13px/1.45 "Manrope", sans-serif;
+}
+
+.admin-certificate-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #edf1ed;
+  padding: 13px 0;
+}
+
+.admin-certificate-row > div {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.admin-certificate-row strong {
+  color: #315742;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.admin-certificate-row span,
+.admin-certificate-row time,
+.admin-certificate-template-meta {
+  color: #7d8c82;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.admin-certificate-row > div:nth-child(2) {
+  text-align: right;
+}
+
+.admin-certificate-row > div:nth-child(2) b {
+  color: #287452;
+  font-size: 12px;
+}
+
+.admin-certificate-download {
+  border: 1px solid #d5e4d8;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #287452;
+  background: #f6faf6;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.admin-certificate-download:hover {
+  border-color: #8bb79a;
+  background: #edf6ef;
+}
+
+.admin-certificate-pagination,
+.admin-certificate-template-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.admin-certificate-pagination {
+  justify-content: space-between;
+  border-top: 1px solid #edf1ed;
+  padding-top: 14px;
+}
+
+.admin-certificate-pagination > span {
+  color: #718177;
+  font-size: 11px;
+}
+
+.admin-certificate-pagination button:disabled,
+.admin-certificate-template-actions button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.admin-certificate-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 330px;
+  border: 1px solid #e0e9e2;
+  border-radius: 12px;
+  background: #f3f8f4;
+  object-fit: contain;
+}
+
+.admin-certificate-template-meta {
+  margin: 10px 0;
+}
+
+.admin-certificate-file {
+  margin-top: 14px;
+}
+
+.admin-certificate-status {
+  margin: 10px 0 0;
+  color: #287452;
+  font-size: 11px;
+}
+
+.admin-certificate-template-card > small {
+  display: block;
+  margin-top: 12px;
+  color: #7d8c82;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+html[data-theme="dark"] .admin-view-nav,
+html[data-theme="dark"] .admin-certificate-list-card,
+html[data-theme="dark"] .admin-certificate-template-card {
+  border-color: #315448;
+  background: #17372f;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .admin-view-nav a {
+  color: #c4d9ca;
+}
+
+html[data-theme="dark"] .admin-view-nav a:hover,
+html[data-theme="dark"] .admin-view-nav a.active {
+  color: #c8efd1;
+  background: #244b39;
+}
+
+html[data-theme="dark"] .admin-certificate-search input,
+html[data-theme="dark"] .admin-certificate-file input {
+  border-color: #3a5d4c;
+  color: #e0eee4;
+  background: #1b4035;
+}
+
+html[data-theme="dark"] .admin-certificate-row strong,
+html[data-theme="dark"] .admin-game-enabled {
+  color: #c4d9ca;
+}
+
+html[data-theme="dark"] .admin-certificate-download {
+  border-color: #426456;
+  color: #c8efd1;
+  background: #1b4035;
+}
+
+html[data-theme="dark"] .admin-game-preview,
+html[data-theme="dark"] .admin-certificate-preview {
+  border-color: #315448;
+  background: #102b25;
+}
+
+html[data-theme="dark"] .admin-category-card .admin-game-help,
+html[data-theme="dark"] .admin-certificate-row span,
+html[data-theme="dark"] .admin-certificate-row time,
+html[data-theme="dark"] .admin-certificate-template-meta,
+html[data-theme="dark"] .admin-certificate-pagination > span,
+html[data-theme="dark"] .admin-certificate-template-card > small {
+  color: #b7cfc0;
+}
+
+@media (max-width: 900px) {
+  .admin-certificate-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .admin-game-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-view-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-certificate-list-card,
+  .admin-certificate-template-card {
+    padding: 15px;
+  }
+
+  .admin-certificate-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .admin-certificate-list-actions {
+    align-items: flex-end;
+    flex-direction: column;
+  }
+
+  .admin-certificate-row > div:nth-child(2) {
+    text-align: right;
+  }
+
+  .admin-certificate-download {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .admin-certificate-template-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
 }
