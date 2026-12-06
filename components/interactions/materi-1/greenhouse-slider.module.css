@@ -1,0 +1,462 @@
+
+.scene
+{
+    position: relative;
+
+    width: 100%;
+
+    aspect-ratio: 1672 / 941;
+
+    overflow: hidden;
+
+    border: 1px solid #cce5ef;
+    border-radius: 17px;
+
+    background: #d9f0fb;
+}
+
+
+.sceneImage
+{
+    object-fit: cover;
+
+    transition:
+        opacity .65s cubic-bezier(.22, .61, .36, 1);
+}
+
+
+.heatLayer
+{
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: 2;
+
+    pointer-events: none;
+}
+
+
+.escapingHeat
+{
+    fill: none;
+
+    stroke: #fff1a5;
+
+    stroke-width: 8;
+
+    stroke-linecap: round;
+
+    stroke-dasharray: 9 12;
+
+    animation: heatEscape 2.6s linear infinite;
+}
+
+
+.returningHeat
+{
+    fill: none;
+
+    stroke: #ffad55;
+
+    stroke-width: 7;
+
+    stroke-linecap: round;
+
+    stroke-dasharray: 8 11;
+
+    animation: heatReturn 2s linear infinite;
+}
+
+
+.condition
+{
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 9px;
+
+    border: 1px solid #dceaf1;
+    border-radius: 12px;
+
+    padding: 11px 14px;
+
+    background: #f5fbfe;
+}
+
+
+.condition > span,
+.completion > span,
+.explorationStatus > span
+{
+    color: #1685c5;
+
+    font-size: 8px;
+
+    font-weight: 900;
+
+    letter-spacing: .1em;
+}
+
+
+.condition > strong
+{
+    color: #174662;
+
+    font-size: 12px;
+
+    font-weight: 900;
+}
+
+
+.sliderPanel
+{
+    display: grid;
+
+    gap: 13px;
+
+    border: 1px solid #dceaf1;
+    border-radius: 15px;
+
+    padding: 17px;
+
+    background: #f7fbfd;
+}
+
+
+.sliderHeading
+{
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 8px;
+}
+
+
+.sliderHeading label
+{
+    color: #31566d;
+
+    font-size: 11px;
+
+    font-weight: 900;
+}
+
+
+.sliderHeading span
+{
+    color: #8296a3;
+
+    font-size: 9px;
+}
+
+
+.slider
+{
+    width: 100%;
+    height: 9px;
+
+    appearance: none;
+
+    border: none;
+    border-radius: 99px;
+
+    background: linear-gradient(
+        90deg,
+        #25a66a 0%,
+        #b8cf53 50%,
+        #ed8759 100%
+    );
+
+    cursor: pointer;
+}
+
+
+.slider::-webkit-slider-thumb
+{
+    width: 23px;
+    height: 23px;
+
+    appearance: none;
+
+    border: 4px solid #ffffff;
+    border-radius: 50%;
+
+    background: #1685c5;
+
+    box-shadow: 0 2px 9px rgba(7, 59, 101, .25);
+}
+
+
+.slider::-moz-range-thumb
+{
+    width: 16px;
+    height: 16px;
+
+    border: 4px solid #ffffff;
+    border-radius: 50%;
+
+    background: #1685c5;
+
+    box-shadow: 0 2px 9px rgba(7, 59, 101, .25);
+}
+
+
+.slider:focus-visible
+{
+    outline: 3px solid rgba(22, 133, 197, .25);
+    outline-offset: 5px;
+}
+
+
+.sliderLabels
+{
+    display: flex;
+
+    justify-content: space-between;
+
+    gap: 12px;
+
+    color: #718a98;
+
+    font-size: 9px;
+
+    font-weight: 800;
+}
+
+
+.sliderHint
+{
+    margin: 0;
+
+    color: #738896;
+
+    font-size: 10px;
+
+    line-height: 1.6;
+}
+
+
+.explorationStatus
+{
+    display: grid;
+
+    gap: 11px;
+}
+
+
+.explorationHeader
+{
+    display: flex;
+
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+
+.explorationHeader strong
+{
+    color: #31566d;
+
+    font-size: 10px;
+
+    font-weight: 900;
+}
+
+
+.explorationHeader span
+{
+    color: #1685c5;
+
+    font-size: 9px;
+
+    font-weight: 900;
+}
+
+
+.explorationSteps
+{
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 7px;
+}
+
+
+.explorationSteps span
+{
+    display: flex;
+
+    min-height: 37px;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    border: 1px solid #dce8ef;
+    border-radius: 9px;
+
+    padding: 6px;
+
+    color: #8194a0;
+    background: #f8fbfc;
+
+    font-size: 9px;
+
+    font-weight: 750;
+
+    text-align: center;
+}
+
+
+.explorationSteps .visited
+{
+    border-color: #c9e8d5;
+
+    color: #258054;
+
+    background: #eff9f2;
+}
+
+
+.completion
+{
+    display: grid;
+
+    gap: 6px;
+
+    border: 1px solid #cce7d6;
+    border-left: 4px solid #25a66a;
+
+    border-radius: 12px;
+
+    padding: 15px;
+
+    background: #f0f9f3;
+
+    animation: completionReveal .35s ease;
+}
+
+
+.completion > span
+{
+    color: #258054;
+}
+
+
+.completion strong
+{
+    color: #205e44;
+
+    font-size: 13px;
+
+    font-weight: 900;
+}
+
+
+.completion p
+{
+    margin: 0;
+
+    color: #547c65;
+
+    font-size: 10px;
+
+    line-height: 1.7;
+}
+
+
+.conceptNote
+{
+    margin: 0;
+
+    color: #8497a2;
+
+    font-size: 9px;
+
+    line-height: 1.6;
+}
+
+
+@keyframes heatEscape
+{
+    to
+    {
+        stroke-dashoffset: -42;
+    }
+}
+
+
+@keyframes heatReturn
+{
+    to
+    {
+        stroke-dashoffset: -38;
+    }
+}
+
+
+@keyframes completionReveal
+{
+    from
+    {
+        opacity: 0;
+        translate: 0 7px;
+    }
+
+    to
+    {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+
+@media (max-width: 600px)
+{
+    .sliderPanel
+    {
+        padding: 13px;
+    }
+
+    .explorationSteps
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .explorationSteps span
+    {
+        justify-content: flex-start;
+
+        padding-inline: 11px;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce)
+{
+    .sceneImage
+    {
+        transition: none;
+    }
+
+    .escapingHeat,
+    .returningHeat
+    {
+        animation: none;
+    }
+}

@@ -1,0 +1,416 @@
+
+.scene
+{
+    position: relative;
+
+    width: 100%;
+
+    aspect-ratio: 1672 / 941;
+
+    overflow: hidden;
+
+    border: 1px solid #cce7f2;
+    border-radius: 17px;
+
+    background: #dff5fc;
+}
+
+
+.background
+{
+    object-fit: cover;
+}
+
+
+.bubbleLayer
+{
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 2;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: visible;
+}
+
+
+.bubble
+{
+    cursor: pointer;
+
+    outline: none;
+
+    transform-box: fill-box;
+    transform-origin: center;
+
+    animation: floatingBubble 4s ease-in-out infinite;
+
+    transition: opacity .25s ease;
+}
+
+
+.bubbleGlow
+{
+    fill: rgba(255, 255, 255, .18);
+
+    stroke: rgba(255, 255, 255, .85);
+
+    stroke-width: 3;
+}
+
+
+.bubbleOrb
+{
+    fill: rgba(223, 249, 255, .91);
+
+    stroke: #55b9dd;
+
+    stroke-width: 3;
+
+    filter: drop-shadow(0 4px 8px rgba(12, 92, 140, .19));
+
+    transition:
+        fill .25s ease,
+        stroke .25s ease;
+}
+
+
+.bubbleLabel
+{
+    fill: #0876a9;
+
+    font-size: 19px;
+
+    font-weight: 900;
+
+    pointer-events: none;
+}
+
+
+.bubble:hover .bubbleOrb,
+.bubble:focus-visible .bubbleOrb
+{
+    fill: #ffffff;
+
+    stroke: #1685c5;
+}
+
+
+.bubble.selected
+{
+    animation: bubblePop .36s ease-out;
+}
+
+
+.bubble.selected .bubbleOrb
+{
+    fill: #b8eafa;
+
+    stroke: #1685c5;
+
+    stroke-width: 5;
+}
+
+
+.bubble.discovered .bubbleOrb
+{
+    stroke: #25a66a;
+
+    stroke-width: 4;
+}
+
+
+.checkMark
+{
+    opacity: 1;
+}
+
+
+.checkMark circle
+{
+    fill: #25a66a;
+
+    stroke: #ffffff;
+
+    stroke-width: 2;
+}
+
+
+.checkMark path
+{
+    fill: none;
+
+    stroke: #ffffff;
+
+    stroke-width: 2.5;
+
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+.progress
+{
+    display: grid;
+
+    gap: 8px;
+
+    padding: 2px 2px 0;
+}
+
+
+.progress > div:first-child
+{
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+
+.progress strong
+{
+    color: #31566d;
+
+    font-size: 10px;
+
+    font-weight: 850;
+}
+
+
+.progress > div:first-child span
+{
+    color: #1685c5;
+
+    font-size: 10px;
+
+    font-weight: 900;
+}
+
+
+.progressTrack
+{
+    height: 7px;
+
+    overflow: hidden;
+
+    border-radius: 99px;
+
+    background: #e4eff4;
+}
+
+
+.progressTrack span
+{
+    display: block;
+
+    height: 100%;
+
+    border-radius: inherit;
+
+    background: linear-gradient(
+        90deg,
+        #1685c5,
+        #25a66a
+    );
+
+    transition: width .4s ease;
+}
+
+
+.information
+{
+    display: flex;
+
+    min-height: 78px;
+
+    align-items: center;
+
+    gap: 13px;
+
+    border: 1px solid #dceaf1;
+    border-radius: 13px;
+
+    padding: 13px 15px;
+
+    background: #f5fbfe;
+
+    opacity: .65;
+
+    transition:
+        opacity .25s ease,
+        border-color .25s ease,
+        background .25s ease;
+}
+
+
+.informationVisible
+{
+    border-color: #a9d9e9;
+
+    background: #edf8fc;
+
+    opacity: 1;
+
+    animation: informationFade .3s ease;
+}
+
+
+.informationIcon
+{
+    display: grid;
+
+    width: 42px;
+    height: 42px;
+
+    flex: 0 0 42px;
+
+    place-items: center;
+
+    border-radius: 13px;
+
+    color: #ffffff;
+
+    background: #1685c5;
+
+    font-size: 12px;
+
+    font-weight: 900;
+}
+
+
+.informationCopy
+{
+    display: grid;
+
+    gap: 4px;
+}
+
+
+.informationCopy > span
+{
+    color: #1685c5;
+
+    font-size: 8px;
+
+    font-weight: 900;
+
+    letter-spacing: .1em;
+}
+
+
+.informationCopy strong
+{
+    color: #174662;
+
+    font-size: 12px;
+
+    font-weight: 900;
+}
+
+
+.informationCopy p,
+.informationHint
+{
+    margin: 0;
+
+    color: #647e8e;
+
+    font-size: 10px;
+
+    line-height: 1.7;
+}
+
+
+.informationHint
+{
+    width: 100%;
+
+    text-align: center;
+}
+
+
+@keyframes floatingBubble
+{
+    0%, 100%
+    {
+        translate: 0 0;
+    }
+
+    50%
+    {
+        translate: 0 -11px;
+    }
+}
+
+
+@keyframes bubblePop
+{
+    0%
+    {
+        scale: 1;
+    }
+
+    45%
+    {
+        scale: 1.23;
+    }
+
+    100%
+    {
+        scale: 1;
+    }
+}
+
+
+@keyframes informationFade
+{
+    from
+    {
+        opacity: 0;
+        translate: 0 6px;
+    }
+
+    to
+    {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+
+@media (max-width: 600px)
+{
+    .information
+    {
+        align-items: flex-start;
+
+        padding: 11px;
+    }
+
+    .informationIcon
+    {
+        width: 35px;
+        height: 35px;
+        flex-basis: 35px;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce)
+{
+    .bubble
+    {
+        animation: none;
+    }
+
+    .bubble.selected
+    {
+        animation: none;
+    }
+}

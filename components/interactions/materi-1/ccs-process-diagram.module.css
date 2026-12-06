@@ -1,0 +1,499 @@
+
+.diagramScene
+{
+    position: relative;
+
+    width: 100%;
+
+    aspect-ratio: 1672 / 941;
+
+    overflow: hidden;
+
+    border: 1px solid #cce5ef;
+    border-radius: 17px;
+
+    background: #e6f6fc;
+}
+
+
+.diagramImage
+{
+    object-fit: cover;
+
+    transition: opacity .25s ease;
+}
+
+
+/* =========================================================
+   PROCESS NODES
+========================================================= */
+
+.processNodes
+{
+    position: relative;
+
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    align-items: stretch;
+
+    gap: 17px;
+
+    padding-top: 13px;
+}
+
+
+.processNodes::before
+{
+    position: absolute;
+
+    top: 36px;
+    left: 15%;
+    right: 15%;
+
+    height: 3px;
+
+    border-radius: 99px;
+
+    background: linear-gradient(
+        90deg,
+        #8ac9dc,
+        #1685c5,
+        #8ac9dc
+    );
+
+    content: "";
+
+    pointer-events: none;
+}
+
+
+.processNode
+{
+    position: relative;
+
+    z-index: 1;
+
+    display: grid;
+
+    min-width: 0;
+    min-height: 150px;
+
+    align-content: start;
+    justify-items: center;
+
+    gap: 9px;
+
+    border: 1px solid #dce8ef;
+    border-radius: 14px;
+
+    padding: 12px 8px;
+
+    color: #31566d;
+    background: #ffffff;
+
+    cursor: pointer;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+
+.processNode:hover
+{
+    transform: translateY(-3px);
+
+    border-color: #85bfd9;
+
+    box-shadow: 0 7px 18px rgba(7, 59, 101, .07);
+}
+
+
+.processNode:focus-visible
+{
+    outline: 3px solid rgba(22, 133, 197, .2);
+
+    outline-offset: 3px;
+}
+
+
+.activeNode
+{
+    border-color: #1685c5;
+
+    background: #f0f9fd;
+
+    box-shadow: 0 0 0 3px rgba(22, 133, 197, .08);
+}
+
+
+.discoveredNode .nodeIcon
+{
+    color: #25a66a;
+
+    background: #edf8f1;
+}
+
+
+.nodeTop
+{
+    display: flex;
+
+    width: 100%;
+
+    align-items: center;
+    justify-content: space-between;
+}
+
+
+.nodeNumber
+{
+    display: grid;
+
+    width: 26px;
+    height: 26px;
+
+    place-items: center;
+
+    border-radius: 8px;
+
+    color: #1685c5;
+
+    background: #eaf5fa;
+
+    font-size: 9px;
+
+    font-weight: 900;
+}
+
+
+.nodeCheck
+{
+    display: grid;
+
+    width: 21px;
+    height: 21px;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    color: #ffffff;
+
+    background: #25a66a;
+
+    font-size: 11px;
+
+    font-weight: 900;
+}
+
+
+.nodeIcon
+{
+    display: grid;
+
+    width: 43px;
+    height: 43px;
+
+    place-items: center;
+
+    border: 1px solid #d8edf5;
+    border-radius: 13px;
+
+    color: #1685c5;
+
+    background: #edf8fc;
+
+    transition:
+        color .2s ease,
+        background .2s ease;
+}
+
+
+.nodeIcon svg
+{
+    width: 25px;
+    height: 25px;
+}
+
+
+.processNode strong
+{
+    color: #174662;
+
+    font-size: 12px;
+
+    font-weight: 900;
+
+    text-align: center;
+}
+
+
+.processNode small
+{
+    color: #8195a2;
+
+    font-size: 9px;
+
+    text-align: center;
+}
+
+
+/* =========================================================
+   INFORMATION PANEL
+========================================================= */
+
+.processInformation
+{
+    display: grid;
+
+    min-height: 88px;
+
+    align-content: center;
+
+    gap: 5px;
+
+    border: 1px solid #dceaf1;
+    border-radius: 13px;
+
+    padding: 14px;
+
+    background: #f5fbfe;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease;
+}
+
+
+.informationActive
+{
+    border-color: #a8d9e9;
+
+    background: #eef8fc;
+
+    animation: informationIn .3s ease;
+}
+
+
+.processInformation > span
+{
+    color: #1685c5;
+
+    font-size: 8px;
+
+    font-weight: 900;
+
+    letter-spacing: .1em;
+}
+
+
+.processInformation strong
+{
+    color: #174662;
+
+    font-size: 13px;
+
+    font-weight: 900;
+}
+
+
+.processInformation p
+{
+    margin: 0;
+
+    color: #647e8e;
+
+    font-size: 10px;
+
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   PROGRESS & COMPLETION
+========================================================= */
+
+.processProgress
+{
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    color: #718a98;
+
+    font-size: 9px;
+
+    font-weight: 800;
+}
+
+
+.processProgress strong
+{
+    color: #1685c5;
+
+    font-size: 10px;
+}
+
+
+.completion
+{
+    display: grid;
+
+    gap: 6px;
+
+    border: 1px solid #cce7d6;
+    border-left: 4px solid #25a66a;
+
+    border-radius: 12px;
+
+    padding: 15px;
+
+    background: #f0f9f3;
+
+    animation: informationIn .35s ease;
+}
+
+
+.completion span
+{
+    color: #258054;
+
+    font-size: 8px;
+
+    font-weight: 900;
+
+    letter-spacing: .09em;
+}
+
+
+.completion strong
+{
+    color: #205e44;
+
+    font-size: 13px;
+}
+
+
+.completion p
+{
+    margin: 0;
+
+    color: #547c65;
+
+    font-size: 10px;
+
+    line-height: 1.7;
+}
+
+
+@keyframes informationIn
+{
+    from
+    {
+        opacity: 0;
+        translate: 0 6px;
+    }
+
+    to
+    {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+
+@media (max-width: 600px)
+{
+    .processNodes
+    {
+        grid-template-columns: 1fr;
+
+        gap: 10px;
+
+        padding-top: 0;
+    }
+
+
+    .processNodes::before
+    {
+        top: 30px;
+        bottom: 30px;
+
+        left: 21px;
+        right: auto;
+
+        width: 3px;
+        height: auto;
+    }
+
+
+    .processNode
+    {
+        min-height: 0;
+
+        grid-template-columns: 30px 43px minmax(0, 1fr);
+
+        align-items: center;
+        justify-items: start;
+
+        gap: 9px;
+
+        padding: 10px;
+    }
+
+
+    .nodeTop
+    {
+        width: 30px;
+    }
+
+
+    .nodeIcon
+    {
+        width: 39px;
+        height: 39px;
+    }
+
+
+    .nodeIcon svg
+    {
+        width: 23px;
+        height: 23px;
+    }
+
+
+    .processNode strong
+    {
+        text-align: left;
+    }
+
+
+    .processNode small
+    {
+        grid-column: 3;
+
+        text-align: left;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce)
+{
+    .processNode
+    {
+        transition: none;
+    }
+
+    .processNode:hover
+    {
+        transform: none;
+    }
+}

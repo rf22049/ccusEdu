@@ -29,6 +29,15 @@ import {
     type ScenarioDefinition,
 } from "@/lib/interactions/registry";
 
+import Co2BubbleDiscover from
+    "@/components/interactions/materi-1/co2-bubble-discover";
+
+import GreenhouseSlider from
+    "@/components/interactions/materi-1/greenhouse-slider";
+
+import CcsProcessDiagram from
+    "@/components/interactions/materi-1/ccs-process-diagram";
+
 
 type RendererProps = {
     tool: SlideInteractionTool;
@@ -1903,6 +1912,9 @@ const INTERACTION_PLAYER_REGISTRY: Record<
     "scenario-compare": ScenarioCompare,
     "quiz-feedback": QuizFeedback,
     "process-animation": ProcessAnimation,
+    "co2-bubble-discover": Co2BubbleDiscover,
+    "greenhouse-effect-slider": GreenhouseSlider,
+    "ccs-process-diagram": CcsProcessDiagram,
 };
 
 

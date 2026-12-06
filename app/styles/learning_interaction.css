@@ -862,3 +862,1443 @@ html[data-theme="dark"] .ccus-interaction-empty
         padding: 10px;
     }
 }
+
+
+/* =========================================================
+   MATERI 01 — CUSTOM INTERACTION DESIGN SYSTEM
+   Floating CO2 bubbles, chat popovers and scene controls
+========================================================= */
+
+.m1-interaction-shell
+{
+    position: relative;
+
+    display: grid;
+
+    min-width: 0;
+
+    gap: 17px;
+
+    overflow: visible;
+
+    border: 1px solid #dceaf2;
+    border-radius: 21px;
+
+    padding: clamp(15px, 2.4vw, 25px);
+
+    color: #25465a;
+
+    background: linear-gradient(
+        145deg,
+        #ffffff 0%,
+        #f4fafd 100%
+    );
+
+    box-shadow:
+        0 9px 28px rgba(7, 59, 101, .055);
+}
+
+
+/* =========================================================
+   MATERI 01 — SECTION INSTRUCTION
+========================================================= */
+
+.m1-section-instruction
+{
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 12px;
+
+    border-left: 4px solid #1685c5;
+
+    border-radius: 0 11px 11px 0;
+
+    padding: 9px 13px;
+
+    background: #f1f9fc;
+}
+
+
+.m1-section-label
+{
+    display: inline-flex;
+
+    min-width: 74px;
+    min-height: 27px;
+
+    flex: 0 0 auto;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #d1eaf3;
+    border-radius: 7px;
+
+    padding: 5px 9px;
+
+    color: #0876a9;
+
+    background: #ffffff;
+
+    font: 900 9px/1.3 "Manrope", sans-serif;
+
+    white-space: nowrap;
+}
+
+
+.m1-section-instruction p
+{
+    margin: 0;
+
+    padding-top: 3px;
+
+    color: #496b7e;
+
+    font: 650 11px/1.7 "Manrope", sans-serif;
+}
+
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+html[data-theme="dark"] .m1-section-instruction
+{
+    border-left-color: #49a8d4;
+
+    background: #1b4054;
+}
+
+
+html[data-theme="dark"] .m1-section-label
+{
+    border-color: #36586b;
+
+    color: #a8dcf3;
+
+    background: #173447;
+}
+
+
+html[data-theme="dark"] .m1-section-instruction p
+{
+    color: #c1d7e2;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 480px)
+{
+    .m1-section-instruction
+    {
+        gap: 8px;
+
+        padding: 9px;
+    }
+
+    .m1-section-label
+    {
+        min-width: 65px;
+    }
+
+    .m1-section-instruction p
+    {
+        font-size: 10px;
+    }
+}
+
+
+
+/* =========================================================
+   SCENE
+========================================================= */
+
+.m1-scene
+{
+    position: relative;
+
+    z-index: 1;
+
+    width: 100%;
+
+    aspect-ratio: 1672 / 941;
+
+    isolation: isolate;
+
+    overflow: visible;
+}
+
+
+.m1-scene-media
+{
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 0;
+
+    overflow: hidden;
+
+    border: 1px solid #cbe4ef;
+    border-radius: 20px;
+
+    background: #e9f7fc;
+
+    box-shadow:
+        0 8px 22px rgba(7, 59, 101, .08);
+}
+
+
+.m1-scene-image
+{
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    object-position: center;
+}
+
+
+.m1-scene-crossfade
+{
+    transition:
+        opacity .68s cubic-bezier(.22, .61, .36, 1);
+
+    will-change: opacity;
+
+    backface-visibility: hidden;
+}
+
+
+.m1-scene-overlay
+{
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 5;
+
+    overflow: visible;
+
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   FLOATING CALLOUTS
+========================================================= */
+
+.m1-callout-anchor
+{
+    position: absolute;
+
+    z-index: 5;
+
+    width: 0;
+    height: 0;
+
+    overflow: visible;
+
+    transform: translate(-50%, -50%);
+
+    pointer-events: auto;
+}
+
+
+.m1-callout-anchor.is-active
+{
+    z-index: 30;
+}
+
+
+.m1-callout-button
+{
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    display: grid;
+
+    width: 72px;
+    height: 72px;
+
+    place-items: center;
+
+    border: 0;
+
+    padding: 0;
+
+    background: transparent;
+
+    cursor: pointer;
+
+    transform: translate(-50%, -50%);
+
+    animation: m1BubbleFloat 4.2s ease-in-out infinite;
+
+    transition:
+        filter .2s ease,
+        scale .2s ease;
+}
+
+
+.m1-callout-button:hover,
+.m1-callout-button:focus-visible
+{
+    z-index: 3;
+
+    filter: drop-shadow(0 7px 13px rgba(7, 59, 101, .22));
+
+    scale: 1.12;
+}
+
+
+.m1-callout-button:focus-visible
+{
+    outline: 3px solid rgba(22, 133, 197, .45);
+
+    outline-offset: 3px;
+
+    border-radius: 50%;
+}
+
+
+.m1-callout-button--info
+{
+    width: 61px;
+    height: 61px;
+}
+
+
+.m1-callout-svg
+{
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: visible;
+
+    filter: drop-shadow(
+        0 4px 8px rgba(7, 59, 101, .19)
+    );
+}
+
+
+.m1-callout-button.is-active
+{
+    animation:
+        m1BubblePop .36s ease-out forwards;
+}
+
+
+.m1-callout-button.is-active .m1-callout-svg
+{
+    filter: drop-shadow(
+        0 7px 13px rgba(7, 59, 101, .28)
+    );
+}
+
+
+.m1-callout-button.is-discovered:not(.is-active) .m1-callout-svg
+{
+    filter: drop-shadow(
+        0 4px 9px rgba(37, 166, 106, .22)
+    );
+}
+
+
+.m1-callout-check
+{
+    position: absolute;
+
+    top: 0;
+    right: 0;
+
+    display: grid;
+
+    width: 21px;
+    height: 21px;
+
+    place-items: center;
+
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+
+    color: #ffffff;
+
+    background: #25a66a;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .13);
+
+    font-size: 10px;
+
+    font-weight: 900;
+
+    transform: translate(20%, -15%);
+}
+
+
+/* =========================================================
+   CHAT POPOVER
+========================================================= */
+
+.m1-chat-popover
+{
+    position: absolute;
+
+    z-index: 50;
+
+    width: min(290px, calc(100vw - 48px));
+
+    display: grid;
+
+    gap: 9px;
+
+    border: 1px solid #d5e8f0;
+    border-radius: 17px;
+
+    padding: 15px;
+
+    color: #244b63;
+
+    background: rgba(255, 255, 255, .97);
+
+    box-shadow:
+        0 13px 35px rgba(7, 59, 101, .18),
+        0 3px 9px rgba(7, 59, 101, .07);
+
+    backdrop-filter: blur(12px);
+
+    animation: m1ChatAppear .24s ease-out;
+}
+
+
+.m1-chat-popover--right
+{
+    top: 50%;
+    left: 44px;
+
+    transform: translateY(-50%);
+}
+
+
+.m1-chat-popover--left
+{
+    top: 50%;
+    right: 44px;
+
+    transform: translateY(-50%);
+}
+
+
+.m1-chat-popover--top
+{
+    bottom: 42px;
+    left: 50%;
+
+    transform: translateX(-50%);
+}
+
+
+.m1-chat-popover--bottom
+{
+    top: 42px;
+    left: 50%;
+
+    transform: translateX(-50%);
+}
+
+
+.m1-chat-popover-heading
+{
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+}
+
+
+.m1-chat-popover-icon
+{
+    display: grid;
+
+    width: 30px;
+    height: 30px;
+
+    flex: 0 0 30px;
+
+    place-items: center;
+
+    border-radius: 10px;
+
+    color: #0876a9;
+
+    background: #e9f7fc;
+
+    font: 900 9px/1 "Manrope", sans-serif;
+}
+
+
+.m1-chat-popover-heading > span
+{
+    flex: 1;
+
+    color: #1685b7;
+
+    font: 900 8px/1.4 "Manrope", sans-serif;
+
+    letter-spacing: .1em;
+}
+
+
+.m1-chat-popover-heading > button
+{
+    display: grid;
+
+    width: 27px;
+    height: 27px;
+
+    place-items: center;
+
+    border: 1px solid #e0edf2;
+    border-radius: 50%;
+
+    color: #73909f;
+
+    background: #f8fbfd;
+
+    font-size: 18px;
+
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        color .18s ease,
+        background .18s ease;
+}
+
+
+.m1-chat-popover-heading > button:hover
+{
+    color: #ffffff;
+
+    background: #1685c5;
+}
+
+
+.m1-chat-popover-title
+{
+    color: #073b65;
+
+    font: 900 13px/1.45 "Manrope", sans-serif;
+}
+
+
+.m1-chat-popover p
+{
+    margin: 0;
+
+    color: #627b8b;
+
+    font-size: 10px;
+
+    line-height: 1.8;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   DISCOVERY PROGRESS
+========================================================= */
+
+.m1-progress-card
+{
+    display: grid;
+
+    gap: 11px;
+
+    border: 1px solid #e0edf2;
+    border-radius: 14px;
+
+    padding: 13px 15px;
+
+    background: #f8fcfe;
+}
+
+
+.m1-progress-heading
+{
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+}
+
+
+.m1-progress-heading > div
+{
+    display: grid;
+
+    gap: 4px;
+}
+
+
+.m1-progress-heading > div > span
+{
+    color: #1685b7;
+
+    font: 900 8px/1.3 "Manrope", sans-serif;
+
+    letter-spacing: .1em;
+}
+
+
+.m1-progress-heading > div > strong
+{
+    color: #31566d;
+
+    font: 850 11px/1.35 "Manrope", sans-serif;
+}
+
+
+.m1-progress-heading > b
+{
+    color: #1685c5;
+
+    font: 900 15px/1 "Manrope", sans-serif;
+}
+
+
+.m1-progress-track
+{
+    height: 7px;
+
+    overflow: hidden;
+
+    border-radius: 99px;
+
+    background: #e1edf2;
+}
+
+
+.m1-progress-track > span
+{
+    display: block;
+
+    height: 100%;
+
+    border-radius: inherit;
+
+    background: linear-gradient(
+        90deg,
+        #1685c5,
+        #25a66a
+    );
+
+    transition: width .35s ease;
+}
+
+
+.m1-progress-card > p
+{
+    margin: 0;
+
+    color: #8194a0;
+
+    font-size: 9px;
+
+    line-height: 1.5;
+}
+
+/* =========================================================
+   SLIDER CONTROL PANEL
+========================================================= */
+
+.m1-slider-card
+{
+    display: grid;
+
+    gap: 16px;
+
+    border: 1px solid #dceaf1;
+    border-radius: 17px;
+
+    padding: 17px 19px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 5px 17px rgba(7, 59, 101, .035);
+}
+
+
+.m1-slider-heading
+{
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+}
+
+
+.m1-slider-heading > div
+{
+    display: grid;
+
+    gap: 4px;
+}
+
+
+.m1-slider-heading > div > span
+{
+    color: #1685b7;
+
+    font: 900 8px/1.4 "Manrope", sans-serif;
+
+    letter-spacing: .1em;
+}
+
+
+.m1-slider-heading > div > strong
+{
+    color: #174662;
+
+    font: 900 13px/1.4 "Manrope", sans-serif;
+}
+
+
+.m1-slider-current
+{
+    border: 1px solid #d9eaf1;
+    border-radius: 999px;
+
+    padding: 7px 11px;
+
+    color: #1685b7;
+
+    background: #f0f9fc;
+
+    font: 850 9px/1.3 "Manrope", sans-serif;
+}
+
+
+.m1-slider-input
+{
+    display: block;
+
+    width: 100%;
+    height: 10px;
+
+    appearance: none;
+
+    border: none;
+    border-radius: 99px;
+
+    background: linear-gradient(
+        90deg,
+        #25a66a 0%,
+        #b8cf53 50%,
+        #ed8759 100%
+    );
+
+    cursor: pointer;
+}
+
+
+.m1-slider-input::-webkit-slider-thumb
+{
+    width: 24px;
+    height: 24px;
+
+    appearance: none;
+
+    border: 4px solid #ffffff;
+    border-radius: 50%;
+
+    background: #1685c5;
+
+    box-shadow:
+        0 2px 9px rgba(7, 59, 101, .25),
+        0 0 0 1px #bedbe8;
+}
+
+
+.m1-slider-input::-moz-range-thumb
+{
+    width: 17px;
+    height: 17px;
+
+    border: 4px solid #ffffff;
+    border-radius: 50%;
+
+    background: #1685c5;
+
+    box-shadow:
+        0 2px 9px rgba(7, 59, 101, .25);
+}
+
+
+.m1-slider-input:focus-visible
+{
+    outline: 3px solid rgba(22, 133, 197, .22);
+
+    outline-offset: 5px;
+}
+
+
+.m1-slider-labels
+{
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    color: #718a98;
+
+    font-size: 9px;
+
+    font-weight: 800;
+}
+
+
+.m1-slider-card > p
+{
+    margin: 0;
+
+    color: #8598a4;
+
+    font-size: 9px;
+
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   EXPLORATION BANDS
+========================================================= */
+
+.m1-exploration-card
+{
+    display: grid;
+
+    gap: 11px;
+}
+
+
+.m1-exploration-heading
+{
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+
+.m1-exploration-heading strong
+{
+    color: #31566d;
+
+    font: 850 10px/1.4 "Manrope", sans-serif;
+}
+
+
+.m1-exploration-heading span
+{
+    color: #1685b7;
+
+    font: 900 10px/1.4 "Manrope", sans-serif;
+}
+
+
+.m1-exploration-bands
+{
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 8px;
+}
+
+
+.m1-exploration-band
+{
+    display: flex;
+
+    min-width: 0;
+    min-height: 43px;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    border: 1px solid #e0eaf0;
+    border-radius: 11px;
+
+    padding: 8px;
+
+    color: #8195a1;
+
+    background: #f8fbfd;
+
+    transition:
+        color .2s ease,
+        border-color .2s ease,
+        background .2s ease;
+}
+
+
+.m1-exploration-band > span
+{
+    font-size: 11px;
+
+    font-weight: 900;
+}
+
+
+.m1-exploration-band > strong
+{
+    font-size: 9px;
+
+    font-weight: 800;
+
+    text-align: center;
+}
+
+
+.m1-exploration-band.is-visited
+{
+    border-color: #c8e7d4;
+
+    color: #287b55;
+
+    background: #f0f9f3;
+}
+
+
+.m1-exploration-band.is-current
+{
+    box-shadow: 0 0 0 2px rgba(22, 133, 197, .09);
+}
+
+
+/* =========================================================
+   CCS PROCESS PROGRESS
+========================================================= */
+
+.m1-process-progress-track
+{
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 7px;
+}
+
+
+.m1-process-progress-track > span
+{
+    height: 7px;
+
+    border-radius: 99px;
+
+    background: #e2edf2;
+
+    transition: background .25s ease;
+}
+
+
+.m1-process-progress-track > span.is-complete
+{
+    background: #25a66a;
+}
+
+
+/* =========================================================
+   COMPLETION
+========================================================= */
+
+.m1-completion-card
+{
+    display: grid;
+
+    gap: 7px;
+
+    border: 1px solid #cce8d7;
+    border-left: 4px solid #25a66a;
+
+    border-radius: 14px;
+
+    padding: 15px 17px;
+
+    background: #f1faf4;
+
+    animation: m1ChatAppear .3s ease-out;
+}
+
+
+.m1-completion-card > span
+{
+    color: #258054;
+
+    font: 900 8px/1.4 "Manrope", sans-serif;
+
+    letter-spacing: .1em;
+}
+
+
+.m1-completion-card > strong
+{
+    color: #205e44;
+
+    font: 900 14px/1.4 "Manrope", sans-serif;
+}
+
+
+.m1-completion-card > p
+{
+    margin: 0;
+
+    color: #547c65;
+
+    font-size: 10px;
+
+    line-height: 1.75;
+}
+
+
+.m1-concept-note
+{
+    margin: 0;
+
+    color: #8497a2;
+
+    font-size: 9px;
+
+    line-height: 1.65;
+}
+
+
+/* =========================================================
+   GREENHOUSE EFFECT — DIRECTIONAL ENERGY FLOW
+========================================================= */
+
+.m1-flow-overlay
+{
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 3;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+
+    pointer-events: none;
+}
+
+
+.m1-flow-state
+{
+    transition:
+        opacity .72s cubic-bezier(.22, .61, .36, 1);
+}
+
+
+.m1-flow-particle
+{
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   SOLAR RADIATION — GOLDEN LIGHT
+========================================================= */
+
+.m1-flow-set--solar .m1-flow-trail
+{
+    fill: #fff2a5;
+
+    opacity: .72;
+
+    filter:
+        drop-shadow(0 0 5px rgba(255, 220, 91, .8));
+}
+
+
+.m1-flow-set--solar .m1-flow-glow
+{
+    fill: #ffe98a;
+
+    opacity: .7;
+
+    filter:
+        drop-shadow(0 0 8px rgba(255, 216, 82, .85));
+}
+
+
+.m1-flow-set--solar .m1-flow-core
+{
+    fill: #ffffff;
+
+    opacity: .96;
+}
+
+
+/* =========================================================
+   ESCAPING INFRARED — SOFT WARM YELLOW
+========================================================= */
+
+.m1-flow-set--escaping .m1-flow-trail
+{
+    fill: #fff4b7;
+
+    opacity: .66;
+
+    filter:
+        drop-shadow(0 0 5px rgba(255, 232, 148, .8));
+}
+
+
+.m1-flow-set--escaping .m1-flow-glow
+{
+    fill: #fff0a6;
+
+    opacity: .72;
+
+    filter:
+        drop-shadow(0 0 8px rgba(255, 220, 114, .85));
+}
+
+
+.m1-flow-set--escaping .m1-flow-core
+{
+    fill: #ffffff;
+
+    opacity: .95;
+}
+
+
+/* =========================================================
+   RETURNING HEAT — ORANGE
+========================================================= */
+
+.m1-flow-set--returning .m1-flow-trail
+{
+    fill: #ffbd72;
+
+    opacity: .8;
+
+    filter:
+        drop-shadow(0 0 5px rgba(255, 158, 73, .75));
+}
+
+
+.m1-flow-set--returning .m1-flow-glow
+{
+    fill: #ffae5e;
+
+    opacity: .77;
+
+    filter:
+        drop-shadow(0 0 8px rgba(255, 137, 54, .8));
+}
+
+
+.m1-flow-set--returning .m1-flow-core
+{
+    fill: #fff5d9;
+
+    opacity: .98;
+}
+
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce)
+{
+    .m1-flow-overlay
+    {
+        display: none;
+    }
+
+    .m1-flow-state
+    {
+        transition: none;
+    }
+
+    .m1-scene-crossfade
+    {
+        transition: none;
+    }
+}
+
+
+
+/* =========================================================
+   MOTION
+========================================================= */
+
+@keyframes m1BubbleFloat
+{
+    0%, 100%
+    {
+        translate: 0 0;
+    }
+
+    50%
+    {
+        translate: 0 -10px;
+    }
+}
+
+
+@keyframes m1BubblePop
+{
+    0%
+    {
+        scale: 1;
+    }
+
+    40%
+    {
+        scale: 1.2;
+    }
+
+    100%
+    {
+        scale: 1;
+    }
+}
+
+
+@keyframes m1ChatAppear
+{
+    from
+    {
+        opacity: 0;
+
+        translate: 0 7px;
+
+        scale: .97;
+    }
+
+    to
+    {
+        opacity: 1;
+
+        translate: 0 0;
+
+        scale: 1;
+    }
+}
+
+
+@keyframes m1HeatFlow
+{
+    to
+    {
+        stroke-dashoffset: -42;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 760px)
+{
+    .m1-callout-button
+    {
+        width: 60px;
+        height: 60px;
+    }
+
+    .m1-callout-button--info
+    {
+        width: 51px;
+        height: 51px;
+    }
+
+    .m1-chat-popover
+    {
+        width: min(245px, calc(100vw - 38px));
+
+        padding: 12px;
+    }
+
+    .m1-exploration-bands
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .m1-exploration-band
+    {
+        justify-content: flex-start;
+    }
+}
+
+
+@media (max-width: 480px)
+{
+    .m1-interaction-shell
+    {
+        padding: 12px;
+
+        gap: 13px;
+    }
+
+    .m1-scene
+    {
+        aspect-ratio: 4 / 3;
+    }
+
+    .m1-callout-button
+    {
+        width: 49px;
+        height: 49px;
+    }
+
+    .m1-callout-button--info
+    {
+        width: 43px;
+        height: 43px;
+    }
+
+    .m1-chat-popover
+    {
+        width: min(215px, calc(100vw - 30px));
+    }
+
+    .m1-chat-popover--right
+    {
+        left: 32px;
+    }
+
+    .m1-chat-popover--left
+    {
+        right: 32px;
+    }
+
+    .m1-chat-popover--top,
+    .m1-chat-popover--bottom
+    {
+        left: 50%;
+    }
+
+    .m1-slider-card
+    {
+        padding: 13px;
+    }
+
+    .m1-slider-heading
+    {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+}
+
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+html[data-theme="dark"] .m1-interaction-shell
+{
+    border-color: #36586b;
+
+    background: linear-gradient(
+        145deg,
+        #173747,
+        #142f43
+    );
+
+    color: #d0e2ec;
+}
+
+html[data-theme="dark"] .m1-slider-heading > div > strong
+{
+    color: #e0edf5;
+}
+
+html[data-theme="dark"] .m1-slider-card,
+html[data-theme="dark"] .m1-progress-card
+{
+    border-color: #36586b;
+
+    background: #1b4054;
+}
+
+
+html[data-theme="dark"] .m1-chat-popover
+{
+    border-color: #36586b;
+
+    background: #18384b;
+}
+
+
+html[data-theme="dark"] .m1-chat-popover-title
+{
+    color: #e0edf5;
+}
+
+
+html[data-theme="dark"] .m1-chat-popover p
+{
+    color: #b4c9d5;
+}
+
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce)
+{
+    .m1-callout-button,
+    .m1-callout-button.is-active,
+    .m1-heat-escaping,
+    .m1-heat-returning
+    {
+        animation: none;
+    }
+
+    .m1-scene-crossfade
+    {
+        transition: none;
+    }
+}

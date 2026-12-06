@@ -19,11 +19,6 @@ import {
     subscribeProgress,
 } from "@/lib/progress";
 
-function toCcsLabel(value: string)
-{
-    return value.replace(/\bCCUS\b/g, "CCS");
-}
-
 export default function LessonPlayer(
     { material }: { material: LearningMaterial },
 )
@@ -235,7 +230,7 @@ export default function LessonPlayer(
             <div className="container lesson-breadcrumb">
                 <Link href="/belajar-ccus">Belajar CCS</Link>
                 <span aria-hidden="true">/</span>
-                <span>{toCcsLabel(currentMaterial.title)}</span>
+                <span>{currentMaterial.title}</span>
             </div>
 
             <section className="container lesson-hero reveal">
@@ -251,9 +246,9 @@ export default function LessonPlayer(
                         </span>
                     </div>
 
-                    <h1>{toCcsLabel(currentMaterial.title)}</h1>
+                    <h1>{currentMaterial.title}</h1>
 
-                    <p>{toCcsLabel(currentMaterial.description)}</p>
+                    <p>{currentMaterial.description}</p>
 
                     
                     <div className="lesson-meta">
@@ -505,7 +500,7 @@ export default function LessonPlayer(
 
                             <p>
                                Hebat! Kamu sudah menyelesaikan seluruh konten{" "}
-                              {toCcsLabel(currentMaterial.title)}.
+                              {currentMaterial.title}.
                             </p>
 
                             <div className="completion-actions">

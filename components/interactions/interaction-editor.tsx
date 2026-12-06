@@ -1586,6 +1586,257 @@ export default function InteractionEditor({
         );
     }
 
+    function renderCo2BubbleDiscover()
+    {
+        const items = parseJsonSetting<ExploreItem>(
+            settings,
+            "items",
+            getInteractionListDefaults<ExploreItem>(
+                tool.interactionType,
+                "items"
+            )
+        );
+
+
+        function updateItem(
+            index: number,
+            patch: Partial<ExploreItem>
+        )
+        {
+            updateJsonSetting(
+                "items",
+                items.map((item, itemIndex) =>
+                    itemIndex === index
+                        ? { ...item, ...patch }
+                        : item
+                )
+            );
+        }
+
+
+        return (
+            <div className="admin-interaction-item-list">
+
+                <p className="admin-interaction-help">
+                    Atur empat informasi yang akan ditemukan
+                    siswa melalui gelembung CO₂. Posisi dan
+                    animasi gelembung sudah ditentukan oleh desain.
+                </p>
+
+
+                {items.map((item, index) => (
+                    <div
+                        className="admin-interaction-item-card"
+                        key={item.id}
+                    >
+
+                        <div className="admin-interaction-item-heading">
+                            <strong>
+                                Gelembung {index + 1}
+                            </strong>
+                        </div>
+
+
+                        <TextField
+                            label="Judul Informasi"
+                            value={item.label}
+                            onChange={(value) =>
+                                updateItem(index, {
+                                    label: value,
+                                })
+                            }
+                        />
+
+
+                        <TextField
+                            label="Penjelasan"
+                            value={item.description}
+                            multiline
+                            rows={4}
+                            onChange={(value) =>
+                                updateItem(index, {
+                                    description: value,
+                                })
+                            }
+                        />
+
+                    </div>
+                ))}
+
+            </div>
+        );
+    }
+
+    function renderGreenhouseSlider()
+    {
+        return (
+            <div className="admin-interaction-item-list">
+
+                <p className="admin-interaction-help">
+                    Tiga ilustrasi atmosfer digunakan secara otomatis.
+                    Admin hanya mengatur label kondisi dan kesimpulan.
+                    Tidak ada parameter suhu kuantitatif.
+                </p>
+
+
+                <div className="admin-interaction-item-card">
+
+                    <strong>
+                        Kondisi Emisi
+                    </strong>
+
+
+                    <TextField
+                        label="Label emisi rendah"
+                        value={String(
+                            settings.lowLabel ?? "Emisi lebih rendah"
+                        )}
+                        onChange={(value) =>
+                            updateSetting("lowLabel", value)
+                        }
+                    />
+
+
+                    <TextField
+                        label="Label emisi sedang"
+                        value={String(
+                            settings.mediumLabel ?? "Emisi sedang"
+                        )}
+                        onChange={(value) =>
+                            updateSetting("mediumLabel", value)
+                        }
+                    />
+
+
+                    <TextField
+                        label="Label emisi tinggi"
+                        value={String(
+                            settings.highLabel ?? "Emisi lebih tinggi"
+                        )}
+                        onChange={(value) =>
+                            updateSetting("highLabel", value)
+                        }
+                    />
+
+                </div>
+
+
+                <TextField
+                    label="Kesimpulan Setelah Eksplorasi"
+                    value={String(
+                        settings.completionFeedback ?? ""
+                    )}
+                    multiline
+                    rows={4}
+                    onChange={(value) =>
+                        updateSetting(
+                            "completionFeedback",
+                            value
+                        )
+                    }
+                />
+
+            </div>
+        );
+    }
+
+    function renderCcsProcessDiagram()
+    {
+        const steps = parseJsonSetting<ProcessStep>(
+            settings,
+            "steps",
+            getInteractionListDefaults<ProcessStep>(
+                tool.interactionType,
+                "steps"
+            )
+        ).slice(0, 3);
+
+
+        function updateStep(
+            index: number,
+            patch: Partial<ProcessStep>
+        )
+        {
+            updateJsonSetting(
+                "steps",
+                steps.map((step, stepIndex) =>
+                    stepIndex === index
+                        ? { ...step, ...patch }
+                        : step
+                )
+            );
+        }
+
+
+        return (
+            <div className="admin-interaction-item-list">
+
+                <p className="admin-interaction-help">
+                    Diagram ini memiliki tiga tahapan tetap:
+                    Capture, Transport, dan Storage.
+                    Admin dapat mengubah judul dan penjelasannya,
+                    tetapi jumlah proses tetap tiga.
+                </p>
+
+
+                {steps.map((step, index) => (
+                    <div
+                        className="admin-interaction-item-card"
+                        key={step.id}
+                    >
+
+                        <div className="admin-interaction-item-heading">
+                            <strong>
+                                Tahapan {index + 1}
+                            </strong>
+                        </div>
+
+
+                        <TextField
+                            label="Nama Proses"
+                            value={step.title}
+                            onChange={(value) =>
+                                updateStep(index, {
+                                    title: value,
+                                })
+                            }
+                        />
+
+
+                        <TextField
+                            label="Penjelasan Proses"
+                            value={step.description}
+                            multiline
+                            rows={4}
+                            onChange={(value) =>
+                                updateStep(index, {
+                                    description: value,
+                                })
+                            }
+                        />
+
+                    </div>
+                ))}
+
+
+                <TextField
+                    label="Kesimpulan"
+                    value={String(
+                        settings.completionFeedback
+                        ?? "Capture, Transport, dan Storage merupakan tiga proses utama dalam CCS."
+                    )}
+                    multiline
+                    onChange={(value) =>
+                        updateSetting(
+                            "completionFeedback",
+                            value
+                        )
+                    }
+                />
+
+            </div>
+        );
+    }
 
     /* =====================================================
        EDITOR REGISTRY
@@ -1607,7 +1858,12 @@ export default function InteractionEditor({
             "scenario-compare": renderScenarioCompare,
             "quiz-feedback": renderChoiceOptions,
             "process-animation": renderProcessAnimation,
-        };
+
+            // MATERI 01
+            "co2-bubble-discover": renderCo2BubbleDiscover,
+            "greenhouse-effect-slider": renderGreenhouseSlider,
+            "ccs-process-diagram": renderCcsProcessDiagram,
+};
 
         return editorRegistry[tool.interactionType]();
     }

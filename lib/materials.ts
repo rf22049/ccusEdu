@@ -25,6 +25,11 @@ export const INTERACTION_KINDS = [
     "scenario-compare",
     "quiz-feedback",
     "process-animation",
+
+    // MATERI 01 — CUSTOM INTERACTIONS
+    "co2-bubble-discover",
+    "greenhouse-effect-slider",
+    "ccs-process-diagram",
 ] as const;
 
 export type InteractionKind =
@@ -476,8 +481,7 @@ function legacyBlocksToSlides(
 /* =========================================================
    GET NORMALIZED SLIDES
 ========================================================= */
-
-export function getLessonSlides(
+function getBaseLessonSlides(
     material: LearningMaterial
 ): EditableLessonSlide[]
 {
@@ -485,29 +489,138 @@ export function getLessonSlides(
 
 
     /*
-     * New structured slides take priority.
+     * NEW STRUCTURED SLIDES + LEGACY FALLBACK
+     *
+     * Preserve existing text, media, and Coco dialogue
+     * when a slide already contains structured tools.
      */
 
     if (slides.some((slide) => Array.isArray(slide.tools)))
     {
         return slides.map((slide, index) =>
         {
-            if (Array.isArray(slide.tools))
+            if (!Array.isArray(slide.tools))
             {
-                return {
-                    id: slide.id ?? `slide-${index + 1}`,
-                    title: slide.title || `Slide ${index + 1}`,
-                    tools: slide.tools,
-                };
+                return legacySlideToEditable(slide, index);
             }
 
-            return legacySlideToEditable(slide, index);
+
+            const slideId =
+                slide.id ?? `slide-${index + 1}`;
+
+            const tools: SlideTool[] = [
+                ...slide.tools,
+            ];
+
+
+            /* PRESERVE LEGACY TEXT */
+
+            if (
+                typeof slide.body === "string"
+                && slide.body.trim()
+            )
+            {
+                const textIndex = tools.findIndex(
+                    (tool) => tool.type === "text"
+                );
+
+                if (textIndex === -1)
+                {
+                    tools.unshift({
+                        id: `${slideId}-legacy-text`,
+                        type: "text",
+                        content: slide.body,
+                    });
+                }
+                else
+                {
+                    const textTool = tools[textIndex];
+
+                    if (
+                        textTool.type === "text"
+                        && !textTool.content.trim()
+                    )
+                    {
+                        tools[textIndex] = {
+                            ...textTool,
+                            content: slide.body,
+                        };
+                    }
+                }
+            }
+
+
+            /* PRESERVE LEGACY IMAGE */
+
+            if (
+                slide.imageFileSlug
+                && !tools.some(
+                    (tool) =>
+                        tool.type === "image"
+                        && tool.fileSlug === slide.imageFileSlug
+                )
+            )
+            {
+                tools.push({
+                    id: `${slideId}-legacy-image`,
+                    type: "image",
+                    fileSlug: slide.imageFileSlug,
+                    alt: slide.title,
+                    caption: "",
+                });
+            }
+
+
+            /* PRESERVE LEGACY VIDEO */
+
+            if (
+                slide.videoFileSlug
+                && !tools.some(
+                    (tool) =>
+                        tool.type === "video"
+                        && tool.fileSlug === slide.videoFileSlug
+                )
+            )
+            {
+                tools.push({
+                    id: `${slideId}-legacy-video`,
+                    type: "video",
+                    fileSlug: slide.videoFileSlug,
+                    alt: "",
+                    caption: "",
+                });
+            }
+
+
+            /* PRESERVE LEGACY COCO MESSAGE */
+
+            if (
+                slide.takeaway?.trim()
+                && !tools.some(
+                    (tool) => tool.type === "coco_dialogue"
+                )
+            )
+            {
+                tools.push({
+                    id: `${slideId}-legacy-coco`,
+                    type: "coco_dialogue",
+                    dialogue: slide.takeaway,
+                    trigger: "on-slide-enter",
+                });
+            }
+
+
+            return {
+                id: slideId,
+                title: slide.title || `Slide ${index + 1}`,
+                tools,
+            };
         });
     }
 
 
     /*
-     * Migrate the previous flat ContentBlock array.
+     * MIGRATE PREVIOUS FLAT CONTENT BLOCKS
      */
 
     if (
@@ -520,12 +633,327 @@ export function getLessonSlides(
 
 
     /*
-     * Migrate the original slide structure.
+     * MIGRATE ORIGINAL SLIDE STRUCTURE
      */
 
     return slides.map(legacySlideToEditable);
 }
 
+
+/* =========================================================
+   MATERI 01 — AUTOMATIC INTERACTION MIGRATION
+========================================================= */
+
+type Materi1InteractionPreset = {
+    interactionType:
+        | "co2-bubble-discover"
+        | "greenhouse-effect-slider"
+        | "ccs-process-diagram";
+
+    title: string;
+    instructions: string;
+    fallbackBody: string;
+    fallbackCoco: string;
+};
+
+
+const MATERI_1_INTERACTION_PRESETS: readonly Materi1InteractionPreset[] = [
+    {
+        interactionType: "co2-bubble-discover",
+
+        title: "Kenalan dengan CO₂",
+
+        instructions:
+            "Pilih setiap gelembung CO₂ di sekitar bumi untuk menemukan informasi.",
+
+        fallbackBody:
+            "Karbon dioksida (CO₂) adalah gas yang terdapat secara alami di atmosfer. Setiap molekulnya tersusun dari satu atom karbon dan dua atom oksigen. CO₂ juga dihasilkan oleh proses alami dan aktivitas manusia.",
+
+        fallbackCoco:
+            "CO₂ terdiri dari satu atom karbon dan dua atom oksigen. Yuk, temukan fakta lainnya dengan mengeklik gelembung di sekitar bumi!",
+    },
+
+    {
+        interactionType: "greenhouse-effect-slider",
+
+        title: "Mengapa Emisi Perlu Dikurangi?",
+
+        instructions:
+            "Geser slider dari emisi lebih rendah menuju emisi lebih tinggi. Amati perubahan ilustrasi atmosfer dan pergerakan panas.",
+
+        fallbackBody:
+            "Gas rumah kaca seperti CO₂ membantu menjaga suhu bumi. Namun, peningkatan konsentrasinya akibat emisi manusia dapat memperkuat efek rumah kaca, sehingga lebih banyak panas tertahan dalam sistem bumi.",
+
+        fallbackCoco:
+            "Semakin banyak gas rumah kaca di atmosfer, semakin banyak panas yang dapat diserap dan dipancarkan kembali. Yuk, amati perubahan ilustrasinya!",
+    },
+
+    {
+        interactionType: "ccs-process-diagram",
+
+        title: "Apa Itu CCS?",
+
+        instructions:
+            "Pilih tahapan Capture, Transport, dan Storage untuk memahami perjalanan CO₂.",
+
+        fallbackBody:
+            "Carbon Capture and Storage (CCS) adalah rangkaian proses untuk menangkap CO₂ dari sumber emisi, mengangkutnya, lalu menyimpannya dalam formasi geologi bawah permukaan yang sesuai.",
+
+        fallbackCoco:
+            "Ingat, CCS memiliki tiga tahapan utama: menangkap CO₂, mengangkutnya, lalu menyimpannya di formasi geologi yang sesuai.",
+    },
+];
+
+
+/**
+ * Automatically connects the first three slides of Materi 01
+ * to their dedicated interaction components.
+ *
+ * Existing admin-written text and Coco messages are preserved.
+ * Legacy image tools are replaced by the interaction's own artwork.
+ * Existing custom interaction settings are retained when matching.
+ */
+
+function applyMateri1InteractionDefaults(
+    material: LearningMaterial,
+    slides: EditableLessonSlide[],
+): EditableLessonSlide[]
+{
+    const isMateri1 =
+        material.slug === "pengantar-ccus"
+        || (
+            material.number === 1
+            && /pengantar/i.test(material.title)
+        );
+
+    if (!isMateri1)
+    {
+        return slides;
+    }
+
+
+    const bundledMaterial = (
+        materialData as LearningMaterial[]
+    ).find((item) => item.slug === "pengantar-ccus")
+        ?? (materialData as LearningMaterial[]).find(
+            (item) => item.number === 1
+        );
+
+
+    return slides.map((slide, index) =>
+    {
+        const preset = MATERI_1_INTERACTION_PRESETS[index];
+
+        if (!preset)
+        {
+            return slide;
+        }
+
+
+        const rawSlide = material.slides?.[index];
+
+        const bundledSlide =
+            bundledMaterial?.slides?.[index];
+
+
+        /* ==========================================
+           SEPARATE EXISTING TOOLS
+        ========================================== */
+
+        const textTools = slide.tools.filter(
+            (tool): tool is SlideTextTool =>
+                tool.type === "text"
+        );
+
+
+        const cocoTools = slide.tools.filter(
+            (tool): tool is SlideCocoDialogueTool =>
+                tool.type === "coco_dialogue"
+        );
+
+
+        /*
+         * The original standalone images are no longer needed.
+         * Their artwork is rendered inside each custom interaction.
+         */
+
+        const otherTools = slide.tools.filter(
+            (tool) =>
+                tool.type !== "text"
+                && tool.type !== "image"
+                && tool.type !== "interaction"
+                && tool.type !== "coco_dialogue"
+        );
+
+
+        /* ==========================================
+           RESTORE TEXT
+        ========================================== */
+
+        const storedBody =
+            typeof rawSlide?.body === "string"
+            && rawSlide.body.trim()
+                ? rawSlide.body
+                : undefined;
+
+
+        const bundledBody = bundledSlide?.body;
+
+        const normalizedTextTools = [...textTools];
+
+
+        if (normalizedTextTools.length === 0)
+        {
+            normalizedTextTools.push({
+                id: `${slide.id}-materi-text`,
+                type: "text",
+                content: storedBody ?? preset.fallbackBody,
+            });
+        }
+        else if (
+            !normalizedTextTools[0].content.trim()
+            || (
+                bundledBody
+                && normalizedTextTools[0].content.trim() === bundledBody.trim()
+            )
+        )
+        {
+            normalizedTextTools[0] = {
+                ...normalizedTextTools[0],
+                content: storedBody ?? preset.fallbackBody,
+            };
+        }
+
+
+        /* ==========================================
+           RESTORE TEACHER COCO
+        ========================================== */
+
+        const storedTakeaway =
+            typeof rawSlide?.takeaway === "string"
+            && rawSlide.takeaway.trim()
+                ? rawSlide.takeaway
+                : undefined;
+
+
+        const bundledTakeaway = bundledSlide?.takeaway;
+
+
+        const normalizedCocoTools =
+            cocoTools.length === 0
+                ? [
+                    {
+                        id: `${slide.id}-materi-coco`,
+                        type: "coco_dialogue" as const,
+                        dialogue: storedTakeaway ?? preset.fallbackCoco,
+                        trigger: "on-slide-enter" as const,
+                    },
+                ]
+                : cocoTools.map((coco, cocoIndex) =>
+                    cocoIndex === 0
+                    && bundledTakeaway
+                    && coco.dialogue.trim() === bundledTakeaway.trim()
+                        ? {
+                            ...coco,
+                            dialogue:
+                                storedTakeaway ?? preset.fallbackCoco,
+                        }
+                        : coco
+                );
+
+
+        /* ==========================================
+           INTERACTION REPLACEMENT
+        ========================================== */
+
+        const matchingInteraction = slide.tools.find(
+            (tool): tool is SlideInteractionTool =>
+                tool.type === "interaction"
+                && tool.interactionType === preset.interactionType
+        );
+
+
+        const previousInteraction = slide.tools.find(
+            (tool): tool is SlideInteractionTool =>
+                tool.type === "interaction"
+        );
+
+
+        const interaction: SlideInteractionTool =
+            matchingInteraction
+                ? {
+                    ...matchingInteraction,
+
+                    title:
+                        matchingInteraction.title.trim()
+                            ? matchingInteraction.title
+                            : preset.title,
+
+                    instructions:
+                        matchingInteraction.instructions.trim()
+                            ? matchingInteraction.instructions
+                            : preset.instructions,
+                }
+                : {
+                    id:
+                        previousInteraction?.id
+                        ?? `${slide.id}-materi1-interaction`,
+
+                    type: "interaction",
+
+                    interactionType: preset.interactionType,
+
+                    title: preset.title,
+
+                    instructions: preset.instructions,
+                };
+
+
+        /* ==========================================
+           FINAL TOOL ORDER
+        ========================================== */
+
+        const reservedCount =
+            normalizedTextTools.length
+            + 1
+            + normalizedCocoTools.length;
+
+        const availableSlots = Math.max(
+            0,
+            MAX_SLIDE_TOOLS - reservedCount
+        );
+
+
+        return {
+            ...slide,
+
+            tools: [
+                ...normalizedTextTools,
+
+                ...otherTools.slice(0, availableSlots),
+
+                interaction,
+
+                ...normalizedCocoTools,
+            ],
+        };
+    });
+}
+
+
+/* =========================================================
+   PUBLIC + ADMIN SLIDE ACCESS
+========================================================= */
+
+export function getLessonSlides(
+    material: LearningMaterial
+): EditableLessonSlide[]
+{
+    return applyMateri1InteractionDefaults(
+        material,
+        getBaseLessonSlides(material)
+    );
+}
 
 /* =========================================================
    DEFAULT MATERIAL DATA

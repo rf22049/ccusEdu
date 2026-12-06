@@ -1,7 +1,3 @@
-import {
-    getLessonSlides,
-} from "@/lib/materials";
-
 import type {
     SiteContent,
 } from "@/lib/site-content";
@@ -159,9 +155,14 @@ export function getManagedResourceSlugs(
     {
         addSlug(lesson.coverFileSlug);
 
-        getLessonSlides(lesson).forEach((slide) =>
+        /* RAW SLIDE MEDIA REFERENCES */
+        lesson.slides.forEach((slide) =>
         {
-            slide.tools.forEach((tool) =>
+            addSlug(slide.imageFileSlug);
+            addSlug(slide.videoFileSlug);
+
+
+            slide.tools?.forEach((tool) =>
             {
                 if (
                     tool.type === "image"
@@ -171,6 +172,23 @@ export function getManagedResourceSlugs(
                     addSlug(tool.fileSlug);
                 }
             });
+        });
+
+
+        /* LEGACY CONTENT BLOCK MEDIA REFERENCES */
+
+        lesson.contentBlocks?.forEach((block) =>
+        {
+            if (block.type === "image")
+            {
+                addSlug(block.fileSlug);
+            }
+
+            if (block.type === "text")
+            {
+                addSlug(block.imageFileSlug);
+                addSlug(block.videoFileSlug);
+            }
         });
     });
 

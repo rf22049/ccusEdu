@@ -365,6 +365,96 @@ export const INTERACTION_REGISTRY: Record<
             completionFeedback: "Kamu sudah mengikuti seluruh tahapan proses.",
         },
     },
+
+
+    "co2-bubble-discover": {
+        type: "co2-bubble-discover",
+        label: "Click & Discover — Kenalan dengan CO₂",
+        description:
+            "Siswa mengeklik gelembung CO₂ di sekitar bumi untuk menemukan informasi.",
+        defaultTitle: "Kenalan dengan CO₂",
+        defaultInstructions:
+            "Pilih setiap gelembung CO₂ untuk menemukan informasi tentang gas ini.",
+        defaults: {
+            items: JSON.stringify([
+                {
+                    id: "molecule",
+                    label: "Apa itu CO₂?",
+                    description:
+                        "Satu molekul karbon dioksida (CO₂) tersusun dari satu atom karbon dan dua atom oksigen.",
+                },
+                {
+                    id: "atmosphere",
+                    label: "CO₂ di atmosfer",
+                    description:
+                        "CO₂ merupakan salah satu gas penyusun atmosfer. Jumlahnya jauh lebih kecil dibandingkan nitrogen dan oksigen.",
+                },
+                {
+                    id: "sources",
+                    label: "Dari mana CO₂ berasal?",
+                    description:
+                        "CO₂ dapat berasal dari proses alami dan aktivitas manusia, termasuk pembakaran bahan bakar fosil dan proses industri.",
+                },
+                {
+                    id: "greenhouse",
+                    label: "Peran CO₂",
+                    description:
+                        "CO₂ menyerap dan memancarkan kembali radiasi inframerah sehingga berkontribusi terhadap efek rumah kaca alami.",
+                },
+            ]),
+        },
+    },
+
+    "greenhouse-effect-slider": {
+        type: "greenhouse-effect-slider",
+        label: "Interactive Slider — Efek Rumah Kaca",
+        description:
+            "Siswa mengatur tingkat emisi dan mengamati perubahan ilustrasi atmosfer serta aliran panas.",
+        defaultTitle: "Mengapa Emisi Perlu Dikurangi?",
+        defaultInstructions:
+            "Geser pengatur dari emisi lebih rendah menuju emisi lebih tinggi. Amati perubahan atmosfer dan pergerakan panas.",
+        defaults: {
+            lowLabel: "Emisi lebih rendah",
+            mediumLabel: "Emisi sedang",
+            highLabel: "Emisi lebih tinggi",
+            completionFeedback:
+                "Ketika konsentrasi gas rumah kaca meningkat, efek rumah kaca dapat menguat dan menyebabkan pemanasan global.",
+        },
+    },
+
+    "ccs-process-diagram": {
+        type: "ccs-process-diagram",
+        label: "CCS Process Diagram — Capture, Transport, Storage",
+        description:
+            "Siswa mengeklik tiga tahap utama CCS untuk mempelajari setiap proses.",
+        defaultTitle: "Apa Itu CCS?",
+        defaultInstructions:
+            "Pilih tahapan Capture, Transport, dan Storage untuk memahami perjalanan CO₂.",
+        defaults: {
+            steps: JSON.stringify([
+                {
+                    id: "capture",
+                    title: "Capture",
+                    description:
+                        "CO₂ dipisahkan dari aliran emisi fasilitas industri atau sumber emisi lainnya sebelum dilepaskan ke atmosfer.",
+                },
+                {
+                    id: "transport",
+                    title: "Transport",
+                    description:
+                        "CO₂ yang telah dikondisikan diangkut menuju lokasi penyimpanan menggunakan sarana yang sesuai, seperti jaringan pipa atau kapal khusus.",
+                },
+                {
+                    id: "storage",
+                    title: "Storage",
+                    description:
+                        "CO₂ diinjeksikan ke formasi geologi bawah permukaan yang telah dinilai layak dan dipantau untuk membantu memastikan penyimpanannya tetap aman.",
+                },
+            ]),
+            completionFeedback:
+                "Capture, Transport, dan Storage merupakan tiga proses utama dalam CCS.",
+        },
+    },
 };
 
 

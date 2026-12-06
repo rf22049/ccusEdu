@@ -9,12 +9,6 @@ import InteractionRenderer from "@/components/interactions/interaction-renderer"
 const TEACHER_COCO_IMAGE =
     "/assets/coco_game_education/Teacher_Coco.png";
 
-
-function toCcsLabel(value: string)
-{
-    return value.replace(/\bCCUS\b/g, "CCS");
-}
-
 function SlideToolRenderer({
     tool,
 }: {
@@ -38,7 +32,7 @@ function SlideToolRenderer({
                         whiteSpace: "pre-wrap",
                     }}
                 >
-                    {toCcsLabel(tool.content)}
+                    {tool.content}
                 </p>
 
             </div>
@@ -79,7 +73,7 @@ function SlideToolRenderer({
 
                 {tool.caption && (
                     <figcaption>
-                        {toCcsLabel(tool.caption)}
+                        {tool.caption}
                     </figcaption>
                 )}
 
@@ -112,7 +106,7 @@ function SlideToolRenderer({
                 </span>
 
                 <p>
-                    {toCcsLabel(tool.dialogue)}
+                    {tool.dialogue}
                 </p>
 
             </div>
@@ -142,7 +136,7 @@ export default function LessonContentBlock({
             {/* FIXED SLIDE TITLE */}
 
             <h2 className="lesson-slide-fixed-title">
-                {toCcsLabel(slide.title)}
+                {slide.title}
             </h2>
 
 
