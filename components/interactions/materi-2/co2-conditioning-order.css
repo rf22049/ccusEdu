@@ -1,0 +1,398 @@
+
+.m2-conditioning-interactionShell
+{
+    display: grid;
+    min-width: 0;
+    gap: 15px;
+}
+
+.m2-conditioning-activityHeading
+{
+    display: grid;
+    gap: 7px;
+    border-left: 4px solid #1685c5;
+    border-radius: 0 12px 12px 0;
+    padding: 10px 14px;
+    background: #f1f9fc;
+}
+
+.m2-conditioning-sectionLabel
+{
+    width: fit-content;
+    color: #1685b7;
+    font-size: 9px;
+    font-weight: 950;
+    letter-spacing: .11em;
+}
+
+.m2-conditioning-activityHeading p
+{
+    margin: 0;
+    color: #496b7e;
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+.m2-conditioning-boardViewport
+{
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 5px 3px 14px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #9bc8dc #eaf3f7;
+}
+
+.m2-conditioning-boardViewport::-webkit-scrollbar
+{
+    height: 7px;
+}
+
+.m2-conditioning-boardViewport::-webkit-scrollbar-track
+{
+    border-radius: 99px;
+    background: #eaf3f7;
+}
+
+.m2-conditioning-boardViewport::-webkit-scrollbar-thumb
+{
+    border-radius: 99px;
+    background: #9bc8dc;
+}
+
+.m2-conditioning-orderBoard
+{
+    display: grid;
+    width: max(100%, 690px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 14px;
+}
+
+.m2-conditioning-orderSlot
+{
+    position: relative;
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 9px;
+    border: 1px dashed #c6dce7;
+    border-radius: 16px;
+    padding: 11px;
+    background: #f5fbfe;
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.m2-conditioning-orderSlotDragging
+{
+    border-color: #1685c5;
+    background: #edf8fc;
+    box-shadow: 0 0 0 3px rgba(22, 133, 197, .1);
+}
+
+.m2-conditioning-stepNumber
+{
+    position: absolute;
+    z-index: 2;
+    top: 8px;
+    left: 8px;
+    display: grid;
+    width: 29px;
+    height: 29px;
+    place-items: center;
+    border: 2px solid #ffffff;
+    border-radius: 9px;
+    color: #ffffff;
+    background: #1685c5;
+    box-shadow: 0 3px 8px rgba(7, 59, 101, .15);
+    font-size: 10px;
+    font-weight: 950;
+}
+
+.m2-conditioning-orderCard
+{
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+    border: 1px solid #dce8ef;
+    border-radius: 12px;
+    padding: 9px;
+    color: #174662;
+    background: #ffffff;
+    text-align: center;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease,
+        transform .2s ease;
+}
+
+.m2-conditioning-orderCard:hover
+{
+    border-color: #83c0d9;
+    box-shadow: 0 7px 16px rgba(7, 59, 101, .09);
+}
+
+.m2-conditioning-orderCard:active
+{
+    cursor: grabbing;
+}
+
+.m2-conditioning-orderCard:focus-visible
+{
+    outline: 3px solid rgba(22, 133, 197, .28);
+    outline-offset: 3px;
+}
+
+.m2-conditioning-cardArtwork
+{
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1100 / 1429;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #edf8fc;
+}
+
+.m2-conditioning-cardImage
+{
+    object-fit: contain;
+}
+
+.m2-conditioning-orderCard strong
+{
+    color: #174662;
+    font-size: 12px;
+    font-weight: 950;
+}
+
+.m2-conditioning-orderCard small
+{
+    color: #78909e;
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+.m2-conditioning-orderActions
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.m2-conditioning-orderActions > span
+{
+    color: #8195a2;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.m2-conditioning-checkButton
+{
+    display: inline-flex;
+    min-height: 39px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 11px;
+    padding: 9px 16px;
+    color: #ffffff;
+    background: #1685c5;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    transition:
+        transform .2s ease,
+        background .2s ease;
+}
+
+.m2-conditioning-checkButton:hover
+{
+    transform: translateY(-2px);
+    background: #0876a9;
+}
+
+.m2-conditioning-feedback
+{
+    border: 1px solid #dceaf1;
+    border-radius: 12px;
+    padding: 13px;
+    color: #526f80;
+    background: #f5fbfe;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.m2-conditioning-feedbackSuccess
+{
+    border-color: #cce7d6;
+    color: #28684a;
+    background: #f0f9f3;
+}
+
+.m2-conditioning-feedbackError
+{
+    border-color: #f0d9a8;
+    color: #85652b;
+    background: #fff9eb;
+}
+
+.m2-conditioning-completion
+{
+    border: 1px solid #cce7d6;
+    border-left: 4px solid #25a66a;
+    border-radius: 13px;
+    padding: 15px;
+    color: #28684a;
+    background: #f0f9f3;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+@media (max-width: 600px)
+{
+    .m2-conditioning-orderBoard
+    {
+        width: 690px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .m2-conditioning-orderSlot
+    {
+        padding: 8px;
+    }
+
+    .m2-conditioning-orderCard
+    {
+        padding: 7px;
+    }
+
+    .m2-conditioning-orderCard strong
+    {
+        font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    .m2-conditioning-orderSlot,
+    .m2-conditioning-orderCard,
+    .m2-conditioning-checkButton
+    {
+        transition: none;
+    }
+}
+
+.m2-conditioning-orderSlotHover
+{
+    border-color: #b8e64a;
+    background: #f5fae9;
+    box-shadow: 0 0 0 3px rgba(184, 230, 74, .16);
+}
+
+.m2-conditioning-cardArtwork
+{
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1100 / 1429;
+    overflow: hidden;
+    border-radius: 9px;
+}
+
+.m2-conditioning-cardImage
+{
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+
+/* =====================================================
+   MATERI 02 — CONDITIONING TEMPORARY NOTIFICATION
+===================================================== */
+
+.m2-conditioning-feedbackToast
+{
+    position: absolute;
+    z-index: 30;
+
+    left: 50%;
+    bottom: 16px;
+
+    display: block;
+    width: min(88%, 530px);
+
+    border: 1px solid #dceaf1;
+    border-radius: 14px;
+
+    padding: 13px 16px;
+
+    color: #526f80;
+    background: rgba(255, 255, 255, .97);
+
+    box-shadow: 0 9px 25px rgba(7, 59, 101, .16);
+    backdrop-filter: blur(12px);
+
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.7;
+    text-align: center;
+
+    pointer-events: none;
+
+    transform: translateX(-50%);
+
+    animation: m2ConditioningToastIn .22s ease-out;
+}
+
+.m2-conditioning-feedbackToast.is-success
+{
+    border-color: #cce7d6;
+    color: #28684a;
+    background: rgba(240, 249, 243, .97);
+}
+
+.m2-conditioning-feedbackToast.is-error
+{
+    border-color: #f0d9a8;
+    color: #85652b;
+    background: rgba(255, 249, 235, .97);
+}
+
+@keyframes m2ConditioningToastIn
+{
+    from
+    {
+        opacity: 0;
+        translate: 0 8px;
+    }
+
+    to
+    {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    .m2-conditioning-feedbackToast
+    {
+        animation: none;
+    }
+}

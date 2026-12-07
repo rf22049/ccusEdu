@@ -30,6 +30,18 @@ export const INTERACTION_KINDS = [
     "co2-bubble-discover",
     "greenhouse-effect-slider",
     "ccs-process-diagram",
+
+    // MATERI 02 — CARBON CAPTURE
+    "m2-emission-source",
+    "m2-co2-capture",
+    "m2-co2-conditioning",
+    "m2-capture-matching",
+
+    // MATERI 03 — CARBON UTILIZATION
+    "m3-co2-feedstock",
+    "m3-carbon-fate",
+    "m3-mineralization",
+    "m3-utilization-impact",
 ] as const;
 
 export type InteractionKind =
@@ -942,16 +954,426 @@ function applyMateri1InteractionDefaults(
 
 
 /* =========================================================
+   MATERI 02 — CARBON CAPTURE PRESETS
+========================================================= */
+
+type DedicatedInteractionPreset = {
+    interactionType: InteractionKind;
+    title: string;
+    instructions: string;
+    fallbackBody: string;
+    fallbackCoco: string;
+};
+
+
+const MATERI_2_PRESETS: readonly DedicatedInteractionPreset[] = [
+    {
+        interactionType: "m2-emission-source",
+
+        title: "Dari Mana CO₂ Berasal?",
+
+        instructions:
+            "Tekan penanda informasi pada setiap fasilitas untuk mengetahui sumber emisinya.",
+
+        fallbackBody:
+            "CO₂ dapat berasal dari berbagai aktivitas, termasuk pembangkit listrik, produksi semen, industri baja, industri kimia, dan transportasi. Setiap sumber memiliki karakteristik emisi yang berbeda.",
+
+        fallbackCoco:
+            "Setiap fasilitas menghasilkan emisi melalui proses yang berbeda. Yuk, cari tahu dari mana CO₂ berasal!",
+    },
+
+    {
+        interactionType: "m2-co2-capture",
+
+        title: "Bagaimana CO₂ Ditangkap?",
+
+        instructions:
+            "Seret gelembung merah yang mewakili CO₂ menuju area penangkap. Gelembung gas lainnya tidak boleh masuk.",
+
+        fallbackBody:
+            "Aliran gas dari fasilitas industri dapat mengandung CO₂ dan komponen gas lainnya. Teknologi capture memisahkan CO₂ dari campuran tersebut agar dapat ditangani lebih lanjut.",
+
+        fallbackCoco:
+            "Tidak semua gas yang melewati fasilitas capture merupakan CO₂. Kita harus memisahkan komponen yang tepat!",
+    },
+
+    {
+        interactionType: "m2-co2-conditioning",
+
+        title: "CO₂ Harus Dipersiapkan",
+
+        instructions:
+            "Seret ketiga kartu untuk menyusun tahapan pemurnian, pengeringan, dan kompresi.",
+
+        fallbackBody:
+            "Setelah ditangkap, CO₂ dapat menjalani proses pengondisian. Tahapannya disesuaikan dengan kualitas CO₂ serta persyaratan fasilitas dan sistem pengangkutan.",
+
+        fallbackCoco:
+            "CO₂ yang sudah ditangkap belum tentu langsung siap diangkut. Kondisinya harus dipersiapkan terlebih dahulu!",
+    },
+
+    {
+        interactionType: "m2-capture-matching",
+
+        title: "Apakah Semua CO₂ Bisa Ditangkap?",
+
+        instructions:
+            "Seret kartu teknologi capture ke penanda sumber emisi yang sesuai.",
+
+        fallbackBody:
+            "Sumber emisi dapat memiliki komposisi gas, konsentrasi CO₂, tekanan, temperatur, dan kondisi operasional yang berbeda. Karena itu, teknologi capture perlu dipilih berdasarkan karakteristik sumbernya.",
+
+        fallbackCoco:
+            "Satu teknologi belum tentu cocok untuk semua fasilitas. Mari cocokkan karakteristik sumber emisi dengan teknologi yang sesuai!",
+    },
+];
+
+
+/* =========================================================
+   MATERI 03 — CARBON UTILIZATION PRESETS
+========================================================= */
+
+const MATERI_3_PRESETS: readonly DedicatedInteractionPreset[] = [
+    {
+        interactionType: "m3-co2-feedstock",
+
+        title: "CO₂ sebagai Bahan Baku",
+
+        instructions:
+            "Tekan penanda pada setiap jalur untuk melihat contoh pemanfaatan CO₂.",
+
+        fallbackBody:
+            "CO₂ yang telah ditangkap dapat dimanfaatkan sebagai bahan baku atau komponen dalam proses industri tertentu. Pemanfaatannya memerlukan teknologi, energi, dan tahapan pengolahan yang sesuai.",
+
+        fallbackCoco:
+            "CO₂ tidak langsung berubah menjadi produk begitu saja. Ada fasilitas dan proses teknologi yang terlibat!",
+    },
+
+    {
+        interactionType: "m3-carbon-fate",
+
+        title: "CO₂ Menjadi Produk",
+
+        instructions:
+            "Pilih setiap penanda produk untuk mempelajari perjalanan karbon setelah digunakan.",
+
+        fallbackBody:
+            "Setelah dimanfaatkan, karbon dapat bertahan dalam produk untuk periode tertentu atau berpotensi dilepaskan kembali. Nasib karbon dipengaruhi oleh jenis produk, masa penggunaan, dan proses akhirnya.",
+
+        fallbackCoco:
+            "Produk yang menggunakan CO₂ belum tentu menyimpan karbon selamanya. Yuk, ikuti perjalanan karbonnya!",
+    },
+
+    {
+        interactionType: "m3-mineralization",
+
+        title: "Mineralisasi: CO₂ Menjadi Batuan?",
+
+        instructions:
+            "Pilih penanda pada setiap tahapan untuk mempelajari proses mineralisasi.",
+
+        fallbackBody:
+            "Mineralisasi merupakan proses ketika CO₂ bereaksi dengan mineral yang sesuai dan dapat membentuk senyawa karbonat. Proses ini melibatkan reaksi kimia serta kondisi material dan lingkungan tertentu.",
+
+        fallbackCoco:
+            "CO₂ dapat terlibat dalam reaksi pembentukan mineral karbonat. Mari lihat bagaimana prosesnya berlangsung!",
+    },
+
+    {
+        interactionType: "m3-utilization-impact",
+
+        title: "Apakah Pemanfaatan Selalu Mengurangi Emisi?",
+
+        instructions:
+            "Pilih kartu skenario untuk melihat informasi penggunaan CO₂ dan dampaknya terhadap lingkungan.",
+
+        fallbackBody:
+            "Pemanfaatan CO₂ tidak otomatis menghasilkan pengurangan emisi. Dampaknya perlu dinilai dengan mempertimbangkan kebutuhan energi, sumber energi, bahan pendukung, penggunaan produk, dan potensi pelepasan karbon kembali.",
+
+        fallbackCoco:
+            "Jangan hanya melihat jumlah CO₂ yang digunakan. Kita juga harus mempertimbangkan seluruh proses dan dampak emisinya!",
+    },
+];
+
+
+/* =========================================================
+   DEDICATED MATERIAL INTERACTION MIGRATION
+========================================================= */
+
+function applyDedicatedMaterialInteractions(
+    material: LearningMaterial,
+    slides: EditableLessonSlide[],
+    expectedSlug: "carbon-capture" | "carbon-utilization",
+    presets: readonly DedicatedInteractionPreset[],
+    prefix: "m2" | "m3",
+): EditableLessonSlide[]
+{
+    if (material.slug !== expectedSlug)
+    {
+        return slides;
+    }
+
+
+    const bundledMaterial = (
+        materialData as LearningMaterial[]
+    ).find(
+        (item) => item.slug === expectedSlug
+    );
+
+
+    return slides.map((slide, index) =>
+    {
+        const preset = presets[index];
+
+        /*
+         * Do not modify slides outside this material's
+         * dedicated interaction plan.
+         */
+
+        if (!preset)
+        {
+            return slide;
+        }
+
+
+        const rawSlide = material.slides?.[index];
+
+        const bundledSlide =
+            bundledMaterial?.slides?.[index];
+
+
+        /* ==========================================
+           PRESERVE TEXT
+        ========================================== */
+
+        const textTools = slide.tools.filter(
+            (tool): tool is SlideTextTool =>
+                tool.type === "text"
+        );
+
+
+        const normalizedTextTools = [...textTools];
+
+        const storedBody =
+            typeof rawSlide?.body === "string"
+            && rawSlide.body.trim()
+                ? rawSlide.body
+                : undefined;
+
+
+        const bundledBody = bundledSlide?.body;
+
+
+        if (normalizedTextTools.length === 0)
+        {
+            normalizedTextTools.push({
+                id: `${slide.id}-${prefix}-text`,
+                type: "text",
+                content: storedBody ?? preset.fallbackBody,
+            });
+        }
+        else if (
+            !normalizedTextTools[0].content.trim()
+            || (
+                bundledBody
+                && normalizedTextTools[0].content.trim()
+                    === bundledBody.trim()
+            )
+        )
+        {
+            normalizedTextTools[0] = {
+                ...normalizedTextTools[0],
+                content: storedBody ?? preset.fallbackBody,
+            };
+        }
+
+
+        /* ==========================================
+           PRESERVE TEACHER COCO
+        ========================================== */
+
+        const cocoTools = slide.tools.filter(
+            (tool): tool is SlideCocoDialogueTool =>
+                tool.type === "coco_dialogue"
+        );
+
+
+        const storedTakeaway =
+            typeof rawSlide?.takeaway === "string"
+            && rawSlide.takeaway.trim()
+                ? rawSlide.takeaway
+                : undefined;
+
+
+        const bundledTakeaway =
+            bundledSlide?.takeaway;
+
+
+        const normalizedCocoTools =
+            cocoTools.length === 0
+                ? [
+                    {
+                        id: `${slide.id}-${prefix}-coco`,
+                        type: "coco_dialogue" as const,
+                        dialogue:
+                            storedTakeaway ?? preset.fallbackCoco,
+                        trigger: "on-slide-enter" as const,
+                    },
+                ]
+                : cocoTools.map((coco, cocoIndex) =>
+                    cocoIndex === 0
+                    && bundledTakeaway
+                    && coco.dialogue.trim()
+                        === bundledTakeaway.trim()
+                        ? {
+                            ...coco,
+                            dialogue:
+                                storedTakeaway ?? preset.fallbackCoco,
+                        }
+                        : coco
+                );
+
+
+        /* ==========================================
+           REMOVE STANDALONE IMAGE
+        ========================================== */
+
+        const otherTools = slide.tools.filter(
+            (tool) =>
+                tool.type !== "text"
+                && tool.type !== "image"
+                && tool.type !== "interaction"
+                && tool.type !== "coco_dialogue"
+        );
+
+
+        /*
+         * The scene artwork belongs to the dedicated
+         * interaction component, not to an image tool.
+         *
+         * Video and other supported tools are retained.
+         */
+
+
+        /* ==========================================
+           INSTALL DEDICATED INTERACTION
+        ========================================== */
+
+        const matchingInteraction = slide.tools.find(
+            (tool): tool is SlideInteractionTool =>
+                tool.type === "interaction"
+                && tool.interactionType === preset.interactionType
+        );
+
+
+        const previousInteraction = slide.tools.find(
+            (tool): tool is SlideInteractionTool =>
+                tool.type === "interaction"
+        );
+
+
+        const interaction: SlideInteractionTool =
+            matchingInteraction
+                ? {
+                    ...matchingInteraction,
+
+                    title:
+                        matchingInteraction.title.trim()
+                            ? matchingInteraction.title
+                            : preset.title,
+
+                    instructions:
+                        matchingInteraction.instructions.trim()
+                            ? matchingInteraction.instructions
+                            : preset.instructions,
+                }
+                : {
+                    id:
+                        previousInteraction?.id
+                        ?? `${slide.id}-${prefix}-interaction`,
+
+                    type: "interaction",
+
+                    interactionType: preset.interactionType,
+
+                    title: preset.title,
+
+                    instructions: preset.instructions,
+                };
+
+
+        /* ==========================================
+           FINAL TOOL ORDER
+        ========================================== */
+
+        const reservedCount =
+            normalizedTextTools.length
+            + 1
+            + normalizedCocoTools.length;
+
+
+        const availableSlots = Math.max(
+            0,
+            MAX_SLIDE_TOOLS - reservedCount
+        );
+
+
+        return {
+            ...slide,
+
+            tools: [
+                ...normalizedTextTools,
+
+                ...otherTools.slice(0, availableSlots),
+
+                interaction,
+
+                ...normalizedCocoTools,
+            ],
+        };
+    });
+}
+
+
+/* =========================================================
    PUBLIC + ADMIN SLIDE ACCESS
 ========================================================= */
+
 
 export function getLessonSlides(
     material: LearningMaterial
 ): EditableLessonSlide[]
 {
+    const baseSlides = getBaseLessonSlides(material);
+
+
+    /* MATERI 02 — CARBON CAPTURE */
+
+    const materi2Slides = applyDedicatedMaterialInteractions(
+        material,
+        baseSlides,
+        "carbon-capture",
+        MATERI_2_PRESETS,
+        "m2"
+    );
+
+
+    /* MATERI 03 — CARBON UTILIZATION */
+
+    const materi3Slides = applyDedicatedMaterialInteractions(
+        material,
+        materi2Slides,
+        "carbon-utilization",
+        MATERI_3_PRESETS,
+        "m3"
+    );
+
+
+    /* MATERI 01 — CCUS INTRODUCTION */
+
     return applyMateri1InteractionDefaults(
         material,
-        getBaseLessonSlides(material)
+        materi3Slides
     );
 }
 

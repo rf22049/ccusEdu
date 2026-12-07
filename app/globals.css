@@ -11,3 +11,7 @@
 @import "./styles/Game.css";
 @import "./styles/admin_interaction.css";
 @import "./styles/learning_interaction.css";
+@import "../components/interactions/materi-2/emission-source-exploration.css";
+@import "../components/interactions/materi-2/co2-capture-drag.css";
+@import "../components/interactions/materi-2/co2-conditioning-order.css";
+@import "../components/interactions/materi-2/capture-technology-matching.css";

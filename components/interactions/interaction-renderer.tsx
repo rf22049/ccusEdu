@@ -29,6 +29,9 @@ import {
     type ScenarioDefinition,
 } from "@/lib/interactions/registry";
 
+/* =====================================================
+   MATERI 01 — PENGANTAR CCS
+===================================================== */
 import Co2BubbleDiscover from
     "@/components/interactions/materi-1/co2-bubble-discover";
 
@@ -38,6 +41,24 @@ import GreenhouseSlider from
 import CcsProcessDiagram from
     "@/components/interactions/materi-1/ccs-process-diagram";
 
+/* =====================================================
+   MATERI 02 — CARBON CAPTURE
+===================================================== */
+
+import EmissionSourceExploration from
+    "@/components/interactions/materi-2/emission-source-exploration";
+
+import Co2CaptureDrag from
+    "@/components/interactions/materi-2/co2-capture-drag";
+
+import Co2ConditioningOrder from
+    "@/components/interactions/materi-2/co2-conditioning-order";
+
+import CaptureTechnologyMatching from
+    "@/components/interactions/materi-2/capture-technology-matching";
+
+import CarbonUtilizationInteraction from
+    "@/components/interactions/materi-3/carbon-utilization-interaction";
 
 type RendererProps = {
     tool: SlideInteractionTool;
@@ -1895,7 +1916,7 @@ function ProcessAnimation({ tool }: RendererProps)
 
 type InteractionPlayer = (
     props: RendererProps
-) => ReactElement;
+) => ReactElement | null;
 
 
 const INTERACTION_PLAYER_REGISTRY: Record<
@@ -1915,6 +1936,18 @@ const INTERACTION_PLAYER_REGISTRY: Record<
     "co2-bubble-discover": Co2BubbleDiscover,
     "greenhouse-effect-slider": GreenhouseSlider,
     "ccs-process-diagram": CcsProcessDiagram,
+
+   // MATERI 02 — FOUR INDEPENDENT PLAYERS
+    "m2-emission-source": EmissionSourceExploration,
+    "m2-co2-capture": Co2CaptureDrag,
+    "m2-co2-conditioning": Co2ConditioningOrder,
+    "m2-capture-matching": CaptureTechnologyMatching,
+
+    // MATERI 03
+    "m3-co2-feedstock": CarbonUtilizationInteraction,
+    "m3-carbon-fate": CarbonUtilizationInteraction,
+    "m3-mineralization": CarbonUtilizationInteraction,
+    "m3-utilization-impact": CarbonUtilizationInteraction,
 };
 
 

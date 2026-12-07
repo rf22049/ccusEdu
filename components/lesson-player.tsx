@@ -227,14 +227,35 @@ export default function LessonPlayer(
 
     return (
         <main className="lesson-page" data-learn-player>
-            <div className="container lesson-breadcrumb">
-                <Link href="/belajar-ccus">Belajar CCS</Link>
-                <span aria-hidden="true">/</span>
-                <span>{currentMaterial.title}</span>
-            </div>
-
             <section className="container lesson-hero reveal">
                 <div className="lesson-hero-copy">
+
+                    {/* BACK TO LEARNING HUB */}
+                    <Link
+                        href="/belajar-ccus"
+                        className="lesson-back-button"
+                        aria-label="Kembali ke halaman utama Belajar CCS"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M19 12H5M12 19L5 12L12 5"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            />
+                        </svg>
+
+                        <span>
+                            Halaman Belajar CCS
+                        </span>
+
+                    </Link>
+
                     <div className="learn-eyebrow">
                         <span className="learn-eyebrow-line" />
                         <span>
@@ -409,59 +430,17 @@ export default function LessonPlayer(
                         <>
                             <div className="lesson-content-top">
                                 <div className="lesson-slide-indicator">
+
                                     <span data-current-number>
                                         {totalSlides > 0
                                             ? currentSlide + 1
                                             : 0}
                                     </span>
+
                                     <span className="lesson-slide-total">
                                         / {totalSlides}
                                     </span>
                                 </div>
-
-                                
-                                <div className="lesson-navigation">
-                                    <button
-                                        type="button"
-                                        className="lesson-nav-button previous"
-                                        data-prev-slide
-                                        disabled={currentSlide === 0}
-                                        onClick={() => showSlide(currentSlide - 1)}
-                                    >
-                                        <span
-                                            className="lesson-nav-icon"
-                                            aria-hidden="true"
-                                        >
-                                            ←
-                                        </span>
-
-                                        <span className="lesson-nav-label">
-                                            Sebelumnya
-                                        </span>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        className="lesson-nav-button next"
-                                        data-next-slide
-                                        disabled={totalSlides === 0}
-                                        onClick={completeCurrentSlide}
-                                    >
-                                        <span className="lesson-nav-label">
-                                            {currentSlide === totalSlides - 1
-                                                ? "Selesaikan Materi"
-                                                : "Selanjutnya"}
-                                        </span>
-
-                                        <span
-                                            className="lesson-nav-icon"
-                                            aria-hidden="true"
-                                        >
-                                            →
-                                        </span>
-                                    </button>
-                                </div>
-
                             </div>
 
                             <div className="lesson-slides">
@@ -481,6 +460,86 @@ export default function LessonPlayer(
                                         />
                                     </article>
                                 ))}
+                            </div>
+
+                            {/* =====================================================
+                                BOTTOM SLIDE NAVIGATION
+                            ===================================================== */}
+                            <div
+                                className={[
+                                    "lesson-navigation",
+                                    "lesson-navigation-bottom",
+                                    currentSlide === 0 ? "is-first-slide" : "",
+                                ].join(" ")}
+                            >
+
+                                {/* PREVIOUS — ONLY FROM SLIDE 2 */}
+                                {currentSlide > 0 && (
+                                    <button
+                                        type="button"
+                                        className="lesson-nav-button previous"
+                                        data-prev-slide
+                                        onClick={() => showSlide(currentSlide - 1)}
+                                    >
+
+                                        <span
+                                            className="lesson-nav-icon"
+                                            aria-hidden="true"
+                                        >
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                            >
+                                                <path
+                                                    d="M19 12H5M12 19L5 12L12 5"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                />
+                                            </svg>
+                                        </span>
+
+                                        <span className="lesson-nav-label">
+                                            Sebelumnya
+                                        </span>
+                                    </button>
+                                )}
+
+
+                                {/* NEXT */}
+                                <button
+                                    type="button"
+                                    className="lesson-nav-button next"
+                                    data-next-slide
+                                    disabled={totalSlides === 0}
+                                    onClick={completeCurrentSlide}
+                                >
+
+                                    <span className="lesson-nav-label">
+                                        {currentSlide === totalSlides - 1
+                                            ? "Selesaikan Materi"
+                                            : "Selanjutnya"}
+                                    </span>
+
+                                    <span
+                                        className="lesson-nav-icon"
+                                        aria-hidden="true"
+                                    >
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                        >
+                                            <path
+                                                d="M5 12H19M12 5L19 12L12 19"
+                                                stroke="currentColor"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            />
+                                        </svg>
+                                    </span>
+                                </button>
                             </div>
                         </>
                     ) : (

@@ -9,7 +9,6 @@ type Props = {
 
 
 export default function Materi1InteractionFrame({
-    section,
     instruction,
     children,
 }: Props)
@@ -18,10 +17,6 @@ export default function Materi1InteractionFrame({
         <section className="m1-interaction-shell">
 
             <div className="m1-section-instruction">
-
-                <span className="m1-section-label">
-                    {section}
-                </span>
 
                 <p>
                     {instruction}

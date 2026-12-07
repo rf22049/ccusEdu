@@ -21,6 +21,11 @@ import {
     type HotspotItem,
     type ProcessStep,
     type ScenarioDefinition,
+    type M2EmissionSource,
+    type M2GasLabel,
+    type M2ConditioningStep,
+    type M2TechnologyCard,
+    type M2SourceProfile,
 } from "@/lib/interactions/registry";
 
 
@@ -1839,6 +1844,620 @@ export default function InteractionEditor({
     }
 
     /* =====================================================
+    MATERI 02 — EMISSION SOURCE EDITOR
+    ===================================================== */
+
+    function renderM2EmissionSource()
+    {
+        const sources = parseJsonSetting<M2EmissionSource>(
+            settings,
+            "sources",
+            getInteractionListDefaults<M2EmissionSource>(
+                tool.interactionType,
+                "sources"
+            )
+        );
+
+
+        function updateSource(
+            index: number,
+            patch: Partial<M2EmissionSource>
+        )
+        {
+            updateJsonSetting(
+                "sources",
+                sources.map((source, sourceIndex) =>
+                    sourceIndex === index
+                        ? { ...source, ...patch }
+                        : source
+                )
+            );
+        }
+
+
+        return (
+            <div className="admin-interaction-item-list">
+
+                <p className="admin-interaction-help">
+                    Edit informasi yang muncul ketika siswa
+                    menekan tanda seru pada setiap fasilitas.
+                    Posisi pin tetap mengikuti ilustrasi.
+                </p>
+
+
+                {sources.map((source, index) => (
+                    <div
+                        className="admin-interaction-item-card"
+                        key={source.id}
+                    >
+
+                        <div className="admin-interaction-item-heading">
+                            <strong>
+                                Pin Sumber Emisi {index + 1}
+                            </strong>
+                        </div>
+
+
+                        <TextField
+                            label="Nama fasilitas"
+                            value={source.title}
+                            onChange={(value) =>
+                                updateSource(index, {
+                                    title: value,
+                                })
+                            }
+                        />
+
+
+                        <TextField
+                            label="Isi Popup / Penjelasan"
+                            value={source.description}
+                            multiline
+                            rows={4}
+                            onChange={(value) =>
+                                updateSource(index, {
+                                    description: value,
+                                })
+                            }
+                        />
+
+                    </div>
+                ))}
+
+
+                <TextField
+                    label="Insight Setelah Semua Pin Dibuka"
+                    value={String(
+                        settings.completionFeedback ?? ""
+                    )}
+                    multiline
+                    rows={3}
+                    onChange={(value) =>
+                        updateSetting(
+                            "completionFeedback",
+                            value
+                        )
+                    }
+                />
+
+            </div>
+        );
+    }
+
+    /* =====================================================
+    MATERI 02 — CO₂ CAPTURE EDITOR
+    ===================================================== */
+
+    function renderM2CaptureDrag()
+    {
+        const gasLabels = parseJsonSetting<M2GasLabel>(
+            settings,
+            "gasLabels",
+            getInteractionListDefaults<M2GasLabel>(
+                tool.interactionType,
+                "gasLabels"
+            )
+        );
+
+
+        function updateGasLabel(
+            index: number,
+            label: string
+        )
+        {
+            updateJsonSetting(
+                "gasLabels",
+                gasLabels.map((gas, gasIndex) =>
+                    gasIndex === index
+                        ? { ...gas, label }
+                        : gas
+                )
+            );
+        }
+
+
+        return (
+            <div className="admin-interaction-item-list">
+
+                <p className="admin-interaction-help">
+                    Atur tulisan di dalam gelembung gas.
+                    Warna, jumlah, posisi, dan bentuk gelembung
+                    tetap ditentukan oleh desain interaction.
+                </p>
+
+
+                {gasLabels.map((gas, index) => (
+                    <div
+                        className="admin-interaction-item-card"
+                        key={gas.id}
+                    >
+
+                        <div className="admin-interaction-item-heading">
+                            <strong>
+                                {gas.kind === "co2"
+                                    ? "Gelembung Merah"
+                                    : gas.kind === "nitrogen"
+                                        ? "Gelembung Biru"
+                                        : "Gelembung Hijau"}
+                            </strong>
+                        </div>
+
+
+                        <TextField
+                            label="Tulisan di dalam gelembung"
+                            value={gas.label}
+                            onChange={(value) =>
+                                updateGasLabel(index, value)
+                            }
+                        />
+
+                    </div>
+                ))}
+
+
+                <TextField
+                    label="Label Area Penangkap"
+                    value={String(
+                        settings.targetLabel ?? "CO₂ CAPTURE"
+                    )}
+                    onChange={(value) =>
+                        updateSetting("targetLabel", value)
+                    }
+                />
+
+
+                <TextField
+                    label="Feedback Ketika CO₂ Berhasil Ditangkap"
+                    value={String(
+                        settings.successFeedback ?? ""
+                    )}
+                    multiline
+                    onChange={(value) =>
+                        updateSetting("successFeedback", value)
+                    }
+                />
+
+
+                <TextField
+                    label="Feedback Ketika Gas Salah Dimasukkan"
+                    value={String(
+                        settings.wrongGasFeedback ?? ""
+                    )}
+                    multiline
+                    onChange={(value) =>
+                        updateSetting("wrongGasFeedback", value)
+                    }
+                />
+
+
+                <TextField
+                    label="Feedback Ketika CO₂ Belum Masuk Target"
+                    value={String(
+                        settings.missedTargetFeedback ?? ""
+                    )}
+                    multiline
+                    onChange={(value) =>
+                        updateSetting("missedTargetFeedback", value)
+                    }
+                />
+
+
+                <TextField
+                    label="Insight Setelah Selesai"
+                    value={String(
+                        settings.completionFeedback ?? ""
+                    )}
+                    multiline
+                    onChange={(value) =>
+                        updateSetting("completionFeedback", value)
+                    }
+                />
+
+            </div>
+        );
+    }
+
+    /* =====================================================
+    MATERI 02 — CONDITIONING ORDER EDITOR
+    ===================================================== */
+
+    function renderM2Conditioning()
+    {
+        const steps = parseJsonSetting<M2ConditioningStep>(
+            settings,
+            "steps",
+            getInteractionListDefaults<M2ConditioningStep>(
+                tool.interactionType,
+                "steps"
+            )
+        );
+
+
+        function updateStep(
+            index: number,
+            patch: Partial<M2ConditioningStep>
+        )
+        {
+            updateJsonSetting(
+                "steps",
+                steps.map((step, stepIndex) =>
+                    stepIndex === index
+                        ? { ...step, ...patch }
+                        : step
+                )
+            );
+        }
+
+
+        return (
+            <div className="admin-interaction-item-list">
+
+                <p className="admin-interaction-help">
+                    Edit judul dan isi penjelasan setiap kartu.
+                    Ilustrasi kartu dan urutan jawaban benar
+                    tetap dipertahankan.
+                </p>
+
+
+                {steps.map((step, index) => (
+                    <div
+                        className="admin-interaction-item-card"
+                        key={step.id}
+                    >
+
+                        <div className="admin-interaction-item-heading">
+                            <strong>
+                                Tahapan {index + 1}
+                            </strong>
+                        </div>
+
+
+                        <TextField
+                            label="Judul Kartu"
+                            value={step.title}
+                            onChange={(value) =>
+                                updateStep(index, {
+                                    title: value,
+                                })
+                            }
+                        />
+
+
+                        <TextField
+                            label="Isi Penjelasan"
+                            value={step.description}
+                            multiline
+                            rows={3}
+                            onChange={(value) =>
+                                updateStep(index, {
+                                    description: value,
+                                })
+                            }
+                        />
+
+                    </div>
+                ))}
+
+
+                <TextField
+                    label="Feedback Ketika Urutan Benar"
+                    value={String(
+                        settings.successFeedback ?? ""
+                    )}
+                    multiline
+                    onChange={(value) =>
+                        updateSetting(
+                            "successFeedback",
+                            value
+                        )
+                    }
+                />
+
+
+                <TextField
+                    label="Feedback Ketika Urutan Salah"
+                    value={String(
+                        settings.retryFeedback ?? ""
+                    )}
+                    multiline
+                    onChange={(value) =>
+                        updateSetting(
+                            "retryFeedback",
+                            value
+                        )
+                    }
+                />
+
+
+                <TextField
+                    label="Insight Setelah Selesai"
+                    value={String(
+                        settings.completionFeedback ?? ""
+                    )}
+                    multiline
+                    onChange={(value) =>
+                        updateSetting(
+                            "completionFeedback",
+                            value
+                        )
+                    }
+                />
+
+            </div>
+        );
+    }
+
+    /* =====================================================
+    MATERI 02 — CAPTURE TECHNOLOGY EDITOR
+    ===================================================== */
+
+    function renderM2CaptureMatching()
+    {
+        const technologies = parseJsonSetting<M2TechnologyCard>(
+            settings,
+            "technologies",
+            getInteractionListDefaults<M2TechnologyCard>(
+                tool.interactionType,
+                "technologies"
+            )
+        );
+
+
+        const profiles = parseJsonSetting<M2SourceProfile>(
+            settings,
+            "profiles",
+            getInteractionListDefaults<M2SourceProfile>(
+                tool.interactionType,
+                "profiles"
+            )
+        );
+
+
+        function updateTechnology(
+            index: number,
+            patch: Partial<M2TechnologyCard>
+        )
+        {
+            updateJsonSetting(
+                "technologies",
+                technologies.map((card, cardIndex) =>
+                    cardIndex === index
+                        ? { ...card, ...patch }
+                        : card
+                )
+            );
+        }
+
+
+        function updateProfile(
+            index: number,
+            patch: Partial<M2SourceProfile>
+        )
+        {
+            updateJsonSetting(
+                "profiles",
+                profiles.map((profile, profileIndex) =>
+                    profileIndex === index
+                        ? { ...profile, ...patch }
+                        : profile
+                )
+            );
+        }
+
+
+        return (
+            <div className="admin-interaction-item-list">
+
+                <p className="admin-interaction-help">
+                    Edit informasi pada setiap pin sumber emisi
+                    dan nama kartu teknologi. Gambar, koordinat,
+                    serta hubungan pencocokan tetap dipertahankan.
+                </p>
+
+
+                <h5>Informasi Pin Sumber Emisi</h5>
+
+
+                {profiles.map((profile, index) => (
+                    <div
+                        className="admin-interaction-item-card"
+                        key={profile.id}
+                    >
+
+                        <div className="admin-interaction-item-heading">
+                            <strong>
+                                Pin Sumber Emisi {index + 1}
+                            </strong>
+                        </div>
+
+
+                        <TextField
+                            label="Judul Popup"
+                            value={profile.title}
+                            onChange={(value) =>
+                                updateProfile(index, {
+                                    title: value,
+                                })
+                            }
+                        />
+
+
+                        <TextField
+                            label="Isi Popup"
+                            value={profile.description}
+                            multiline
+                            rows={4}
+                            onChange={(value) =>
+                                updateProfile(index, {
+                                    description: value,
+                                })
+                            }
+                        />
+
+
+                        <label className="admin-interaction-field">
+
+                            <span>
+                                Teknologi yang Sesuai
+                            </span>
+
+                            <select
+                                value={profile.acceptedCard}
+                                onChange={(event) =>
+                                    updateProfile(index, {
+                                        acceptedCard: event.target.value,
+                                    })
+                                }
+                            >
+
+                                {technologies.map((card) => (
+                                    <option
+                                        key={card.id}
+                                        value={card.id}
+                                    >
+                                        {card.title}
+                                    </option>
+                                ))}
+
+                            </select>
+
+                        </label>
+
+                    </div>
+                ))}
+
+
+                <h5>Kartu Teknologi</h5>
+
+
+                {technologies.map((card, index) => (
+                    <div
+                        className="admin-interaction-item-card"
+                        key={card.id}
+                    >
+
+                        <div className="admin-interaction-item-heading">
+                            <strong>
+                                Kartu Teknologi {index + 1}
+                            </strong>
+                        </div>
+
+
+                        <TextField
+                            label="Nama Teknologi"
+                            value={card.title}
+                            onChange={(value) =>
+                                updateTechnology(index, {
+                                    title: value,
+                                })
+                            }
+                        />
+
+
+                        <TextField
+                            label="Penjelasan Teknologi"
+                            value={card.description}
+                            multiline
+                            rows={3}
+                            onChange={(value) =>
+                                updateTechnology(index, {
+                                    description: value,
+                                })
+                            }
+                        />
+
+                    </div>
+                ))}
+
+
+                <TextField
+                    label="Feedback Pencocokan Benar"
+                    value={String(
+                        settings.successFeedback ?? ""
+                    )}
+                    multiline
+                    onChange={(value) =>
+                        updateSetting(
+                            "successFeedback",
+                            value
+                        )
+                    }
+                />
+
+
+                <TextField
+                    label="Feedback Pencocokan Salah"
+                    value={String(
+                        settings.retryFeedback ?? ""
+                    )}
+                    multiline
+                    onChange={(value) =>
+                        updateSetting(
+                            "retryFeedback",
+                            value
+                        )
+                    }
+                />
+
+
+                <TextField
+                    label="Insight Setelah Selesai"
+                    value={String(
+                        settings.completionFeedback ?? ""
+                    )}
+                    multiline
+                    onChange={(value) =>
+                        updateSetting(
+                            "completionFeedback",
+                            value
+                        )
+                    }
+                />
+
+            </div>
+        );
+    }
+
+    function renderCustomMaterialInteraction()
+    {
+        return (
+            <div className="admin-interaction-help">
+                <p>
+                    Interaction ini menggunakan ilustrasi,
+                    pin-point, kartu, dan alur interaksi
+                    khusus yang sudah ditentukan oleh
+                    komponen materi.
+                </p>
+
+                <p>
+                    Judul dan instruksi siswa dapat
+                    disesuaikan melalui field di atas.
+                </p>
+            </div>
+        );
+    }
+
+    /* =====================================================
        EDITOR REGISTRY
     ===================================================== */
 
@@ -1863,6 +2482,18 @@ export default function InteractionEditor({
             "co2-bubble-discover": renderCo2BubbleDiscover,
             "greenhouse-effect-slider": renderGreenhouseSlider,
             "ccs-process-diagram": renderCcsProcessDiagram,
+
+            // MATERI 02 — INDEPENDENT EDITORS
+            "m2-emission-source": renderM2EmissionSource,
+            "m2-co2-capture": renderM2CaptureDrag,
+            "m2-co2-conditioning": renderM2Conditioning,
+            "m2-capture-matching": renderM2CaptureMatching,
+            
+            // MATERI 03
+            "m3-co2-feedstock": renderCustomMaterialInteraction,
+            "m3-carbon-fate": renderCustomMaterialInteraction,
+            "m3-mineralization": renderCustomMaterialInteraction,
+            "m3-utilization-impact": renderCustomMaterialInteraction,
 };
 
         return editorRegistry[tool.interactionType]();

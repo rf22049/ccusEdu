@@ -51,6 +51,55 @@ export type ProcessStep = {
     description: string;
 };
 
+
+export type M2Placement =
+    | "left"
+    | "right"
+    | "top"
+    | "bottom";
+
+
+export type M2EmissionSource = {
+    id: string;
+    title: string;
+    description: string;
+    x: number;
+    y: number;
+    placement: M2Placement;
+};
+
+
+export type M2GasLabel = {
+    id: string;
+    kind: "co2" | "nitrogen" | "oxygen";
+    label: string;
+};
+
+
+export type M2ConditioningStep = {
+    id: string;
+    title: string;
+    description: string;
+};
+
+
+export type M2TechnologyCard = {
+    id: string;
+    title: string;
+    description: string;
+};
+
+
+export type M2SourceProfile = {
+    id: string;
+    title: string;
+    description: string;
+    acceptedCard: string;
+    x: number;
+    y: number;
+    placement: M2Placement;
+};
+
 export type ScenarioDefinition = {
     title: string;
     description: string;
@@ -192,6 +241,155 @@ const DEFAULT_PROCESS_STEPS: ProcessStep[] = [
         id: "storage",
         title: "Storage",
         description: "CO₂ diinjeksi ke formasi geologi yang telah dinilai layak dan dipantau.",
+    },
+];
+
+/* =========================================================
+   MATERI 02 — DEFAULT CONTENT
+========================================================= */
+
+const DEFAULT_M2_EMISSION_SOURCES: M2EmissionSource[] = [
+    {
+        id: "power",
+        title: "Pembangkit Listrik",
+        description:
+            "CO₂ dihasilkan ketika bahan bakar fosil digunakan untuk menghasilkan listrik. Jumlah emisinya dipengaruhi jenis bahan bakar dan proses pembangkitan.",
+        x: 19,
+        y: 41,
+        placement: "right",
+    },
+    {
+        id: "cement",
+        title: "Industri Semen",
+        description:
+            "CO₂ dihasilkan dari pembakaran bahan bakar dan reaksi kimia pengolahan batu kapur.",
+        x: 60,
+        y: 42,
+        placement: "right",
+    },
+    {
+        id: "steel",
+        title: "Industri Baja",
+        description:
+            "Emisi CO₂ dapat berasal dari kebutuhan energi dan reaksi reduksi dalam proses produksi baja.",
+        x: 88,
+        y: 45,
+        placement: "left",
+    },
+    {
+        id: "chemical",
+        title: "Industri Kimia",
+        description:
+            "Beberapa proses kimia menghasilkan aliran gas yang mengandung CO₂.",
+        x: 18,
+        y: 70,
+        placement: "right",
+    },
+    {
+        id: "transport",
+        title: "Transportasi",
+        description:
+            "Kendaraan berbahan bakar fosil menghasilkan CO₂ melalui proses pembakaran.",
+        x: 67,
+        y: 70,
+        placement: "left",
+    },
+];
+
+
+const DEFAULT_M2_GAS_LABELS: M2GasLabel[] = [
+    {
+        id: "co2",
+        kind: "co2",
+        label: "CO₂",
+    },
+    {
+        id: "nitrogen",
+        kind: "nitrogen",
+        label: "N₂",
+    },
+    {
+        id: "oxygen",
+        kind: "oxygen",
+        label: "O₂",
+    },
+];
+
+
+const DEFAULT_M2_CONDITIONING_STEPS: M2ConditioningStep[] = [
+    {
+        id: "purification",
+        title: "Pemurnian",
+        description:
+            "Komponen pengotor dipisahkan agar aliran CO₂ memenuhi spesifikasi proses berikutnya.",
+    },
+    {
+        id: "drying",
+        title: "Pengeringan",
+        description:
+            "Kandungan air dikurangi untuk membantu menjaga kondisi CO₂ dan peralatan.",
+    },
+    {
+        id: "compression",
+        title: "Kompresi",
+        description:
+            "CO₂ diberi tekanan sesuai kebutuhan sistem pengangkutan atau proses berikutnya.",
+    },
+];
+
+
+const DEFAULT_M2_TECHNOLOGIES: M2TechnologyCard[] = [
+    {
+        id: "absorption",
+        title: "Absorpsi",
+        description:
+            "CO₂ dipisahkan melalui kontak dengan media penyerap yang sesuai.",
+    },
+    {
+        id: "membrane",
+        title: "Membran",
+        description:
+            "Membran memisahkan komponen gas berdasarkan karakteristik permeasi dan kondisi operasinya.",
+    },
+    {
+        id: "adsorption",
+        title: "Adsorpsi",
+        description:
+            "CO₂ ditangkap pada permukaan material adsorben yang sesuai.",
+    },
+];
+
+
+const DEFAULT_M2_SOURCE_PROFILES: M2SourceProfile[] = [
+    {
+        id: "flue-gas",
+        title: "Gas Buang Pascapembakaran",
+        description:
+            "Gas buang dari pembakaran dapat diproses menggunakan teknologi absorpsi dengan pelarut yang sesuai.",
+        acceptedCard: "absorption",
+        x: 14,
+        y: 43,
+        placement: "right",
+    },
+    {
+        id: "pressurized-gas",
+        title: "Aliran Gas Bertekanan",
+        description:
+            "Teknologi membran memisahkan komponen gas berdasarkan permeabilitas dan kondisi tekanan.",
+        acceptedCard: "membrane",
+        x: 44,
+        y: 49,
+        placement: "left",
+    },
+    {
+        id: "solid-adsorbent",
+        title: "Proses dengan Media Padat",
+        description:
+            "Adsorpsi menggunakan material yang memiliki permukaan aktif untuk menangkap CO₂.",
+        acceptedCard: "adsorption",
+        x: 62,
+        y: 54,
+        placement: "left",
     },
 ];
 
@@ -454,6 +652,150 @@ export const INTERACTION_REGISTRY: Record<
             completionFeedback:
                 "Capture, Transport, dan Storage merupakan tiga proses utama dalam CCS.",
         },
+    },
+
+    /* =====================================================
+    MATERI 02 — CARBON CAPTURE
+    ===================================================== */
+
+    "m2-emission-source": {
+        type: "m2-emission-source",
+        label: "Clickable Emission Sources — Sumber Emisi",
+        description:
+            "Eksplorasi sumber emisi melalui pin informasi pada ilustrasi industri.",
+        defaultTitle: "Jelajahi Sumber Emisi",
+        defaultInstructions:
+            "Tekan setiap penanda informasi untuk mengenali sumber CO₂.",
+        defaults: {
+            sources: JSON.stringify(DEFAULT_M2_EMISSION_SOURCES),
+            completionFeedback:
+                "Setiap sumber emisi memiliki karakteristik berbeda. Karena itu, proses capture perlu memahami sumber CO₂ terlebih dahulu.",
+        },
+    },
+
+    "m2-co2-capture": {
+        type: "m2-co2-capture",
+        label: "CO₂ Capture Drag — Pemisahan CO₂",
+        description:
+            "Memisahkan gelembung CO₂ dari campuran gas melalui drag and drop.",
+        defaultTitle: "Pisahkan CO₂",
+        defaultInstructions:
+            "Seret gelembung merah bertanda CO₂ ke area penangkap. Gelembung biru dan hijau tidak boleh masuk.",
+        defaults: {
+            gasLabels: JSON.stringify(DEFAULT_M2_GAS_LABELS),
+            targetLabel: "CO₂ CAPTURE",
+
+            successFeedback:
+                "Tepat! Gelembung CO₂ berhasil dipisahkan dari campuran gas.",
+
+            wrongGasFeedback:
+                "Gelembung ini bukan CO₂. Jangan masukkan ke area penangkap.",
+
+            missedTargetFeedback:
+                "CO₂ belum masuk ke area penangkap. Coba lagi.",
+
+            returnFeedback:
+                "Hanya gelembung CO₂ yang boleh masuk ke area penangkap.",
+
+            completionFeedback:
+                "Capture membantu memisahkan CO₂ dari aliran gas sebelum dilepaskan ke atmosfer.",
+        },
+    },
+
+    "m2-co2-conditioning": {
+        type: "m2-co2-conditioning",
+        label: "Process Ordering — Persiapan CO₂",
+        description:
+            "Menyusun kartu pemurnian, pengeringan, dan kompresi.",
+        defaultTitle: "Susun Persiapan CO₂",
+        defaultInstructions:
+            "Geser kartu untuk menyusun tahapan persiapan CO₂.",
+        defaults: {
+            steps: JSON.stringify(DEFAULT_M2_CONDITIONING_STEPS),
+
+            successFeedback:
+                "Benar! CO₂ dimurnikan, dikeringkan, lalu dikompresi sesuai kebutuhan proses.",
+
+            retryFeedback:
+                "Belum tepat. Periksa kembali tahap awal pemisahan pengotor.",
+
+            completionFeedback:
+                "CO₂ perlu dipersiapkan agar memenuhi kondisi yang sesuai untuk pengangkutan.",
+        },
+    },
+
+    "m2-capture-matching": {
+        type: "m2-capture-matching",
+        label: "Capture Technology Matching — Teknologi Capture",
+        description:
+            "Mencocokkan kartu teknologi dengan karakteristik sumber emisi.",
+        defaultTitle: "Cocokkan Teknologi Capture",
+        defaultInstructions:
+            "Seret kartu teknologi menuju pin sumber emisi yang sesuai.",
+        defaults: {
+            technologies: JSON.stringify(DEFAULT_M2_TECHNOLOGIES),
+            profiles: JSON.stringify(DEFAULT_M2_SOURCE_PROFILES),
+
+            successFeedback:
+                "Teknologi berhasil dicocokkan dengan karakteristik sumber emisi.",
+
+            retryFeedback:
+                "Teknologi belum sesuai. Perhatikan karakteristik sumber emisi.",
+
+            selectedFeedback:
+                "Pilih pin sumber emisi yang sesuai untuk teknologi ini.",
+
+            completionFeedback:
+                "Teknologi capture perlu disesuaikan dengan kondisi dan karakteristik sumber emisi.",
+        },
+    },
+
+    /* =====================================================
+       MATERI 03 — CARBON UTILIZATION
+    ===================================================== */
+
+    "m3-co2-feedstock": {
+        type: "m3-co2-feedstock",
+        label: "M03 — Product Exploration",
+        description:
+            "Eksplorasi jalur pemanfaatan CO₂ melalui pin informasi.",
+        defaultTitle: "Jelajahi Pemanfaatan CO₂",
+        defaultInstructions:
+            "Tekan setiap pin untuk mengetahui contoh pemanfaatan CO₂.",
+        defaults: {},
+    },
+
+    "m3-carbon-fate": {
+        type: "m3-carbon-fate",
+        label: "M03 — Carbon Fate",
+        description:
+            "Mempelajari perjalanan karbon setelah CO₂ digunakan dalam produk.",
+        defaultTitle: "Ke Mana Karbon Pergi?",
+        defaultInstructions:
+            "Pilih pin produk untuk melihat perjalanan karbon setelah digunakan.",
+        defaults: {},
+    },
+
+    "m3-mineralization": {
+        type: "m3-mineralization",
+        label: "M03 — Mineralization Stages",
+        description:
+            "Eksplorasi tahapan mineralisasi CO₂ melalui pin informasi.",
+        defaultTitle: "Jelajahi Mineralisasi",
+        defaultInstructions:
+            "Tekan setiap pin untuk mempelajari tahapan mineralisasi.",
+        defaults: {},
+    },
+
+    "m3-utilization-impact": {
+        type: "m3-utilization-impact",
+        label: "M03 — Scenario Impact",
+        description:
+            "Membandingkan dua skenario pemanfaatan CO₂.",
+        defaultTitle: "Bandingkan Dampak Pemanfaatan",
+        defaultInstructions:
+            "Pilih kartu skenario untuk membaca informasi dan dampaknya.",
+        defaults: {},
     },
 };
 

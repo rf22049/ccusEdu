@@ -1,0 +1,450 @@
+.m2-source-interactionShell
+{
+    position: relative;
+    display: grid;
+    min-width: 0;
+    gap: 17px;
+    overflow: visible;
+    border: 1px solid #dceaf2;
+    border-radius: 21px;
+    padding: clamp(15px, 2.4vw, 25px);
+    color: #25465a;
+    background: linear-gradient(145deg, #ffffff, #f4fafd);
+    box-shadow: 0 9px 28px rgba(7, 59, 101, .055);
+}
+
+.m2-source-activityHeading
+{
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border-left: 4px solid #1685c5;
+    border-radius: 0 11px 11px 0;
+    padding: 9px 13px;
+    background: #f1f9fc;
+}
+
+.m2-source-sectionLabel
+{
+    display: inline-flex;
+    min-width: 74px;
+    min-height: 27px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d1eaf3;
+    border-radius: 7px;
+    padding: 5px 9px;
+    color: #0876a9;
+    background: #ffffff;
+    font: 900 9px/1.3 "Manrope", sans-serif;
+    white-space: nowrap;
+}
+
+.m2-source-activityHeading p
+{
+    margin: 0;
+    padding-top: 3px;
+    color: #496b7e;
+    font: 650 11px/1.7 "Manrope", sans-serif;
+}
+
+.m2-source-scene
+{
+    position: relative;
+    display: block;
+    isolation: isolate;
+    width: 100%;
+    aspect-ratio: 1672 / 941;
+    overflow: visible;
+}
+
+.m2-source-sceneMedia
+{
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    border: 1px solid #cbe4ef;
+    border-radius: 18px;
+    background: #e9f7fc;
+    box-shadow: 0 8px 22px rgba(7, 59, 101, .08);
+}
+
+.m2-source-sceneImage
+{
+    object-fit: cover;
+    object-position: center;
+}
+
+.m2-source-pinLayer
+{
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.m2-source-pinAnchor
+{
+    position: absolute;
+    z-index: 5;
+    width: 0;
+    height: 0;
+    overflow: visible;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+}
+
+.m2-source-pinAnchorActive
+{
+    z-index: 30;
+}
+
+.m2-source-pinButton
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    width: 64px;
+    height: 64px;
+    place-items: center;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    animation: sourcePinFloat 4s ease-in-out infinite;
+    transition: filter .2s ease, scale .2s ease;
+}
+
+.m2-source-pinButton:hover,
+.m2-source-pinButton:focus-visible,
+.m2-source-pinButtonActive
+{
+    scale: 1.12;
+    filter: drop-shadow(0 7px 13px rgba(7, 59, 101, .24));
+}
+
+.m2-source-pinButton:focus-visible
+{
+    outline: 3px solid rgba(22, 133, 197, .35);
+    outline-offset: 3px;
+    border-radius: 50%;
+}
+
+.m2-source-pinArtwork
+{
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.m2-source-pinButtonVisited .m2-source-pinArtwork
+{
+    filter: drop-shadow(0 4px 9px rgba(37, 166, 106, .2));
+}
+
+.m2-source-pinCheck
+{
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    width: 21px;
+    height: 21px;
+    place-items: center;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    color: #ffffff;
+    background: #25a66a;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .13);
+    font-size: 10px;
+    font-weight: 950;
+    transform: translate(17%, -12%);
+}
+
+.m2-source-informationBubble
+{
+    position: absolute;
+    z-index: 40;
+    display: grid;
+    width: min(290px, calc(100vw - 48px));
+    gap: 9px;
+    border: 1px solid #d5e8f0;
+    border-radius: 17px;
+    padding: 15px;
+    color: #244b63;
+    background: rgba(255, 255, 255, .98);
+    box-shadow:
+        0 13px 35px rgba(7, 59, 101, .18),
+        0 3px 9px rgba(7, 59, 101, .07);
+    backdrop-filter: blur(12px);
+    animation: sourceBubbleIn .22s ease-out;
+}
+
+.m2-source-popupRight
+{
+    top: 50%;
+    left: 43px;
+    transform: translateY(-50%);
+}
+
+.m2-source-popupLeft
+{
+    top: 50%;
+    right: 43px;
+    transform: translateY(-50%);
+}
+
+.m2-source-popupTop
+{
+    bottom: 43px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.m2-source-popupBottom
+{
+    top: 43px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.m2-source-bubbleHeader
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.m2-source-bubbleIcon
+{
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    place-items: center;
+    border-radius: 10px;
+    color: #0876a9;
+    background: #e9f7fc;
+    font-size: 16px;
+    font-weight: 950;
+}
+
+.m2-source-bubbleEyebrow
+{
+    flex: 1;
+    color: #1685b7;
+    font-size: 8px;
+    font-weight: 950;
+    letter-spacing: .1em;
+}
+
+.m2-source-bubbleClose
+{
+    display: grid;
+    width: 27px;
+    height: 27px;
+    place-items: center;
+    border: 1px solid #e0edf2;
+    border-radius: 50%;
+    color: #73909f;
+    background: #f8fbfd;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.m2-source-bubbleTitle
+{
+    color: #073b65;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1.45;
+}
+
+.m2-source-informationBubble p
+{
+    margin: 0;
+    color: #627b8b;
+    font-size: 10px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.m2-source-progressCard
+{
+    display: grid;
+    gap: 10px;
+    border: 1px solid #e0edf2;
+    border-radius: 14px;
+    padding: 13px 15px;
+    background: #f8fcfe;
+}
+
+.m2-source-progressHeading
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.m2-source-progressHeading > div
+{
+    display: grid;
+    gap: 4px;
+}
+
+.m2-source-progressHeading > div > span
+{
+    color: #1685b7;
+    font-size: 8px;
+    font-weight: 950;
+    letter-spacing: .1em;
+}
+
+.m2-source-progressHeading strong
+{
+    color: #31566d;
+    font-size: 11px;
+    font-weight: 850;
+}
+
+.m2-source-progressHeading b
+{
+    color: #1685c5;
+    font-size: 15px;
+    font-weight: 950;
+}
+
+.m2-source-progressTrack
+{
+    height: 7px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #e1edf2;
+}
+
+.m2-source-progressTrack span
+{
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #1685c5, #25a66a);
+    transition: width .35s ease;
+}
+
+.m2-source-completion
+{
+    border: 1px solid #cce7d6;
+    border-left: 4px solid #25a66a;
+    border-radius: 13px;
+    padding: 15px;
+    color: #28684a;
+    background: #f0f9f3;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+@keyframes sourcePinFloat
+{
+    0%, 100%
+    {
+        translate: 0 0;
+    }
+
+    50%
+    {
+        translate: 0 -7px;
+    }
+}
+
+@keyframes sourceBubbleIn
+{
+    from
+    {
+        opacity: 0;
+        translate: 0 7px;
+    }
+
+    to
+    {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@media (max-width: 700px)
+{
+    .m2-source-pinButton
+    {
+        width: 52px;
+        height: 52px;
+    }
+
+    .m2-source-informationBubble
+    {
+        width: min(245px, calc(100vw - 34px));
+    }
+
+    .m2-source-popupRight
+    {
+        left: 34px;
+    }
+
+    .m2-source-popupLeft
+    {
+        right: 34px;
+    }
+}
+
+@media (max-width: 480px)
+{
+    .m2-source-activityHeading
+    {
+        padding: 9px 11px;
+    }
+
+    .m2-source-activityHeading p
+    {
+        font-size: 10px;
+    }
+
+    .m2-source-pinButton
+    {
+        width: 46px;
+        height: 46px;
+    }
+
+    .m2-source-informationBubble,
+    .m2-source-popupRight,
+    .m2-source-popupLeft,
+    .m2-source-popupTop,
+    .m2-source-popupBottom
+    {
+        top: calc(100% + 9px);
+        right: auto;
+        bottom: auto;
+        left: 50%;
+        width: min(220px, calc(100vw - 28px));
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    .m2-source-pinButton
+    {
+        animation: none;
+    }
+
+    .m2-source-informationBubble
+    {
+        animation: none;
+    }
+}

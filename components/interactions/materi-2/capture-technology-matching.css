@@ -1,0 +1,941 @@
+
+.m2-matching-interactionShell
+{
+    display: grid;
+    min-width: 0;
+    gap: 15px;
+}
+
+.m2-matching-activityHeading
+{
+    display: grid;
+    gap: 7px;
+    border-left: 4px solid #1685c5;
+    border-radius: 0 12px 12px 0;
+    padding: 10px 14px;
+    background: #f1f9fc;
+}
+
+.m2-matching-sectionLabel
+{
+    width: fit-content;
+    color: #1685b7;
+    font-size: 9px;
+    font-weight: 950;
+    letter-spacing: .11em;
+}
+
+.m2-matching-activityHeading p
+{
+    margin: 0;
+    color: #496b7e;
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+.m2-matching-layoutViewport
+{
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 5px 3px 14px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #9bc8dc #eaf3f7;
+}
+
+.m2-matching-layoutViewport::-webkit-scrollbar
+{
+    height: 7px;
+}
+
+.m2-matching-layoutViewport::-webkit-scrollbar-track
+{
+    border-radius: 99px;
+    background: #eaf3f7;
+}
+
+.m2-matching-layoutViewport::-webkit-scrollbar-thumb
+{
+    border-radius: 99px;
+    background: #9bc8dc;
+}
+
+.m2-matching-matchLayout
+{
+    display: grid;
+
+    width: 100%;
+    min-width: 0;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        clamp(125px, 27%, 205px);
+
+    align-items: start;
+
+    gap: 15px;
+}
+
+.m2-matching-mapScene
+{
+    position: relative;
+    display: block;
+    isolation: isolate;
+    width: 100%;
+    aspect-ratio: 1672 / 941;
+    overflow: visible;
+    border: 1px solid #cbe4ef;
+    border-radius: 18px;
+    background: #e5f5fb;
+}
+
+.m2-matching-mapMedia
+{
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+.m2-matching-mapImage
+{
+    object-fit: cover;
+}
+
+.m2-matching-pinLayer
+{
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.m2-matching-pinAnchor
+{
+    position: absolute;
+    z-index: 5;
+    width: 0;
+    height: 0;
+    overflow: visible;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+}
+
+.m2-matching-pinAnchorActive,
+.m2-matching-pinAnchorHover
+{
+    z-index: 30;
+}
+
+.m2-matching-pinAnchorHover
+{
+    filter: drop-shadow(0 0 12px rgba(255, 207, 73, .75));
+}
+
+.m2-matching-pinButton
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    width: 62px;
+    height: 62px;
+    place-items: center;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    animation: matchingPinFloat 4s ease-in-out infinite;
+    transition: scale .2s ease, filter .2s ease;
+}
+
+.m2-matching-pinButton:hover,
+.m2-matching-pinButtonActive,
+.m2-matching-pinButtonHover
+{
+    scale: 1.13;
+    filter: drop-shadow(0 7px 13px rgba(7, 59, 101, .22));
+}
+
+.m2-matching-pinButton:focus-visible
+{
+    outline: 3px solid rgba(22, 133, 197, .35);
+    outline-offset: 3px;
+    border-radius: 50%;
+}
+
+.m2-matching-pinArtwork
+{
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.m2-matching-pinButtonMatched .m2-matching-pinArtwork
+{
+    filter: drop-shadow(0 4px 9px rgba(37, 166, 106, .2));
+}
+
+.m2-matching-pinCheck,
+.m2-matching-pinReject
+{
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 950;
+    line-height: 1;
+    transform: translate(18%, -12%);
+}
+
+.m2-matching-pinCheck
+{
+    background: #25a66a;
+    box-shadow: 0 3px 8px rgba(37, 166, 106, .25);
+}
+
+.m2-matching-pinReject
+{
+    background: #e34d4d;
+    box-shadow: 0 3px 8px rgba(160, 35, 35, .25);
+    animation: rejectPin .3s ease;
+}
+
+.m2-matching-informationBubble
+{
+    position: absolute;
+    z-index: 40;
+    display: grid;
+    width: min(280px, calc(100vw - 48px));
+    gap: 9px;
+    border: 1px solid #d5e8f0;
+    border-radius: 17px;
+    padding: 14px;
+    color: #244b63;
+    background: rgba(255, 255, 255, .98);
+    box-shadow:
+        0 13px 35px rgba(7, 59, 101, .18),
+        0 3px 9px rgba(7, 59, 101, .07);
+    backdrop-filter: blur(12px);
+    animation: matchingBubbleIn .22s ease-out;
+}
+
+.m2-matching-popupRight
+{
+    top: 50%;
+    left: 42px;
+    transform: translateY(-50%);
+}
+
+.m2-matching-popupLeft
+{
+    top: 50%;
+    right: 42px;
+    transform: translateY(-50%);
+}
+
+.m2-matching-popupTop
+{
+    bottom: 42px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.m2-matching-popupBottom
+{
+    top: 42px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.m2-matching-bubbleHeader
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.m2-matching-bubbleIcon
+{
+    display: grid;
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+    place-items: center;
+    border-radius: 9px;
+    color: #ffffff;
+    background: #25a66a;
+    font-size: 13px;
+    font-weight: 950;
+}
+
+.m2-matching-bubbleEyebrow
+{
+    flex: 1;
+    color: #1685b7;
+    font-size: 8px;
+    font-weight: 950;
+    letter-spacing: .09em;
+}
+
+.m2-matching-bubbleClose
+{
+    display: grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    border: 1px solid #e0edf2;
+    border-radius: 50%;
+    color: #73909f;
+    background: #f8fbfd;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.m2-matching-bubbleTitle
+{
+    color: #073b65;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.45;
+}
+
+.m2-matching-informationBubble p
+{
+    margin: 0;
+    color: #627b8b;
+    font-size: 10px;
+    line-height: 1.75;
+}
+
+.m2-matching-cardRail
+{
+    position: relative;
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 10px;
+    border: 1px solid #dceaf1;
+    border-radius: 16px;
+    padding: 11px;
+    background: #f5fafc;
+}
+
+.m2-matching-cardRailHeading
+{
+    display: grid;
+    gap: 5px;
+    padding: 3px 2px 7px;
+}
+
+.m2-matching-cardRailHeading > span
+{
+    color: #1685b7;
+    font-size: 8px;
+    font-weight: 950;
+    letter-spacing: .1em;
+}
+
+.m2-matching-cardRailHeading > strong
+{
+    color: #174662;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.m2-matching-cardRailHeading > small
+{
+    color: #8195a2;
+    font-size: 8px;
+    line-height: 1.5;
+}
+
+.m2-matching-technologyCard
+{
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    gap: 7px;
+    border: 1px solid #dce8ef;
+    border-radius: 12px;
+    padding: 8px;
+    color: #174662;
+    background: #ffffff;
+    text-align: center;
+    cursor: grab;
+    user-select: none;
+    box-shadow: 0 3px 9px rgba(7, 59, 101, .035);
+    transition:
+        transform .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.m2-matching-technologyCard:hover
+{
+    transform: translateY(-3px);
+    border-color: #81bfd8;
+    box-shadow: 0 8px 17px rgba(7, 59, 101, .1);
+}
+
+.m2-matching-technologyCard:active
+{
+    cursor: grabbing;
+}
+
+.m2-matching-technologyArtwork
+{
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #edf8fc;
+}
+
+.m2-matching-technologyImage
+{
+    object-fit: contain;
+}
+
+.m2-matching-technologyCard > strong
+{
+    color: #174662;
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.m2-matching-technologyCard > small
+{
+    color: #8498a5;
+    font-size: 8px;
+    line-height: 1.45;
+}
+
+.m2-matching-technologyCardDragging
+{
+    opacity: .62;
+    border-color: #1685c5;
+    transform: scale(.97);
+}
+
+.m2-matching-technologyCardSelected
+{
+    border-color: #1685c5;
+    background: #eef8fc;
+    box-shadow: 0 0 0 3px rgba(22, 133, 197, .09);
+}
+
+.m2-matching-feedback
+{
+    border: 1px solid #dceaf1;
+    border-radius: 12px;
+    padding: 13px;
+    color: #526f80;
+    background: #f5fbfe;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.m2-matching-feedbackError
+{
+    border-color: #f0c3c3;
+    color: #a33b3b;
+    background: #fff4f4;
+}
+
+.m2-matching-feedbackSuccess
+{
+    border-color: #cce7d6;
+    color: #28684a;
+    background: #f0f9f3;
+}
+
+.m2-matching-matchProgress
+{
+    display: grid;
+    gap: 8px;
+    color: #31566d;
+    font-size: 10px;
+    font-weight: 850;
+}
+
+.m2-matching-progressTrack
+{
+    height: 7px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #e4eff4;
+}
+
+.m2-matching-progressTrack span
+{
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #1685c5, #25a66a);
+    transition: width .35s ease;
+}
+
+.m2-matching-completion
+{
+    border: 1px solid #cce7d6;
+    border-left: 4px solid #25a66a;
+    border-radius: 13px;
+    padding: 15px;
+    color: #28684a;
+    background: #f0f9f3;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+@keyframes matchingPinFloat
+{
+    0%, 100%
+    {
+        translate: 0 0;
+    }
+
+    50%
+    {
+        translate: 0 -7px;
+    }
+}
+
+@keyframes matchingBubbleIn
+{
+    from
+    {
+        opacity: 0;
+        translate: 0 7px;
+    }
+
+    to
+    {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes rejectPin
+{
+    0%, 100%
+    {
+        transform: scale(1);
+    }
+
+    40%
+    {
+        transform: scale(1.18) rotate(-8deg);
+    }
+}
+
+@media (max-width: 720px)
+{
+    .m2-matching-matchLayout
+    {
+        width: 610px;
+        min-width: 610px;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            170px;
+
+        gap: 11px;
+    }
+
+    .m2-matching-pinButton
+    {
+        width: 52px;
+        height: 52px;
+    }
+}
+
+@media (max-width: 480px)
+{
+    .m2-matching-activityHeading
+    {
+        padding: 9px 11px;
+    }
+
+    .m2-matching-activityHeading p
+    {
+        font-size: 10px;
+    }
+
+    .m2-matching-informationBubble,
+    .m2-matching-popupRight,
+    .m2-matching-popupLeft,
+    .m2-matching-popupTop,
+    .m2-matching-popupBottom
+    {
+        top: calc(100% + 9px);
+        right: auto;
+        bottom: auto;
+        left: 50%;
+        width: min(220px, calc(100vw - 28px));
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    .m2-matching-pinButton
+    {
+        animation: none;
+    }
+
+    .m2-matching-informationBubble
+    {
+        animation: none;
+    }
+}
+
+.m2-matching-matchLayout
+{
+    display: grid;
+    width: max(100%, 740px);
+    min-width: 740px;
+    grid-template-columns: minmax(0, 1fr) 190px;
+    align-items: start;
+    gap: 15px;
+}
+
+.m2-matching-cardRail
+{
+    position: relative;
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 11px;
+    border: 1px solid #dceaf1;
+    border-radius: 16px;
+    padding: 11px;
+    background: #f7fbfd;
+}
+
+.m2-matching-cardRailHeading
+{
+    display: grid;
+    gap: 6px;
+    padding: 3px 2px 10px;
+    border-bottom: 1px solid #e2edf2;
+}
+
+.m2-matching-technologyCard
+{
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    gap: 7px;
+    border: 1px solid #dce8ef;
+    border-radius: 12px;
+    padding: 9px;
+    background: #ffffff;
+    text-align: center;
+    cursor: grab;
+}
+
+.m2-matching-technologyArtwork
+{
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 9px;
+}
+
+.m2-matching-technologyArtwork img
+{
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.m2-matching-technologyCard > strong
+{
+    display: block;
+    margin: 0;
+    color: #174662;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.m2-matching-technologyCard > small
+{
+    display: block;
+    margin: 0;
+    color: #8498a5;
+    font-size: 8px;
+    line-height: 1.5;
+}
+
+
+/* =====================================================
+   MATERI 02 — TECHNOLOGY CARDS INSIDE INDUSTRY SCENE
+===================================================== */
+
+.m2-matching-layoutViewport
+{
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #9bc8dc #eaf3f7;
+}
+
+.m2-matching-matchLayout
+{
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.m2-matching-mapScene
+{
+    position: relative;
+    width: 100%;
+    min-width: 740px;
+    aspect-ratio: 1672 / 941;
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid #cbe4ef;
+    border-radius: 18px;
+}
+
+
+/* FLOATING CARD CONTAINER */
+
+.m2-matching-cardRail
+{
+    position: absolute;
+    top: 3.5%;
+    right: 2%;
+    bottom: 3.5%;
+
+    display: grid;
+    width: 21%;
+    min-width: 0;
+
+    grid-template-rows:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 9px;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+
+    z-index: 20;
+}
+
+
+/* INDIVIDUAL CARD */
+
+.m2-matching-technologyCard
+{
+    position: relative;
+
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    grid-template-rows:
+        minmax(0, 1fr)
+        auto;
+
+    align-content: stretch;
+
+    gap: 5px;
+
+    border: 1px solid rgba(197, 222, 234, .95);
+    border-radius: 13px;
+
+    padding: 7px;
+
+    color: #174662;
+    background: rgba(255, 255, 255, .95);
+
+    text-align: center;
+
+    cursor: grab;
+
+    box-shadow:
+        0 5px 15px rgba(7, 59, 101, .14);
+
+    backdrop-filter: blur(9px);
+
+    transition:
+        border-color .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.m2-matching-technologyCard:hover
+{
+    transform: translateY(-2px) scale(1.015);
+
+    border-color: #1685c5;
+
+    box-shadow:
+        0 8px 20px rgba(7, 59, 101, .2);
+}
+
+.m2-matching-technologyCard:active
+{
+    cursor: grabbing;
+}
+
+.m2-matching-technologyCardDragging
+{
+    opacity: .65;
+    transform: scale(.96);
+}
+
+.m2-matching-technologyCardSelected
+{
+    border: 2px solid #1685c5;
+
+    background: rgba(238, 248, 252, .98);
+
+    box-shadow:
+        0 0 0 3px rgba(22, 133, 197, .14);
+}
+
+
+/* CARD ARTWORK */
+
+.m2-matching-technologyArtwork
+{
+    position: relative;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+
+    overflow: hidden;
+
+    border-radius: 9px;
+
+    background: #eaf7fc;
+}
+
+.m2-matching-technologyArtwork img
+{
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+    object-position: center;
+}
+
+
+/* CARD TITLE */
+
+.m2-matching-technologyCard > strong
+{
+    display: block;
+
+    margin: 0;
+
+    color: #174662;
+
+    font-size: clamp(9px, .9vw, 11px);
+    font-weight: 950;
+    line-height: 1.35;
+
+    overflow-wrap: anywhere;
+}
+
+.m2-matching-technologyCard > small
+{
+    display: none;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 720px)
+{
+    .m2-matching-mapScene
+    {
+        min-width: 740px;
+    }
+
+    .m2-matching-cardRail
+    {
+        width: 22%;
+        right: 2%;
+        gap: 7px;
+    }
+
+    .m2-matching-technologyCard
+    {
+        padding: 6px;
+    }
+
+    .m2-matching-technologyCard > strong
+    {
+        font-size: 9px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    .m2-matching-technologyCard
+    {
+        transition: none;
+    }
+}
+
+/* =====================================================
+   FIX — PIN AND POPUP LAYER PRIORITY
+===================================================== */
+
+.m2-matching-pinLayer
+{
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.m2-matching-pinAnchorActive
+{
+    z-index: 50;
+}
+
+.m2-matching-informationBubble
+{
+    position: absolute;
+    z-index: 100;
+    isolation: isolate;
+}
