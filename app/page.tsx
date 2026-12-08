@@ -1317,46 +1317,84 @@ export default function Home()
 
                 <div className="activity-grid">
 
-                    {/* GAME & QUIZ */}
-                    <article className="activity-card game-card reveal">
+                    
+                    {/* PERMAINAN */}
+                    <article className="activity-card quiz-card reveal">
 
                         <div className="activity-copy">
 
-                            <span className="activity-kicker">
+                            <span className="activity-kicker quiz-kicker">
 
-                                <svg viewBox="0 0 32 32" fill="none">
-                                    <path d="M9 10H23C27 10 29 14 28 18L26 24C25 27 22 28 20 25L17 22H15L12 25C10 28 7 27 6 24L4 18C3 14 5 10 9 10Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                                <span
+                                    className="quiz-kicker-mark"
+                                    aria-hidden="true"
+                                >
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        width="15"
+                                        height="15"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <path d="M6 9h12l2 9a2 2 0 0 1-3 2l-4-3h-2l-4 3a2 2 0 0 1-3-2L6 9Z" />
+                                        <path d="M9 12v4M7 14h4M16 13h.01M18 16h.01" />
+                                    </svg>
+                                </span>
 
-                                    <path d="M10 14V20M7 17H13M21 16H21.1M24 19H24.1" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-                                </svg>
-
-                                GAME &amp; KUIS
+                                PERMAINAN
 
                             </span>
+
 
                             <h3>
                                 Belajar Sambil Bermain!
                             </h3>
 
+
                             <p>
-                                Kenali konsep CCS melalui berbagai permainan,
-                                tantangan, dan kuis interaktif.
+                                Jelajahi berbagai pengalaman interaktif,
+                                tantangan, dan petualangan edukatif
+                                untuk mengenal teknologi CCS.
                             </p>
 
-                            <span className="activity-coming-soon">
-                                <i />
-                                COMING SOON
-                            </span>
+
+                            <Link
+                                href="/permainan"
+                                className="activity-button"
+                            >
+
+                                Jelajahi Permainan
+
+                                <span
+                                    className="activity-button-arrow"
+                                    aria-hidden="true"
+                                >
+                                    <ArrowIcon size={16} />
+                                </span>
+
+                            </Link>
 
                         </div>
 
-                        <div className="activity-illustration game-illustration">
 
-                            <Image src={`${ASSET}/05_environment/Game_Icon.png`} alt="Ilustrasi game dan kuis interaktif" width={1312} height={1199} sizes="(max-width: 760px) 42vw, 240px" className="activity-asset-image" />
+                        <div className="activity-illustration quiz-illustration">
+
+                            <Image
+                                src={`${ASSET}/05_environment/Game_Icon.png`}
+                                alt="Ilustrasi permainan edukasi CCUS"
+                                width={1312}
+                                height={1199}
+                                sizes="(max-width: 760px) 42vw, 240px"
+                                className="activity-asset-image"
+                            />
 
                         </div>
 
                     </article>
+
 
                     {/* COMPREHENSION TEST */}
                     <article className="activity-card quiz-card reveal">
