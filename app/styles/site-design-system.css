@@ -850,8 +850,8 @@ html[data-theme="dark"] .about-team-heading p {
   .site-header > .navbar.container {
     width: calc(100% - 16px);
     margin-inline: auto;
-    gap: 2px;
-    padding-inline: 8px;
+    gap: 1px;
+    padding-inline: 4px;
   }
 
   .site-header .institution-brand-logos {
@@ -859,11 +859,15 @@ html[data-theme="dark"] .about-team-heading p {
   }
 
   .site-header .nav-actions {
-    flex: 0 0 56px;
-    width: 56px;
+    flex: 0 0 48px;
+    width: 48px;
   }
 
   .site-header .theme-toggle {
-    width: 56px;
+    width: 48px;
+  }
+
+  html[data-theme="dark"] .site-header .theme-toggle-thumb {
+    transform: translateX(14px);
   }
 }
