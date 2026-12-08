@@ -5,6 +5,7 @@ import {
     useEffect,
     useMemo,
     useState,
+    useSyncExternalStore,
 } from "react";
 import SiteSelect from "@/components/site-select";
 import { recordQuizResult } from "@/lib/analytics";
@@ -201,6 +202,93 @@ function isSavedQuizAttempt(
     return true;
 }
 
+type QuizStorageSnapshot = {
+    loaded: boolean;
+    attempt: SavedQuizAttempt | null;
+    error: string | null;
+    invalid: boolean;
+    rawValue: string | null;
+};
+
+const QUIZ_STORAGE_EVENT = "ccus-quiz-storage-change";
+const SERVER_QUIZ_STORAGE_SNAPSHOT: QuizStorageSnapshot = {
+    loaded: false,
+    attempt: null,
+    error: null,
+    invalid: false,
+    rawValue: null,
+};
+
+let quizStorageError: string | null = null;
+let cachedQuizStorageSnapshot = SERVER_QUIZ_STORAGE_SNAPSHOT;
+
+function getQuizStorageSnapshot(): QuizStorageSnapshot {
+    let rawValue: string | null = null;
+    try {
+        rawValue = window.localStorage.getItem(QUIZ_SAVE_KEY);
+    } catch {
+        // Browser storage may be unavailable.
+    }
+
+    if (
+        cachedQuizStorageSnapshot.loaded
+        && cachedQuizStorageSnapshot.rawValue === rawValue
+        && cachedQuizStorageSnapshot.error === quizStorageError
+    ) {
+        return cachedQuizStorageSnapshot;
+    }
+
+    let attempt: SavedQuizAttempt | null = null;
+    let invalid = false;
+    if (rawValue) {
+        try {
+            const parsed: unknown = JSON.parse(rawValue);
+            if (isSavedQuizAttempt(parsed)) {
+                attempt = parsed;
+            } else {
+                invalid = true;
+            }
+        } catch {
+            invalid = true;
+        }
+    }
+
+    cachedQuizStorageSnapshot = {
+        loaded: true,
+        attempt,
+        error: quizStorageError,
+        invalid,
+        rawValue,
+    };
+    return cachedQuizStorageSnapshot;
+}
+
+function getServerQuizStorageSnapshot() {
+    return SERVER_QUIZ_STORAGE_SNAPSHOT;
+}
+
+function subscribeQuizStorage(onChange: () => void) {
+    function onStorage(event: StorageEvent) {
+        if (event.key === QUIZ_SAVE_KEY || event.key === null) onChange();
+    }
+    window.addEventListener("storage", onStorage);
+    window.addEventListener(QUIZ_STORAGE_EVENT, onChange);
+    return () => {
+        window.removeEventListener("storage", onStorage);
+        window.removeEventListener(QUIZ_STORAGE_EVENT, onChange);
+    };
+}
+
+function notifyQuizStorageChange() {
+    window.dispatchEvent(new Event(QUIZ_STORAGE_EVENT));
+}
+
+function setQuizStorageError(error: string | null) {
+    if (quizStorageError === error) return;
+    quizStorageError = error;
+    notifyQuizStorageChange();
+}
+
 export default function Quiz() {
   const [category, setCategory] = useState("all");
   const [count, setCount] = useState(5);
@@ -216,18 +304,20 @@ export default function Quiz() {
   const [isStarting, setIsStarting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [requestError, setRequestError] = useState("");
+  const quizStorageSnapshot = useSyncExternalStore(
+      subscribeQuizStorage,
+      getQuizStorageSnapshot,
+      getServerQuizStorageSnapshot,
+  );
+  const savedAttempt = quizStorageSnapshot.attempt;
+  const hasLoadedSavedAttempt = quizStorageSnapshot.loaded;
+  const displayedRequestError = requestError || quizStorageSnapshot.error || "";
 
   /* =====================================================
     PAUSE & SAVED PROGRESS STATE
   ===================================================== */
 
   const [isPauseOpen, setIsPauseOpen] =
-      useState(false);
-
-  const [savedAttempt, setSavedAttempt] =
-      useState<SavedQuizAttempt | null>(null);
-
-  const [hasLoadedSavedAttempt, setHasLoadedSavedAttempt] =
       useState(false);
 
   const [resumePersistenceEnabled, setResumePersistenceEnabled] =
@@ -240,40 +330,15 @@ export default function Quiz() {
     LOAD SAVED PROGRESS
   ===================================================== */
 
-  useEffect(() =>
-  {
-      try
-      {
-          const raw = window.localStorage.getItem(
-              QUIZ_SAVE_KEY
-          );
-
-          if (raw)
-          {
-              const parsed: unknown = JSON.parse(raw);
-
-              if (isSavedQuizAttempt(parsed))
-              {
-                  setSavedAttempt(parsed);
-              }
-              else
-              {
-                  window.localStorage.removeItem(
-                      QUIZ_SAVE_KEY
-                  );
-              }
-          }
+  useEffect(() => {
+      if (!quizStorageSnapshot.invalid) return;
+      try {
+          window.localStorage.removeItem(QUIZ_SAVE_KEY);
+          notifyQuizStorageChange();
+      } catch {
+          // Browser storage may be unavailable.
       }
-      catch
-      {
-          setSavedAttempt(null);
-      }
-      finally
-      {
-          setHasLoadedSavedAttempt(true);
-      }
-
-  }, []);
+  }, [quizStorageSnapshot]);
 
 
   /* =====================================================
@@ -312,10 +377,12 @@ export default function Quiz() {
               QUIZ_SAVE_KEY,
               JSON.stringify(snapshot)
           );
+          setQuizStorageError(null);
+          notifyQuizStorageChange();
       }
       catch
       {
-          setRequestError(
+          setQuizStorageError(
               "Progress tidak dapat disimpan. Periksa ruang penyimpanan browser."
           );
       }
@@ -401,13 +468,13 @@ export default function Quiz() {
           window.localStorage.removeItem(
               QUIZ_SAVE_KEY
           );
+          setQuizStorageError(null);
+          notifyQuizStorageChange();
       }
       catch
       {
           // Browser storage may be unavailable.
       }
-
-      setSavedAttempt(null);
 
       setResumePersistenceEnabled(false);
   }
@@ -509,6 +576,8 @@ export default function Quiz() {
               QUIZ_SAVE_KEY,
               JSON.stringify(snapshot)
           );
+          setQuizStorageError(null);
+          notifyQuizStorageChange();
       }
       catch
       {
@@ -521,8 +590,6 @@ export default function Quiz() {
 
 
       // Keep the saved session, then leave the active exam.
-
-      setSavedAttempt(snapshot);
 
       setResumePersistenceEnabled(false);
 
@@ -1011,7 +1078,7 @@ export default function Quiz() {
                   </span>
 
               </button>
-              {requestError && <p className="quiz-request-error" role="alert">{requestError}</p>}
+              {displayedRequestError && <p className="quiz-request-error" role="alert">{displayedRequestError}</p>}
             </form>
           </section>
         )}
@@ -1152,7 +1219,7 @@ export default function Quiz() {
               </span>
               </button>
             </div>
-            {requestError && <p className="quiz-request-error" role="alert">{requestError}</p>}
+            {displayedRequestError && <p className="quiz-request-error" role="alert">{displayedRequestError}</p>}
           </section>
         )}
 
@@ -1340,12 +1407,12 @@ export default function Quiz() {
                     </div>
 
 
-                    {requestError && (
+                    {displayedRequestError && (
                         <p
                             className="quiz-request-error"
                             role="alert"
                         >
-                            {requestError}
+                            {displayedRequestError}
                         </p>
                     )}
 
@@ -1400,7 +1467,7 @@ export default function Quiz() {
                   )}
                   <button className="quiz-button quiz-button-secondary" type="button" onClick={restartQuiz}><span aria-hidden="true">↻</span> Ulangi Ujian</button>
                 </div>
-                {requestError && <p className="quiz-request-error" role="alert">{requestError}</p>}
+                {displayedRequestError && <p className="quiz-request-error" role="alert">{displayedRequestError}</p>}
               </div>
             </div>
             <div className="quiz-review-summary">

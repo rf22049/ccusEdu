@@ -623,12 +623,22 @@ html[data-theme="dark"] .admin-card-button {
 
 .about-page {
   min-height: calc(100vh - 82px);
+  margin-top: -88px;
   padding-bottom: 72px;
   background: #fff;
 }
 
 .about-page .about-hero {
+  padding-top: 88px;
   background: linear-gradient(180deg, #0d5f8e 0%, #1682b0 58%, #fff 100%);
+}
+
+body:has(.about-page) .site-footer::before {
+  background: #fff;
+}
+
+html[data-theme="dark"] body:has(.about-page) .site-footer::before {
+  background: #fff;
 }
 
 .about-page .about-hero::before,
@@ -856,6 +866,18 @@ html[data-theme="dark"] .about-team-heading p {
 
   .site-header .institution-brand-logos {
     gap: 3px;
+  }
+
+  .site-header .uper-logo-frame {
+    width: 44px;
+  }
+
+  .site-header .dekade-logo-frame {
+    width: 62px;
+  }
+
+  .site-header .dikti-logo-frame {
+    width: 64px;
   }
 
   .site-header .nav-actions {

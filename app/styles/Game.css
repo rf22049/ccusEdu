@@ -10,7 +10,9 @@
 
     display: flex;
 
-    min-height: calc(100svh - 82px);
+    min-height: calc(100svh + 6px);
+    margin-top: -88px;
+    padding-top: 88px;
 
     overflow: hidden;
 
@@ -733,6 +735,16 @@
     background:
         radial-gradient(ellipse at 92% 10%, rgba(72, 184, 222, 0.13), transparent 34%),
         linear-gradient(180deg, #F2F9FC, #FFFFFF 68%);
+}
+
+body:has(.game-page) .site-footer::before
+{
+    background: #073B65;
+}
+
+html[data-theme="dark"] body:has(.game-page) .site-footer::before
+{
+    background: #073B65;
 }
 
 .game-embed-shell
