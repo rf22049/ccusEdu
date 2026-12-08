@@ -1650,3 +1650,1541 @@ html[data-theme="dark"] .quiz-certificate-number
         justify-content: center;
     }
 }
+
+/* =====================================================
+   QUIZ PAGE — MATCH BACKGROUND BEHIND NAVBAR
+===================================================== */
+
+body:has(.quiz-page)
+{
+    background:
+        radial-gradient(
+            ellipse at 2% 100%,
+            rgba(22, 133, 189, .12),
+            transparent 25%
+        ),
+        radial-gradient(
+            ellipse at 98% 90%,
+            rgba(184, 230, 74, .14),
+            transparent 25%
+        ),
+        linear-gradient(
+            135deg,
+            #f4fbfd,
+            #eaf6fa 52%,
+            #e2f2f7
+        );
+}
+
+html[data-theme="dark"] body:has(.quiz-page)
+{
+    background:
+        radial-gradient(
+            ellipse at 2% 100%,
+            rgba(22, 133, 189, .13),
+            transparent 25%
+        ),
+        radial-gradient(
+            ellipse at 98% 90%,
+            rgba(184, 230, 74, .08),
+            transparent 25%
+        ),
+        linear-gradient(
+            135deg,
+            #102d43,
+            #123c55 52%,
+            #174c61
+        );
+}
+
+/* =====================================================
+   QUIZ — REFINED BUTTON SYSTEM
+===================================================== */
+
+.quiz-page .quiz-button
+{
+    position: relative;
+
+    display: inline-flex;
+
+    min-height: 45px;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 8px 17px;
+
+    border-radius: 999px;
+
+    font-family: "Manrope", sans-serif;
+    font-size: 11px;
+    font-weight: 850;
+
+    letter-spacing: .1px;
+
+    cursor: pointer;
+
+    transition:
+        transform .2s ease,
+        box-shadow .2s ease,
+        background .2s ease,
+        border-color .2s ease;
+}
+
+.quiz-page .quiz-button:hover:not(:disabled)
+{
+    transform: translateY(-2px);
+}
+
+.quiz-page .quiz-button:active:not(:disabled)
+{
+    transform: translateY(0) scale(.98);
+}
+
+.quiz-page .quiz-button-arrow
+{
+    display: grid;
+
+    width: 27px;
+    height: 27px;
+
+    flex: 0 0 27px;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    color: #073B65;
+
+    background: rgba(255, 255, 255, .62);
+
+    font-size: 16px;
+
+    transition: transform .2s ease;
+}
+
+.quiz-page .quiz-button:hover:not(:disabled) .quiz-button-arrow
+{
+    transform: translateX(3px);
+}
+
+
+/* PRIMARY */
+
+.quiz-page .quiz-button-primary
+{
+    border: 1px solid #B8E64A;
+
+    color: #073B65;
+
+    background: linear-gradient(
+        135deg,
+        #B8E64A,
+        #C8EF64
+    );
+
+    box-shadow:
+        0 7px 16px rgba(7, 59, 101, .12);
+}
+
+.quiz-page .quiz-button-primary:hover:not(:disabled)
+{
+    border-color: #C8EF64;
+
+    background: #C8EF64;
+
+    box-shadow:
+        0 10px 22px rgba(7, 59, 101, .17);
+}
+
+
+/* SECONDARY */
+
+.quiz-page .quiz-button-secondary
+{
+    border: 1px solid #C9DFE9;
+
+    color: #075D87;
+
+    background: #ffffff;
+
+    box-shadow: 0 4px 11px rgba(7, 59, 101, .045);
+}
+
+.quiz-page .quiz-button-secondary:hover:not(:disabled)
+{
+    border-color: #1685BD;
+
+    color: #073B65;
+
+    background: #EDF7FB;
+}
+
+
+/* START BUTTON */
+
+.quiz-page .quiz-start-button
+{
+    width: min(100%, 340px);
+
+    min-height: 55px;
+
+    justify-content: center;
+
+    gap: 13px;
+
+    margin: 23px auto 0;
+
+    font-size: 13px;
+}
+
+
+/* QUESTION NAVIGATION */
+
+.quiz-question-actions
+{
+    align-items: center;
+
+    margin-top: 24px;
+}
+
+.quiz-question-actions .quiz-button
+{
+    min-width: 135px;
+    min-height: 45px;
+}
+
+
+/* DISABLED */
+
+.quiz-page .quiz-button:disabled
+{
+    transform: none;
+
+    box-shadow: none;
+}
+
+/* =====================================================
+   QUIZ — PAUSE CONTROL
+===================================================== */
+
+.quiz-progress-actions
+{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.quiz-question-counter
+{
+    color: #617f90;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.quiz-pause-button
+{
+    display: inline-flex;
+    min-height: 37px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 6px 12px;
+
+    border: 1px solid #c9dfe9;
+    border-radius: 999px;
+
+    color: #075d87;
+    background: #f6fbfd;
+
+    font-family: "Manrope", sans-serif;
+    font-size: 10px;
+    font-weight: 850;
+
+    cursor: pointer;
+
+    transition:
+        transform .2s ease,
+        background .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.quiz-pause-button svg
+{
+    width: 16px;
+    height: 16px;
+}
+
+.quiz-pause-button:hover:not(:disabled)
+{
+    transform: translateY(-2px);
+
+    border-color: #1685bd;
+
+    background: #eaf6fb;
+
+    box-shadow: 0 5px 13px rgba(7, 59, 101, .09);
+}
+
+.quiz-pause-button:disabled
+{
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+
+/* =====================================================
+   QUIZ — PAUSE OVERLAY
+===================================================== */
+
+.quiz-pause-overlay
+{
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+
+    display: grid;
+
+    place-items: center;
+
+    padding: 20px;
+
+    background: rgba(4, 27, 44, .58);
+
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+
+    animation: quizPauseOverlayIn .2s ease;
+}
+
+.quiz-pause-dialog
+{
+    position: relative;
+
+    width: min(100%, 455px);
+
+    border: 1px solid rgba(255, 255, 255, .95);
+    border-radius: 25px;
+
+    padding: clamp(22px, 4vw, 30px);
+
+    color: #123b5a;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 25px 75px rgba(2, 34, 57, .25);
+
+    animation: quizPauseDialogIn .28s cubic-bezier(.2, .8, .2, 1);
+}
+
+
+/* HEADER */
+
+.quiz-pause-heading
+{
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 18px;
+}
+
+.quiz-pause-icon
+{
+    display: grid;
+
+    width: 48px;
+    height: 48px;
+
+    place-items: center;
+
+    border-radius: 15px;
+
+    color: #0876a8;
+
+    background: #eaf6fb;
+}
+
+.quiz-pause-icon svg
+{
+    width: 23px;
+    height: 23px;
+}
+
+.quiz-pause-close
+{
+    display: grid;
+
+    width: 35px;
+    height: 35px;
+
+    place-items: center;
+
+    border: 1px solid #e1edf2;
+    border-radius: 50%;
+
+    color: #638093;
+
+    background: #f7fbfd;
+
+    font-size: 21px;
+
+    cursor: pointer;
+
+    transition:
+        color .2s ease,
+        background .2s ease,
+        transform .2s ease;
+}
+
+.quiz-pause-close:hover
+{
+    transform: rotate(90deg);
+
+    color: #ffffff;
+
+    background: #1685bd;
+}
+
+
+/* TITLE */
+
+.quiz-pause-eyebrow
+{
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: #1685bd;
+
+    font-size: 9px;
+    font-weight: 950;
+
+    letter-spacing: 1.15px;
+}
+
+.quiz-pause-dialog h2
+{
+    margin: 0 0 9px;
+
+    color: #073b65;
+
+    font-family: "Manrope", sans-serif;
+    font-size: clamp(23px, 4vw, 29px);
+    font-weight: 900;
+
+    letter-spacing: -.8px;
+}
+
+.quiz-pause-dialog > p
+{
+    margin: 0;
+
+    color: #708897;
+
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+
+/* ACTIONS */
+
+.quiz-pause-actions
+{
+    display: grid;
+
+    gap: 10px;
+
+    margin-top: 23px;
+}
+
+.quiz-pause-actions .quiz-button
+{
+    width: 100%;
+
+    min-height: 48px;
+
+    justify-content: center;
+}
+
+.quiz-pause-resume
+{
+    justify-content: space-between !important;
+
+    padding-inline: 15px !important;
+}
+
+.quiz-pause-save
+{
+    justify-content: center;
+
+    gap: 10px;
+}
+
+.quiz-pause-save svg
+{
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+}
+
+
+/* EXIT WITHOUT SAVE */
+
+.quiz-pause-exit
+{
+    display: flex;
+
+    width: 100%;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    min-height: 43px;
+
+    border: 1px solid transparent;
+    border-radius: 12px;
+
+    color: #ad514b;
+
+    background: #fff5f3;
+
+    font-family: "Manrope", sans-serif;
+    font-size: 11px;
+    font-weight: 850;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        transform .2s ease;
+}
+
+.quiz-pause-exit span
+{
+    transition: transform .2s ease;
+}
+
+.quiz-pause-exit:hover
+{
+    transform: translateY(-1px);
+
+    border-color: #edcbc5;
+
+    background: #ffebe7;
+}
+
+.quiz-pause-exit:hover span
+{
+    transform: translateX(4px);
+}
+
+
+/* INFORMATION NOTE */
+
+.quiz-pause-note
+{
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 9px;
+
+    margin-top: 18px;
+    padding: 12px;
+
+    border: 1px solid #e0edf3;
+    border-radius: 12px;
+
+    background: #f5fafc;
+}
+
+.quiz-pause-note svg
+{
+    width: 17px;
+    height: 17px;
+
+    flex: 0 0 17px;
+
+    color: #1685bd;
+}
+
+.quiz-pause-note p
+{
+    margin: 0;
+
+    color: #708897;
+
+    font-size: 9px;
+    line-height: 1.75;
+}
+
+.quiz-pause-note strong
+{
+    color: #176b91;
+}
+
+
+/* =====================================================
+   QUIZ — RESUME SAVED PROGRESS
+===================================================== */
+
+.quiz-resume-panel
+{
+    display: grid;
+
+    grid-template-columns: auto minmax(0, 1fr) auto;
+
+    align-items: center;
+
+    gap: 17px;
+
+    margin-bottom: 17px;
+
+    padding: 21px;
+}
+
+.quiz-resume-icon
+{
+    display: grid;
+
+    width: 48px;
+    height: 48px;
+
+    flex: 0 0 48px;
+
+    place-items: center;
+
+    border-radius: 15px;
+
+    color: #1685bd;
+
+    background: #eaf6fb;
+}
+
+.quiz-resume-icon svg
+{
+    width: 24px;
+    height: 24px;
+}
+
+.quiz-resume-copy
+{
+    min-width: 0;
+}
+
+.quiz-resume-copy > span
+{
+    color: #1685bd;
+
+    font-size: 8px;
+    font-weight: 950;
+
+    letter-spacing: 1px;
+}
+
+.quiz-resume-copy h2
+{
+    margin: 5px 0;
+
+    color: #073b65;
+
+    font-family: "Manrope", sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.quiz-resume-copy p
+{
+    margin: 0;
+
+    color: #708897;
+
+    font-size: 10px;
+}
+
+.quiz-resume-copy small
+{
+    display: block;
+
+    margin-top: 6px;
+
+    color: #8a9ba5;
+
+    font-size: 9px;
+    line-height: 1.55;
+}
+
+.quiz-resume-actions
+{
+    display: grid;
+
+    gap: 7px;
+}
+
+.quiz-resume-actions .quiz-button
+{
+    min-height: 39px;
+    padding-inline: 12px;
+    font-size: 10px;
+}
+
+.quiz-resume-delete
+{
+    border: 0;
+    padding: 5px;
+
+    color: #b25c54;
+
+    background: transparent;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    cursor: pointer;
+}
+
+.quiz-resume-delete:hover
+{
+    color: #8e3029;
+    text-decoration: underline;
+}
+
+
+/* =====================================================
+   QUIZ — PAUSE ANIMATION
+===================================================== */
+
+@keyframes quizPauseOverlayIn
+{
+    from
+    {
+        opacity: 0;
+    }
+
+    to
+    {
+        opacity: 1;
+    }
+}
+
+@keyframes quizPauseDialogIn
+{
+    from
+    {
+        opacity: 0;
+        transform: translateY(13px) scale(.97);
+    }
+
+    to
+    {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* =====================================================
+   QUIZ — DARK MODE
+===================================================== */
+
+html[data-theme="dark"] .quiz-pause-dialog
+{
+    border-color: #42657b;
+
+    color: #eaf6fb;
+
+    background: #173b53;
+}
+
+html[data-theme="dark"] .quiz-pause-dialog h2,
+html[data-theme="dark"] .quiz-resume-copy h2
+{
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .quiz-pause-dialog > p,
+html[data-theme="dark"] .quiz-resume-copy p
+{
+    color: #b9d3df;
+}
+
+html[data-theme="dark"] .quiz-pause-icon,
+html[data-theme="dark"] .quiz-resume-icon
+{
+    color: #8ad5ef;
+    background: #234f69;
+}
+
+html[data-theme="dark"] .quiz-pause-close
+{
+    border-color: #42657b;
+    color: #d8eaf2;
+    background: #23485f;
+}
+
+html[data-theme="dark"] .quiz-pause-note
+{
+    border-color: #3b6075;
+    background: #20475e;
+}
+
+html[data-theme="dark"] .quiz-pause-note p
+{
+    color: #bfd7e2;
+}
+
+html[data-theme="dark"] .quiz-pause-exit
+{
+    border-color: #714d50;
+    color: #ffb5a9;
+    background: #4a343d;
+}
+
+html[data-theme="dark"] .quiz-resume-copy small
+{
+    color: #a9c4d2;
+}
+
+
+/* =====================================================
+   QUIZ — RESPONSIVE
+===================================================== */
+
+@media (max-width: 700px)
+{
+    .quiz-progress-actions
+    {
+        gap: 8px;
+    }
+
+    .quiz-pause-button
+    {
+        min-height: 34px;
+        padding: 5px 10px;
+        font-size: 9px;
+    }
+
+    .quiz-resume-panel
+    {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .quiz-resume-actions
+    {
+        grid-column: 1 / -1;
+
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+    }
+}
+
+@media (max-width: 450px)
+{
+    .quiz-progress-heading
+    {
+        flex-wrap: wrap;
+    }
+
+    .quiz-progress-actions
+    {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .quiz-pause-dialog
+    {
+        padding: 21px;
+        border-radius: 20px;
+    }
+
+    .quiz-resume-actions
+    {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    .quiz-pause-overlay,
+    .quiz-pause-dialog
+    {
+        animation: none;
+    }
+}
+
+
+/* =====================================================
+   QUIZ — FINAL BUTTON REFINEMENT
+===================================================== */
+
+.quiz-page .quiz-button
+{
+    min-height: 43px;
+
+    gap: 10px;
+
+    padding: 7px 15px;
+
+    border-radius: 13px;
+
+    font-size: 11px;
+    font-weight: 850;
+}
+
+
+/* PRIMARY */
+
+.quiz-page .quiz-button-primary
+{
+    border: 1px solid #B8E64A;
+
+    color: #073B65;
+
+    background: linear-gradient(
+        135deg,
+        #B8E64A,
+        #C8EF64
+    );
+
+    box-shadow: 0 5px 13px rgba(7, 59, 101, .09);
+}
+
+.quiz-page .quiz-button-primary:hover:not(:disabled)
+{
+    background: #C8EF64;
+
+    box-shadow: 0 8px 17px rgba(7, 59, 101, .14);
+}
+
+
+/* SECONDARY */
+
+.quiz-page .quiz-button-secondary
+{
+    border: 1px solid #D5E5EC;
+
+    color: #17698E;
+
+    background: #FFFFFF;
+
+    box-shadow: 0 3px 9px rgba(7, 59, 101, .04);
+}
+
+.quiz-page .quiz-button-secondary:hover:not(:disabled)
+{
+    border-color: #1685BD;
+
+    background: #F0F8FC;
+}
+
+
+/* ARROW CIRCLE */
+
+.quiz-page .quiz-button-arrow
+{
+    display: grid;
+
+    width: 29px;
+    height: 29px;
+
+    flex: 0 0 29px;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    color: #073B65;
+
+    background: rgba(255, 255, 255, .75);
+
+    transition:
+        transform .2s ease,
+        background .2s ease;
+}
+
+.quiz-page .quiz-button-arrow svg
+{
+    display: block;
+
+    width: 15px;
+    height: 15px;
+}
+
+.quiz-page .quiz-button-arrow-left
+{
+    transform: rotate(180deg);
+}
+
+.quiz-page .quiz-button:hover:not(:disabled) .quiz-button-arrow:not(.quiz-button-arrow-left)
+{
+    transform: translateX(2px);
+}
+
+.quiz-page .quiz-button:hover:not(:disabled) .quiz-button-arrow-left
+{
+    transform: rotate(180deg) translateX(2px);
+}
+
+
+/* START */
+
+.quiz-page .quiz-start-button
+{
+    width: min(100%, 300px);
+
+    min-height: 50px;
+
+    gap: 13px;
+
+    border-radius: 999px;
+
+    font-size: 13px;
+}
+
+
+/* QUESTION NAVIGATION */
+
+.quiz-question-actions .quiz-button
+{
+    min-width: 140px;
+    min-height: 44px;
+}
+
+.quiz-navigation-back
+{
+    justify-content: flex-start !important;
+}
+
+
+/* =====================================================
+   RESUME CARD BUTTONS
+===================================================== */
+
+.quiz-resume-actions
+{
+    display: grid;
+
+    min-width: 175px;
+
+    gap: 8px;
+}
+
+.quiz-resume-actions .quiz-button
+{
+    width: 100%;
+
+    min-height: 41px;
+
+    justify-content: center;
+
+    border-radius: 12px;
+
+    font-size: 10px;
+}
+
+.quiz-resume-continue
+{
+    white-space: nowrap;
+}
+
+
+/* DELETE BUTTON */
+
+.quiz-page .quiz-button-danger
+{
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    min-height: 41px;
+
+    border: 1px solid #F0D7D3;
+    border-radius: 12px;
+
+    color: #AC514B;
+
+    background: #FFF7F5;
+
+    font-family: "Manrope", sans-serif;
+
+    font-size: 10px;
+    font-weight: 850;
+
+    cursor: pointer;
+
+    transition:
+        transform .2s ease,
+        background .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.quiz-page .quiz-button-danger svg
+{
+    width: 17px;
+    height: 17px;
+
+    flex: 0 0 17px;
+}
+
+.quiz-page .quiz-button-danger:hover
+{
+    transform: translateY(-1px);
+
+    border-color: #E8BDB6;
+
+    background: #FFEDEA;
+
+    box-shadow: 0 4px 12px rgba(172, 81, 75, .09);
+}
+
+.quiz-page .quiz-button-danger:active
+{
+    transform: scale(.98);
+}
+
+
+/* =====================================================
+   PAUSE MODAL — COMPACT DESIGN
+===================================================== */
+
+.quiz-pause-overlay
+{
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 2000;
+
+    display: grid;
+
+    place-items: center;
+
+    padding: 16px;
+
+    background: rgba(4, 27, 44, .53);
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.quiz-pause-dialog
+{
+    position: relative;
+
+    width: min(100%, 395px);
+
+    padding: 21px 22px 19px;
+
+    border: 1px solid #E0EDF3;
+
+    border-radius: 21px;
+
+    color: #123B5A;
+
+    background: #FFFFFF;
+
+    box-shadow: 0 20px 55px rgba(2, 34, 57, .22);
+
+    animation: quizPauseDialogIn .23s ease-out;
+}
+
+
+/* TITLE ROW */
+
+.quiz-pause-heading
+{
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-bottom: 19px;
+}
+
+.quiz-pause-title-group
+{
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    min-width: 0;
+}
+
+.quiz-pause-icon
+{
+    display: grid;
+
+    width: 30px;
+    height: 30px;
+
+    flex: 0 0 30px;
+
+    place-items: center;
+
+    border: 1px solid #D8ECF5;
+
+    border-radius: 9px;
+
+    color: #1685BD;
+
+    background: #EFF8FC;
+}
+
+.quiz-pause-icon svg
+{
+    display: block;
+
+    width: 15px;
+    height: 15px;
+}
+
+.quiz-pause-dialog h2
+{
+    margin: 0;
+
+    color: #073B65;
+
+    font-family: "Manrope", sans-serif;
+
+    font-size: 21px;
+    font-weight: 900;
+
+    line-height: 1.2;
+
+    letter-spacing: -.5px;
+}
+
+.quiz-pause-close
+{
+    display: grid;
+
+    width: 31px;
+    height: 31px;
+
+    flex: 0 0 31px;
+
+    place-items: center;
+
+    border: 1px solid #DFEAF0;
+
+    border-radius: 50%;
+
+    color: #708A99;
+
+    background: #F7FBFD;
+
+    font-size: 20px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        color .2s ease,
+        background .2s ease,
+        transform .2s ease;
+}
+
+.quiz-pause-close:hover
+{
+    transform: rotate(90deg);
+
+    color: #FFFFFF;
+
+    background: #1685BD;
+}
+
+
+/* PAUSE ACTIONS */
+
+.quiz-pause-actions
+{
+    display: grid;
+
+    gap: 9px;
+
+    margin: 0;
+}
+
+.quiz-pause-actions > button
+{
+    width: 100%;
+
+    min-height: 44px;
+
+    justify-content: center;
+
+    border-radius: 12px;
+}
+
+.quiz-pause-resume
+{
+    padding-inline: 16px;
+}
+
+.quiz-pause-save
+{
+    gap: 10px;
+}
+
+.quiz-pause-save svg
+{
+    width: 18px;
+    height: 18px;
+
+    flex: 0 0 18px;
+}
+
+
+/* EXIT BUTTON */
+
+.quiz-pause-exit
+{
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    padding: 9px 15px;
+
+    border: 1px solid #F0D7D3;
+
+    border-radius: 12px;
+
+    color: #AC514B;
+
+    background: #FFF7F5;
+
+    font-family: "Manrope", sans-serif;
+
+    font-size: 10px;
+    font-weight: 850;
+
+    cursor: pointer;
+
+    transition:
+        transform .2s ease,
+        background .2s ease,
+        border-color .2s ease;
+}
+
+.quiz-pause-exit svg
+{
+    width: 17px;
+    height: 17px;
+
+    flex: 0 0 17px;
+}
+
+.quiz-pause-exit:hover
+{
+    transform: translateY(-1px);
+
+    border-color: #E8BDB6;
+
+    background: #FFEDEA;
+}
+
+
+/* INFORMATION NOTE */
+
+.quiz-pause-note
+{
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 8px;
+
+    margin-top: 13px;
+
+    padding: 10px 11px;
+
+    border: 1px solid #E1EDF2;
+
+    border-radius: 11px;
+
+    background: #F5FAFC;
+}
+
+.quiz-pause-note svg
+{
+    width: 15px;
+    height: 15px;
+
+    flex: 0 0 15px;
+
+    margin-top: 1px;
+
+    color: #1685BD;
+}
+
+.quiz-pause-note p
+{
+    margin: 0;
+
+    color: #718B99;
+
+    font-size: 9px;
+
+    line-height: 1.65;
+}
+
+.quiz-pause-note strong
+{
+    color: #176B91;
+}
+
+
+/* ERROR */
+
+.quiz-pause-dialog .quiz-request-error
+{
+    margin: 10px 0 0;
+
+    font-size: 10px;
+
+    line-height: 1.6;
+}
+
+
+/* =====================================================
+   PAUSE MODAL — DARK MODE
+===================================================== */
+
+html[data-theme="dark"] .quiz-pause-dialog
+{
+    border-color: #42657B;
+
+    color: #EAF6FB;
+
+    background: #173B53;
+}
+
+html[data-theme="dark"] .quiz-pause-dialog h2
+{
+    color: #FFFFFF;
+}
+
+html[data-theme="dark"] .quiz-pause-icon
+{
+    border-color: #42657B;
+
+    color: #8AD5EF;
+
+    background: #234F69;
+}
+
+html[data-theme="dark"] .quiz-pause-close
+{
+    border-color: #42657B;
+
+    color: #D8EAF2;
+
+    background: #23485F;
+}
+
+html[data-theme="dark"] .quiz-pause-note
+{
+    border-color: #3B6075;
+
+    background: #20475E;
+}
+
+html[data-theme="dark"] .quiz-pause-note p
+{
+    color: #BFD7E2;
+}
+
+html[data-theme="dark"] .quiz-pause-save
+{
+    border-color: #42657B;
+
+    color: #D8EDF5;
+
+    background: #23485F;
+}
+
+html[data-theme="dark"] .quiz-page .quiz-button-danger,
+html[data-theme="dark"] .quiz-pause-exit
+{
+    border-color: #714D50;
+
+    color: #FFB5A9;
+
+    background: #4A343D;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 600px)
+{
+    .quiz-pause-dialog
+    {
+        width: min(100%, 370px);
+
+        padding: 18px;
+    }
+
+    .quiz-pause-dialog h2
+    {
+        font-size: 19px;
+    }
+
+    .quiz-pause-heading
+    {
+        margin-bottom: 15px;
+    }
+
+    .quiz-pause-actions > button
+    {
+        min-height: 42px;
+    }
+}
+
+@media (max-width: 450px)
+{
+    .quiz-resume-panel
+    {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .quiz-resume-actions
+    {
+        grid-column: 1 / -1;
+
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    .quiz-pause-dialog
+    {
+        animation: none;
+    }
+}

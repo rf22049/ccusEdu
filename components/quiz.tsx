@@ -1,7 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import {
+    useEffect,
+    useMemo,
+    useState,
+} from "react";
 import SiteSelect from "@/components/site-select";
 import { recordQuizResult } from "@/lib/analytics";
 import type { QuizQuestion } from "@/lib/site-content";
@@ -18,6 +22,185 @@ type QuizDisplayQuestion = Omit<QuizQuestion, "correctIndex" | "explanation"> & 
   explanation?: string;
 };
 
+/* =====================================================
+   QUIZ — SAVED ATTEMPT
+===================================================== */
+
+const QUIZ_SAVE_KEY = "ccus-edu-saved-quiz-v1";
+
+type SavedQuizAttempt = {
+    version: 1;
+
+    mode: QuizMode;
+
+    category: string;
+
+    count: number;
+
+    questions: QuizDisplayQuestion[];
+
+    answers: (number | null)[];
+
+    current: number;
+
+    certificateName: string;
+
+    attemptToken: string | null;
+
+    startedAt: number;
+
+    savedAt: number;
+};
+
+
+/* =====================================================
+   VALIDATE SAVED DATA
+===================================================== */
+
+function isQuizDisplayQuestion(
+    value: unknown
+): value is QuizDisplayQuestion
+{
+    if (
+        typeof value !== "object"
+        || value === null
+        || Array.isArray(value)
+    )
+    {
+        return false;
+    }
+
+    const question = value as Record<string, unknown>;
+
+    if (
+        typeof question.category !== "string"
+        || typeof question.question !== "string"
+        || !Array.isArray(question.options)
+        || question.options.length < 2
+        || !question.options.every(
+            (option) => typeof option === "string"
+        )
+    )
+    {
+        return false;
+    }
+
+    return (
+        typeof question.correctIndex === "undefined"
+        || (
+            typeof question.correctIndex === "number"
+            && Number.isInteger(question.correctIndex)
+            && question.correctIndex >= 0
+            && question.correctIndex < question.options.length
+        )
+    )
+    && (
+        typeof question.explanation === "undefined"
+        || typeof question.explanation === "string"
+    );
+}
+
+
+function isSavedQuizAttempt(
+    value: unknown
+): value is SavedQuizAttempt
+{
+    if (
+        typeof value !== "object"
+        || value === null
+        || Array.isArray(value)
+    )
+    {
+        return false;
+    }
+
+    const item = value as Record<string, unknown>;
+
+    if (
+        item.version !== 1
+        || !["practice", "evaluation"].includes(String(item.mode))
+        || typeof item.category !== "string"
+        || typeof item.count !== "number"
+        || !Number.isInteger(item.count)
+        || ![5, 10].includes(item.count)
+        || typeof item.certificateName !== "string"
+        || typeof item.startedAt !== "number"
+        || !Number.isFinite(item.startedAt)
+        || typeof item.savedAt !== "number"
+        || !Number.isFinite(item.savedAt)
+    )
+    {
+        return false;
+    }
+
+    if (
+        !Array.isArray(item.questions)
+        || !item.questions.every(isQuizDisplayQuestion)
+        || item.questions.length < 1
+        || item.questions.length > 10
+    )
+    {
+        return false;
+    }
+
+    if (
+        !Array.isArray(item.answers)
+        || item.answers.length !== item.questions.length
+    )
+    {
+        return false;
+    }
+
+    const questions = item.questions as QuizDisplayQuestion[];
+
+    if (
+        !item.answers.every(
+            (answer, index) =>
+                answer === null
+                || (
+                    typeof answer === "number"
+                    && Number.isInteger(answer)
+                    && answer >= 0
+                    && answer < questions[index].options.length
+                )
+        )
+    )
+    {
+        return false;
+    }
+
+    if (
+        typeof item.current !== "number"
+        || !Number.isInteger(item.current)
+        || item.current < 0
+        || item.current >= questions.length
+    )
+    {
+        return false;
+    }
+
+    if (
+        item.mode === "evaluation"
+        && (
+            typeof item.attemptToken !== "string"
+            || !/^[A-Za-z0-9_-]{43}$/.test(item.attemptToken)
+        )
+    )
+    {
+        return false;
+    }
+
+    if (
+        item.mode === "practice"
+        && item.attemptToken !== null
+    )
+    {
+        return false;
+    }
+
+    return true;
+}
+
 export default function Quiz() {
   const [category, setCategory] = useState("all");
   const [count, setCount] = useState(5);
@@ -33,6 +216,159 @@ export default function Quiz() {
   const [isStarting, setIsStarting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [requestError, setRequestError] = useState("");
+
+  /* =====================================================
+    PAUSE & SAVED PROGRESS STATE
+  ===================================================== */
+
+  const [isPauseOpen, setIsPauseOpen] =
+      useState(false);
+
+  const [savedAttempt, setSavedAttempt] =
+      useState<SavedQuizAttempt | null>(null);
+
+  const [hasLoadedSavedAttempt, setHasLoadedSavedAttempt] =
+      useState(false);
+
+  const [resumePersistenceEnabled, setResumePersistenceEnabled] =
+      useState(false);
+
+  const [startedAt, setStartedAt] =
+      useState<number | null>(null);
+  
+  /* =====================================================
+    LOAD SAVED PROGRESS
+  ===================================================== */
+
+  useEffect(() =>
+  {
+      try
+      {
+          const raw = window.localStorage.getItem(
+              QUIZ_SAVE_KEY
+          );
+
+          if (raw)
+          {
+              const parsed: unknown = JSON.parse(raw);
+
+              if (isSavedQuizAttempt(parsed))
+              {
+                  setSavedAttempt(parsed);
+              }
+              else
+              {
+                  window.localStorage.removeItem(
+                      QUIZ_SAVE_KEY
+                  );
+              }
+          }
+      }
+      catch
+      {
+          setSavedAttempt(null);
+      }
+      finally
+      {
+          setHasLoadedSavedAttempt(true);
+      }
+
+  }, []);
+
+
+  /* =====================================================
+    AUTO UPDATE AFTER RESUMING
+  ===================================================== */
+
+  useEffect(() =>
+  {
+      if (
+          !hasLoadedSavedAttempt
+          || !resumePersistenceEnabled
+          || questions.length === 0
+          || finished
+      )
+      {
+          return;
+      }
+
+      const snapshot: SavedQuizAttempt = {
+          version: 1,
+          mode,
+          category,
+          count,
+          questions,
+          answers,
+          current,
+          certificateName,
+          attemptToken,
+          startedAt: startedAt ?? Date.now(),
+          savedAt: Date.now(),
+      };
+
+      try
+      {
+          window.localStorage.setItem(
+              QUIZ_SAVE_KEY,
+              JSON.stringify(snapshot)
+          );
+      }
+      catch
+      {
+          setRequestError(
+              "Progress tidak dapat disimpan. Periksa ruang penyimpanan browser."
+          );
+      }
+
+  }, [
+      hasLoadedSavedAttempt,
+      resumePersistenceEnabled,
+      questions,
+      answers,
+      current,
+      mode,
+      category,
+      count,
+      certificateName,
+      attemptToken,
+      startedAt,
+      finished,
+  ]);
+
+
+  /* =====================================================
+    ESCAPE TO CLOSE PAUSE DIALOG
+  ===================================================== */
+
+  useEffect(() =>
+  {
+      if (!isPauseOpen)
+      {
+          return;
+      }
+
+      function handleEscape(event: KeyboardEvent)
+      {
+          if (event.key === "Escape")
+          {
+              setIsPauseOpen(false);
+          }
+      }
+
+      window.addEventListener(
+          "keydown",
+          handleEscape
+      );
+
+      return () =>
+      {
+          window.removeEventListener(
+              "keydown",
+              handleEscape
+          );
+      };
+
+  }, [isPauseOpen]);
   const {
     questions: questionBank,
     questionCategories,
@@ -53,6 +389,175 @@ export default function Quiz() {
     ?? (questions.length ? Math.round((correctCount / questions.length) * 100) : 0);
   const selectedQuestion = questions[current];
   const selectedAnswer = answers[current];
+
+  /* =====================================================
+    CLEAR SAVED ATTEMPT
+  ===================================================== */
+
+  function clearSavedAttempt()
+  {
+      try
+      {
+          window.localStorage.removeItem(
+              QUIZ_SAVE_KEY
+          );
+      }
+      catch
+      {
+          // Browser storage may be unavailable.
+      }
+
+      setSavedAttempt(null);
+
+      setResumePersistenceEnabled(false);
+  }
+
+
+  /* =====================================================
+    RESUME SAVED ATTEMPT
+  ===================================================== */
+
+  function resumeSavedAttempt()
+  {
+      if (!savedAttempt)
+      {
+          return;
+      }
+
+      setCategory(savedAttempt.category);
+
+      setCount(savedAttempt.count);
+
+      setMode(savedAttempt.mode);
+
+      setQuestions(savedAttempt.questions);
+
+      setAnswers(savedAttempt.answers);
+
+      setCurrent(savedAttempt.current);
+
+      setCertificateName(savedAttempt.certificateName);
+
+      setAttemptToken(savedAttempt.attemptToken);
+
+      setStartedAt(savedAttempt.startedAt);
+
+      setEvaluationResult(null);
+
+      setFinished(false);
+
+      setShowReview(false);
+
+      setIsPauseOpen(false);
+
+      setRequestError("");
+
+      setResumePersistenceEnabled(true);
+  }
+
+
+  /* =====================================================
+    SAVE & EXIT
+  ===================================================== */
+
+  function saveAndExitQuiz()
+  {
+      if (questions.length === 0)
+      {
+          return;
+      }
+
+      if (
+          mode === "evaluation"
+          && !attemptToken
+      )
+      {
+          setRequestError(
+              "Sesi evaluasi tidak ditemukan. Progress tidak dapat disimpan."
+          );
+
+          return;
+      }
+
+      const snapshot: SavedQuizAttempt = {
+          version: 1,
+
+          mode,
+
+          category,
+
+          count,
+
+          questions,
+
+          answers,
+
+          current,
+
+          certificateName,
+
+          attemptToken,
+
+          startedAt: startedAt ?? Date.now(),
+
+          savedAt: Date.now(),
+      };
+
+      try
+      {
+          window.localStorage.setItem(
+              QUIZ_SAVE_KEY,
+              JSON.stringify(snapshot)
+          );
+      }
+      catch
+      {
+          setRequestError(
+              "Progress gagal disimpan. Browser tidak menyediakan ruang penyimpanan yang cukup."
+          );
+
+          return;
+      }
+
+
+      // Keep the saved session, then leave the active exam.
+
+      setSavedAttempt(snapshot);
+
+      setResumePersistenceEnabled(false);
+
+      setQuestions([]);
+
+      setAnswers([]);
+
+      setCurrent(0);
+
+      setFinished(false);
+
+      setShowReview(false);
+
+      setAttemptToken(null);
+
+      setStartedAt(null);
+
+      setEvaluationResult(null);
+
+      setIsPauseOpen(false);
+
+      setRequestError("");
+  }
+
+
+  /* =====================================================
+    EXIT WITHOUT SAVING
+  ===================================================== */
+
+  function exitQuizWithoutSaving()
+  {
+      restartQuiz();
+
+      setIsPauseOpen(false);
+  }
 
   async function startQuiz(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -89,12 +594,17 @@ export default function Quiz() {
           return;
         }
 
+        clearSavedAttempt();
         setAttemptToken(payload.attemptToken);
         setQuestions(payload.questions);
-        setAnswers(Array(payload.questions.length).fill(null));
+        setAnswers(
+            Array(payload.questions.length).fill(null)
+        );
         setCurrent(0);
         setFinished(false);
         setShowReview(false);
+        setStartedAt(Date.now());
+        setIsPauseOpen(false);
       } catch (error) {
         setRequestError(
           error instanceof Error
@@ -120,15 +630,24 @@ export default function Quiz() {
         correctIndex: options.findIndex(({ index }) => index === question.correctIndex),
       };
     });
+    clearSavedAttempt();
     setAttemptToken(null);
     setQuestions(newQuestions);
-    setAnswers(Array(newQuestions.length).fill(null));
+    setAnswers(
+        Array(newQuestions.length).fill(null)
+    );
     setCurrent(0);
     setFinished(false);
     setShowReview(false);
+    setStartedAt(Date.now());
+    setIsPauseOpen(false);
   }
 
   function restartQuiz() {
+    clearSavedAttempt();
+    setIsPauseOpen(false);
+    setResumePersistenceEnabled(false);
+    setStartedAt(null);
     setCategory("all");
     setCount(5);
     setMode("practice");
@@ -191,6 +710,8 @@ export default function Quiz() {
           explanation: payload.explanations[index],
         })));
         setEvaluationResult(payload);
+        clearSavedAttempt();
+        setStartedAt(null);
         recordQuizResult({
           mode: "evaluation",
           score: payload.score,
@@ -200,6 +721,8 @@ export default function Quiz() {
             correct: answers[index] === payload.correctAnswers[index],
           })),
         });
+        clearSavedAttempt();
+        setStartedAt(null);
         setFinished(true);
       } catch (error) {
         setRequestError(
@@ -228,40 +751,170 @@ export default function Quiz() {
   return (
     <main className="quiz-page" data-quiz-app>
       <div className="container quiz-shell">
-        <header className="quiz-heading">
-          <div className="quiz-heading-copy">
-            <span className="quiz-kicker">BELAJAR SAMBIL BERMAIN</span>
-            <h1>Uji Pemahaman</h1>
-            <h2>Seberapa Paham Kamu tentang CCS?</h2>
-            <p>Kerjakan soal pilihan ganda dan lihat sejauh mana pemahamanmu.</p>
-          </div>
-          
-          <div className="quiz-mascot-stage">
-              <div className="quiz-mascot-halo" />
+        {questions.length === 0 && (
+          <header className="quiz-heading">
 
-              <span className="quiz-mascot-label">
-                  READY TO PLAY
-              </span>
+              <div className="quiz-heading-copy">
 
-              <Image
-                  className="quiz-mascot"
-                  src="/assets/coco_game_education/Coco_Fight.png"
-                  alt="Coco siap menemani Uji Pemahaman"
-                  width={1254}
-                  height={1254}
-                  priority
-              />
+                  <span className="quiz-kicker">
+                      BELAJAR SAMBIL BERMAIN
+                  </span>
 
-              <div className="quiz-mascot-caption">
-                  <span className="quiz-mascot-caption-icon">✦</span>
+                  <h1>
+                      Uji Pemahaman
+                  </h1>
 
-                  <div>
-                      <strong>Coco Challenge</strong>
-                      <span>Test your knowledge!</span>
-                  </div>
+                  <h2>
+                      Seberapa Paham Kamu tentang CCS?
+                  </h2>
+
+                  <p>
+                      Kerjakan soal pilihan ganda dan lihat sejauh mana pemahamanmu.
+                  </p>
+
               </div>
-          </div>
-        </header>
+
+
+              <div className="quiz-mascot-stage">
+
+                  <div className="quiz-mascot-halo" />
+
+                  <span className="quiz-mascot-label">
+                      READY TO PLAY
+                  </span>
+
+                  <Image
+                      className="quiz-mascot"
+                      src="/assets/coco_game_education/Coco_Fight.png"
+                      alt="Coco siap menemani Uji Pemahaman"
+                      width={1254}
+                      height={1254}
+                      priority
+                  />
+
+                  <div className="quiz-mascot-caption">
+
+                      <span className="quiz-mascot-caption-icon">
+                          ✦
+                      </span>
+
+                      <div>
+                          <strong>Coco Challenge</strong>
+                          <span>Test your knowledge!</span>
+                      </div>
+
+                  </div>
+
+              </div>
+
+          </header>
+      )}
+
+        {/* =====================================================
+            SAVED QUIZ — RESUME PANEL
+        ===================================================== */}
+
+        {hasLoadedSavedAttempt
+            && questions.length === 0
+            && savedAttempt && (
+
+            <section className="quiz-panel quiz-resume-panel">
+
+                <div className="quiz-resume-icon">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M12 8V12L15 14"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        />
+
+                        <circle
+                            cx="12"
+                            cy="12"
+                            r="9"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                        />
+                    </svg>
+                </div>
+
+
+                <div className="quiz-resume-copy">
+
+                    <span>
+                        SAVED PROGRESS
+                    </span>
+
+                    <h2>
+                        Ada Ujian yang Belum Selesai
+                    </h2>
+
+                    <p>
+                        {savedAttempt.mode === "evaluation"
+                            ? "Evaluasi"
+                            : "Latihan"}
+                        {" · "}
+                        {savedAttempt.questions.length} soal
+                        {" · "}
+                        {savedAttempt.answers.filter(
+                            (answer) => answer !== null
+                        ).length} terjawab
+                    </p>
+
+                    {savedAttempt.mode === "evaluation" && (
+                        <small>
+                            Sesi evaluasi dapat dilanjutkan menggunakan token
+                            sebelumnya selama sesi server masih berlaku.
+                        </small>
+                    )}
+
+                </div>
+
+
+                <div className="quiz-resume-actions">
+                  <button
+                      type="button"
+                      className="quiz-button quiz-button-primary quiz-resume-continue"
+                      onClick={resumeSavedAttempt}
+                  >
+                      <span>
+                          Lanjutkan Ujian
+                      </span>
+                  </button>
+
+                  <button
+                      type="button"
+                      className="quiz-button quiz-button-danger quiz-resume-delete"
+                      onClick={clearSavedAttempt}
+                  >
+
+                      <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          aria-hidden="true"
+                      >
+                          <path
+                              d="M4 7H20M10 11V17M14 11V17M6 7L7 20H17L18 7M9 7V4H15V7"
+                              stroke="currentColor"
+                              strokeWidth="1.7"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                          />
+                      </svg>
+
+                      <span>
+                          Hapus Progress
+                      </span>
+                  </button>
+              </div>
+            </section>
+        )}
 
         {questions.length === 0 && (
           <section className="quiz-panel quiz-setup-panel" data-quiz-setup>
@@ -330,8 +983,33 @@ export default function Quiz() {
                   </label>
                 </fieldset>
               </div>
-              <button className="quiz-button quiz-button-primary quiz-start-button" type="submit" disabled={isStarting}>
-                {isStarting ? "Menyiapkan Evaluasi..." : "Mulai Ujian"} <span aria-hidden="true">→</span>
+              <button
+                  className="quiz-button quiz-button-primary quiz-start-button"
+                  type="submit"
+                  disabled={isStarting}
+              >
+
+                  <span>
+                      {isStarting
+                          ? "Menyiapkan Evaluasi..."
+                          : "Mulai Ujian"}
+                  </span>
+
+                  <span
+                      className="quiz-button-arrow"
+                      aria-hidden="true"
+                  >
+                      <svg viewBox="0 0 24 24" fill="none">
+                          <path
+                              d="M5 12H19M12 5L19 12L12 19"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                          />
+                      </svg>
+                  </span>
+
               </button>
               {requestError && <p className="quiz-request-error" role="alert">{requestError}</p>}
             </form>
@@ -341,9 +1019,51 @@ export default function Quiz() {
         {selectedQuestion && !finished && (
           <section className="quiz-panel quiz-question-panel" data-quiz-question>
             <div className="quiz-progress-heading">
-              <span className="quiz-mode-label">{mode === "evaluation" ? "Mode evaluasi" : "Mode latihan"}</span>
-              <span>Soal {current + 1} dari {questions.length}</span>
-            </div>
+              <span className="quiz-mode-label">
+                  {mode === "evaluation"
+                      ? "Mode Evaluasi"
+                      : "Mode Latihan"}
+              </span>
+
+
+              <div className="quiz-progress-actions">
+
+                  <span className="quiz-question-counter">
+                      Soal {current + 1} dari {questions.length}
+                  </span>
+
+
+                  <button
+                      type="button"
+                      className="quiz-pause-button"
+                      aria-haspopup="dialog"
+                      aria-expanded={isPauseOpen}
+                      onClick={() => setIsPauseOpen(true)}
+                      disabled={isSubmitting}
+                  >
+
+                      <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          aria-hidden="true"
+                      >
+                          <path
+                              d="M9 5V19M15 5V19"
+                              stroke="currentColor"
+                              strokeWidth="2.7"
+                              strokeLinecap="round"
+                          />
+                      </svg>
+
+                      <span>
+                          Jeda
+                      </span>
+
+                  </button>
+
+              </div>
+
+          </div>
             <div className="quiz-progress-track" role="progressbar" aria-label="Progress kuis" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((current + 1) / questions.length) * 100)}>
               <span style={{ width: `${((current + 1) / questions.length) * 100}%` }} />
             </div>
@@ -373,7 +1093,30 @@ export default function Quiz() {
             )}
             <div className="quiz-question-actions">
               {current > 0 && (
-                <button className="quiz-button quiz-button-secondary" type="button" onClick={() => setCurrent((index) => index - 1)}>← Sebelumnya</button>
+                <button
+                   className="quiz-button quiz-button-secondary quiz-navigation-back"
+                    type="button"
+                    onClick={() => setCurrent((index) => index - 1)}
+                >
+
+                    <span
+                        className="quiz-button-arrow quiz-button-arrow-left"
+                        aria-hidden="true"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M5 12H19M12 5L19 12L12 19"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            />
+                        </svg>
+                    </span>
+
+                    <span>Sebelumnya</span>
+
+                </button>
               )}
               <button
                 className="quiz-button quiz-button-primary"
@@ -385,16 +1128,233 @@ export default function Quiz() {
                   } else setCurrent((index) => index + 1);
                 }}
               >
-                {isSubmitting
-                  ? "Memeriksa Jawaban..."
-                  : current === questions.length - 1
-                    ? "Lihat Hasil"
-                    : "Lanjut"} <span aria-hidden="true">→</span>
+                <span>
+                  {isSubmitting
+                      ? "Memeriksa Jawaban..."
+                      : current === questions.length - 1
+                          ? "Lihat Hasil"
+                          : "Selanjutnya"}
+              </span>
+
+              <span
+                  className="quiz-button-arrow"
+                  aria-hidden="true"
+              >
+                  <svg viewBox="0 0 24 24" fill="none">
+                      <path
+                          d="M5 12H19M12 5L19 12L12 19"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                      />
+                  </svg>
+              </span>
               </button>
             </div>
             {requestError && <p className="quiz-request-error" role="alert">{requestError}</p>}
           </section>
         )}
+
+        {/* =====================================================
+            PAUSE DIALOG
+        ===================================================== */}
+
+        {isPauseOpen && selectedQuestion && !finished && (
+
+            <div className="quiz-pause-overlay">
+
+                <section
+                    className="quiz-pause-dialog"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="quiz-pause-title"
+                >
+
+                    {/* COMPACT HEADER */}
+
+                    <div className="quiz-pause-heading">
+
+                        <div className="quiz-pause-title-group">
+
+                            <span className="quiz-pause-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M9 6V18M15 6V18"
+                                        stroke="currentColor"
+                                        strokeWidth="2.7"
+                                        strokeLinecap="round"
+                                    />
+                                </svg>
+
+                            </span>
+
+
+                            <h2 id="quiz-pause-title">
+                                Ujian Dijeda
+                            </h2>
+
+                        </div>
+
+
+                        <button
+                            type="button"
+                            className="quiz-pause-close"
+                            aria-label="Lanjutkan ujian"
+                            onClick={() => setIsPauseOpen(false)}
+                        >
+                            ×
+                        </button>
+
+                    </div>
+
+
+                    {/* PAUSE ACTIONS */}
+
+                    <div className="quiz-pause-actions">
+
+                        {/* RESUME */}
+
+                        <button
+                            type="button"
+                            className="quiz-button quiz-button-primary quiz-pause-resume"
+                            onClick={() => setIsPauseOpen(false)}
+                        >
+
+                            <span>
+                                Lanjutkan Ujian
+                            </span>
+
+                        </button>
+
+
+                        {/* SAVE AND EXIT */}
+
+                        <button
+                            type="button"
+                            className="quiz-button quiz-button-secondary quiz-pause-save"
+                            onClick={saveAndExitQuiz}
+                        >
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    d="M5 4H17L20 7V20H4V4H5Z"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                    strokeLinejoin="round"
+                                />
+
+                                <path
+                                    d="M8 4V10H16V4M8 20V14H16V20"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                    strokeLinejoin="round"
+                                />
+                            </svg>
+
+                            <span>
+                                Keluar & Simpan Progress
+                            </span>
+
+                        </button>
+
+
+                        {/* EXIT */}
+
+                        <button
+                            type="button"
+                            className="quiz-button-danger quiz-pause-exit"
+                            onClick={exitQuizWithoutSaving}
+                        >
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    d="M10 17L15 12L10 7"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
+
+                                <path
+                                    d="M15 12H3M12 4H19C20.1 4 21 4.9 21 6V18C21 19.1 20.1 20 19 20H12"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
+                            </svg>
+
+                            <span>
+                                Keluar Saja
+                            </span>
+
+                        </button>
+
+                    </div>
+
+
+                    {/* INFORMATION */}
+
+                    <div className="quiz-pause-note">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <circle
+                                cx="12"
+                                cy="12"
+                                r="9"
+                                stroke="currentColor"
+                                strokeWidth="1.7"
+                            />
+
+                            <path
+                                d="M12 11V16M12 8V8.1"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                            />
+                        </svg>
+
+                        <p>
+                            <strong>Simpan Progress</strong> untuk melanjutkan nanti,
+                            atau pilih <strong>Keluar Saja</strong> untuk mengakhiri sesi.
+                        </p>
+
+                    </div>
+
+
+                    {requestError && (
+                        <p
+                            className="quiz-request-error"
+                            role="alert"
+                        >
+                            {requestError}
+                        </p>
+                    )}
+
+                </section>
+
+            </div>
+
+        )}
+
 
         {finished && (
           <section className="quiz-panel quiz-results-panel" aria-labelledby="quiz-results-title" data-quiz-results>
