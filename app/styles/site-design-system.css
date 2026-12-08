@@ -623,12 +623,22 @@ html[data-theme="dark"] .admin-card-button {
 
 .about-page {
   min-height: calc(100vh - 82px);
+  margin-top: -88px;
   padding-bottom: 72px;
   background: #fff;
 }
 
 .about-page .about-hero {
+  padding-top: 88px;
   background: linear-gradient(180deg, #0d5f8e 0%, #1682b0 58%, #fff 100%);
+}
+
+body:has(.about-page) .site-footer::before {
+  background: #fff;
+}
+
+html[data-theme="dark"] body:has(.about-page) .site-footer::before {
+  background: #fff;
 }
 
 .about-page .about-hero::before,
@@ -850,20 +860,36 @@ html[data-theme="dark"] .about-team-heading p {
   .site-header > .navbar.container {
     width: calc(100% - 16px);
     margin-inline: auto;
-    gap: 2px;
-    padding-inline: 8px;
+    gap: 1px;
+    padding-inline: 4px;
   }
 
   .site-header .institution-brand-logos {
     gap: 3px;
   }
 
+  .site-header .uper-logo-frame {
+    width: 44px;
+  }
+
+  .site-header .dekade-logo-frame {
+    width: 62px;
+  }
+
+  .site-header .dikti-logo-frame {
+    width: 64px;
+  }
+
   .site-header .nav-actions {
-    flex: 0 0 56px;
-    width: 56px;
+    flex: 0 0 48px;
+    width: 48px;
   }
 
   .site-header .theme-toggle {
-    width: 56px;
+    width: 48px;
+  }
+
+  html[data-theme="dark"] .site-header .theme-toggle-thumb {
+    transform: translateX(14px);
   }
 }
