@@ -13,6 +13,7 @@ const scrypt = promisify(scryptCallback);
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
 const LOGIN_WINDOW_MINUTES = 15;
 const MAX_LOGIN_ATTEMPTS = 5;
+export const MAX_ADMIN_ACCOUNT_ATTEMPTS = 20;
 const DUMMY_PASSWORD_HASH = `scrypt:v1:${Buffer.from("ccus-admin-dummy").toString("base64url")}:${scryptSync("not-a-password", "ccus-admin-dummy", 64).toString("base64url")}`;
 
 export const ADMIN_COOKIE_NAME = process.env.NODE_ENV === "production"
@@ -127,6 +128,7 @@ function loginAttemptKey(username: string, forwardedAddress: string | null) {
 export async function consumeAdminLoginAttempt(
   username: string,
   forwardedAddress: string | null,
+  maxAttempts = MAX_LOGIN_ATTEMPTS,
 ) {
   await ensureDatabase();
   await getDatabasePool().query(
@@ -153,7 +155,7 @@ export async function consumeAdminLoginAttempt(
     "SELECT attempts FROM admin_login_attempts WHERE subject_key = ?",
     [key],
   );
-  return Number(result.rows[0]?.attempts ?? MAX_LOGIN_ATTEMPTS + 1) <= MAX_LOGIN_ATTEMPTS;
+  return Number(result.rows[0]?.attempts ?? maxAttempts + 1) <= maxAttempts;
 }
 
 export async function clearAdminLoginAttempts(

@@ -1,14 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
+
+function getLoginErrorMessage(code: string | null) {
+  const messages: Record<string, string> = {
+    invalid: "Nama pengguna atau kata sandi salah.",
+    limited: "Terlalu banyak percobaan. Coba lagi setelah 15 menit.",
+    unavailable: "Layanan login belum tersedia. Coba lagi nanti.",
+  };
+  return messages[code ?? ""] ?? "";
+}
 
 export default function AdminLoginForm({ canRecover }: { canRecover: boolean }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => getLoginErrorMessage(searchParams.get("error")));
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -43,7 +53,12 @@ export default function AdminLoginForm({ canRecover }: { canRecover: boolean }) 
   }
 
   return (
-    <form className="admin-login-form" onSubmit={submit}>
+    <form
+      className="admin-login-form"
+      action="/api/admin/login"
+      method="post"
+      onSubmit={submit}
+    >
       <label>
         <span>Nama pengguna</span>
         <input

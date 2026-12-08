@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
 import AdminSetupMessage from "@/components/admin/admin-setup-message";
 import { isAdminConfigured, isAdminRecoveryConfigured } from "@/lib/server/admin/auth";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import AdminLoginForm from "./login-form";
+
+export const metadata: Metadata = {
+  referrer: "no-referrer",
+};
 
 export default function AdminLoginPage() {
   return (

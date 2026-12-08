@@ -1,6 +1,7 @@
 import {
   consumeAdminLoginAttempt,
   isAdminRecoveryConfigured,
+  MAX_ADMIN_ACCOUNT_ATTEMPTS,
   resetAdminPassword,
   verifyAdminRecoveryKey,
 } from "@/lib/server/admin/auth";
@@ -35,11 +36,10 @@ export async function POST(request: Request) {
 
   try {
     const username = process.env.ADMIN_USERNAME!.trim();
-    const forwardedAddress = request.headers.get("x-forwarded-for")
-      ?? request.headers.get("x-real-ip");
     const canTry = await consumeAdminLoginAttempt(
       `password-reset:${username}`,
-      forwardedAddress,
+      null,
+      MAX_ADMIN_ACCOUNT_ATTEMPTS,
     );
     if (!canTry) {
       return Response.json(
