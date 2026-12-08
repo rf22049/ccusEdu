@@ -23,8 +23,7 @@ export async function POST(request: Request) {
   if (!isRecord(parsed.value)
     || typeof parsed.value.category !== "string"
     || parsed.value.category.length > 120
-    || ![5, 10].includes(Number(parsed.value.count))
-    || !Number.isInteger(parsed.value.count)) {
+    || parsed.value.count !== 10) {
     return Response.json({ error: "Pengaturan evaluasi tidak valid." }, { status: 400 });
   }
 
@@ -63,27 +62,47 @@ export async function POST(request: Request) {
       .map((question) => content.randomizeAnswers
         ? randomizeQuestionAnswers(question)
         : question);
+        
     const attemptToken = randomBytes(32).toString("base64url");
     const tokenHash = createHash("sha256").update(attemptToken).digest("hex");
+    const expiresAt =
+        Date.now() + (2 * 60 * 60 * 1000);
+
+    const expiresAtUtc = new Date(expiresAt)
+        .toISOString()
+        .slice(0, 23)
+        .replace("T", " ");
 
     await getDatabasePool().query(
       "DELETE FROM quiz_evaluation_attempts WHERE expires_at < UTC_TIMESTAMP(3) - INTERVAL 1 DAY",
     );
+
     await getDatabasePool().query(
-      `INSERT INTO quiz_evaluation_attempts
-         (token_hash, questions, result, created_at, expires_at, completed_at)
-       VALUES (?, ?, NULL, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3) + INTERVAL 2 HOUR, NULL)`,
-      [tokenHash, JSON.stringify(selected)],
+        `INSERT INTO quiz_evaluation_attempts
+          (token_hash, questions, result, created_at, expires_at, completed_at)
+        VALUES (?, ?, NULL, UTC_TIMESTAMP(3), ?, NULL)`,
+        [
+            tokenHash,
+            JSON.stringify(selected),
+            expiresAtUtc,
+        ],
     );
 
-    return Response.json({
+   return Response.json({
       attemptToken,
-      questions: selected.map((question) => ({
-        category: question.category,
-        question: question.question,
-        options: question.options,
-      })),
-    }, { headers: { "Cache-Control": "no-store" } });
+
+      expiresAt,
+
+        questions: selected.map((question) => ({
+            category: question.category,
+            question: question.question,
+            options: question.options,
+        })),
+    }, {
+        headers: {
+            "Cache-Control": "no-store",
+        },
+    });
   } catch (error) {
     return serviceUnavailable("Quiz evaluation start", error);
   }

@@ -31,11 +31,13 @@ const QUIZ_SAVE_KEY = "ccus-edu-saved-quiz-v1";
 type SavedQuizAttempt = {
     version: 1;
 
-    mode: QuizMode;
+    mode: "practice";
 
     category: string;
 
     count: number;
+
+    durationSeconds?: number;
 
     questions: QuizDisplayQuestion[];
 
@@ -51,7 +53,6 @@ type SavedQuizAttempt = {
 
     savedAt: number;
 };
-
 
 /* =====================================================
    VALIDATE SAVED DATA
@@ -118,11 +119,15 @@ function isSavedQuizAttempt(
 
     if (
         item.version !== 1
-        || !["practice", "evaluation"].includes(String(item.mode))
+        || item.mode !== "practice"
         || typeof item.category !== "string"
         || typeof item.count !== "number"
         || !Number.isInteger(item.count)
         || ![5, 10].includes(item.count)
+        || (item.durationSeconds !== undefined && (typeof item.durationSeconds !== "number"
+        || !Number.isInteger(item.durationSeconds)
+        || item.durationSeconds < 0
+        || item.durationSeconds > 86400))
         || typeof item.certificateName !== "string"
         || typeof item.startedAt !== "number"
         || !Number.isFinite(item.startedAt)
@@ -180,17 +185,6 @@ function isSavedQuizAttempt(
     }
 
     if (
-        item.mode === "evaluation"
-        && (
-            typeof item.attemptToken !== "string"
-            || !/^[A-Za-z0-9_-]{43}$/.test(item.attemptToken)
-        )
-    )
-    {
-        return false;
-    }
-
-    if (
         item.mode === "practice"
         && item.attemptToken !== null
     )
@@ -217,6 +211,32 @@ export default function Quiz() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [requestError, setRequestError] = useState("");
 
+  function formatQuizDuration(totalSeconds: number): string
+{
+    const safeSeconds = Math.max(
+        0,
+        Math.floor(totalSeconds)
+    );
+
+    const hours = Math.floor(safeSeconds / 3600);
+
+    const minutes = Math.floor(
+        (safeSeconds % 3600) / 60
+    );
+
+    const seconds = safeSeconds % 60;
+
+    const format = (value: number) =>
+        String(value).padStart(2, "0");
+
+    if (hours > 0)
+    {
+        return `${format(hours)}:${format(minutes)}:${format(seconds)}`;
+    }
+
+    return `${format(minutes)}:${format(seconds)}`;
+}
+
   /* =====================================================
     PAUSE & SAVED PROGRESS STATE
   ===================================================== */
@@ -235,6 +255,29 @@ export default function Quiz() {
 
   const [startedAt, setStartedAt] =
       useState<number | null>(null);
+
+  /* =====================================================
+    QUIZ TIMER
+  ===================================================== */
+
+  // Stopwatch untuk latihan.
+  const [practiceElapsedSeconds, setPracticeElapsedSeconds] =
+      useState(0);
+
+
+  // Deadline dari server untuk evaluasi.
+  const [evaluationExpiresAt, setEvaluationExpiresAt] =
+      useState<number | null>(null);
+
+
+  // Countdown yang ditampilkan.
+  const [evaluationRemainingSeconds, setEvaluationRemainingSeconds] =
+      useState<number | null>(null);
+
+
+  // Status ketika waktu evaluasi berakhir.
+  const [isEvaluationTimedOut, setIsEvaluationTimedOut] =
+      useState(false);
   
   /* =====================================================
     LOAD SAVED PROGRESS
@@ -275,16 +318,112 @@ export default function Quiz() {
 
   }, []);
 
-
   /* =====================================================
-    AUTO UPDATE AFTER RESUMING
+    PRACTICE — COUNT UP TIMER
   ===================================================== */
 
   useEffect(() =>
   {
       if (
+          mode !== "practice"
+          || questions.length === 0
+          || finished
+          || isPauseOpen
+      )
+      {
+          return;
+      }
+
+      const timer = window.setInterval(() =>
+      {
+          setPracticeElapsedSeconds((previous) =>
+              previous + 1
+          );
+      }, 1000);
+
+      return () =>
+      {
+          window.clearInterval(timer);
+      };
+
+  }, [
+      mode,
+      questions.length,
+      finished,
+      isPauseOpen,
+  ]);
+
+
+  /* =====================================================
+    EVALUATION — COUNTDOWN TIMER
+  ===================================================== */
+
+  useEffect(() =>
+  {
+      if (
+          mode !== "evaluation"
+          || evaluationExpiresAt === null
+          || questions.length === 0
+          || finished
+          || isSubmitting
+          || isEvaluationTimedOut
+      )
+      {
+          return;
+      }
+
+      function updateCountdown()
+      {
+          const remaining = Math.max(
+              0,
+              Math.ceil(
+                  (evaluationExpiresAt! - Date.now()) / 1000
+              )
+          );
+
+          setEvaluationRemainingSeconds(remaining);
+
+          if (remaining <= 0)
+          {
+              setIsEvaluationTimedOut(true);
+
+              void finishQuiz();
+          }
+      }
+
+      updateCountdown();
+
+      const timer = window.setInterval(
+          updateCountdown,
+          250
+      );
+
+      return () =>
+      {
+          window.clearInterval(timer);
+      };
+
+  }, [
+      mode,
+      evaluationExpiresAt,
+      questions.length,
+      finished,
+      isSubmitting,
+      isEvaluationTimedOut,
+      answers,
+      attemptToken,
+      certificateName,
+  ]);
+
+  /* =====================================================
+    AUTO UPDATE AFTER RESUMING
+  ===================================================== */
+  useEffect(() =>
+  {
+      if (
           !hasLoadedSavedAttempt
           || !resumePersistenceEnabled
+          || mode !== "practice"
           || questions.length === 0
           || finished
       )
@@ -304,6 +443,7 @@ export default function Quiz() {
           attemptToken,
           startedAt: startedAt ?? Date.now(),
           savedAt: Date.now(),
+          durationSeconds: practiceElapsedSeconds,
       };
 
       try
@@ -333,6 +473,7 @@ export default function Quiz() {
       attemptToken,
       startedAt,
       finished,
+      practiceElapsedSeconds,
   ]);
 
 
@@ -416,45 +557,53 @@ export default function Quiz() {
   /* =====================================================
     RESUME SAVED ATTEMPT
   ===================================================== */
+function resumeSavedAttempt()
+{
+    if (!savedAttempt || savedAttempt.mode !== "practice")
+    {
+        return;
+    }
 
-  function resumeSavedAttempt()
-  {
-      if (!savedAttempt)
-      {
-          return;
-      }
+    setCategory(savedAttempt.category);
 
-      setCategory(savedAttempt.category);
+    setCount(savedAttempt.count);
 
-      setCount(savedAttempt.count);
+    setMode("practice");
 
-      setMode(savedAttempt.mode);
+    setQuestions(savedAttempt.questions);
 
-      setQuestions(savedAttempt.questions);
+    setAnswers(savedAttempt.answers);
 
-      setAnswers(savedAttempt.answers);
+    setCurrent(savedAttempt.current);
 
-      setCurrent(savedAttempt.current);
+    setCertificateName(savedAttempt.certificateName);
 
-      setCertificateName(savedAttempt.certificateName);
+    setAttemptToken(null);
 
-      setAttemptToken(savedAttempt.attemptToken);
+    setStartedAt(savedAttempt.startedAt);
 
-      setStartedAt(savedAttempt.startedAt);
+    setPracticeElapsedSeconds(
+        savedAttempt.durationSeconds ?? 0
+    );
 
-      setEvaluationResult(null);
+    setEvaluationExpiresAt(null);
 
-      setFinished(false);
+    setEvaluationRemainingSeconds(null);
 
-      setShowReview(false);
+    setIsEvaluationTimedOut(false);
 
-      setIsPauseOpen(false);
+    setEvaluationResult(null);
 
-      setRequestError("");
+    setFinished(false);
 
-      setResumePersistenceEnabled(true);
-  }
+    setShowReview(false);
 
+    setIsPauseOpen(false);
+
+    setRequestError("");
+
+    setResumePersistenceEnabled(true);
+}
 
   /* =====================================================
     SAVE & EXIT
@@ -462,46 +611,28 @@ export default function Quiz() {
 
   function saveAndExitQuiz()
   {
-      if (questions.length === 0)
-      {
-          return;
-      }
-
       if (
-          mode === "evaluation"
-          && !attemptToken
+          mode !== "practice"
+          || questions.length === 0
       )
       {
-          setRequestError(
-              "Sesi evaluasi tidak ditemukan. Progress tidak dapat disimpan."
-          );
-
           return;
       }
 
       const snapshot: SavedQuizAttempt = {
-          version: 1,
-
-          mode,
-
-          category,
-
-          count,
-
-          questions,
-
-          answers,
-
-          current,
-
-          certificateName,
-
-          attemptToken,
-
-          startedAt: startedAt ?? Date.now(),
-
-          savedAt: Date.now(),
-      };
+        version: 1,
+        mode: "practice",
+        category,
+        count,
+        durationSeconds: practiceElapsedSeconds,
+        questions,
+        answers,
+        current,
+        certificateName,
+        attemptToken: null,
+        startedAt: startedAt ?? Date.now(),
+        savedAt: Date.now(),
+    };
 
       try
       {
@@ -575,7 +706,10 @@ export default function Quiz() {
         const response = await fetch("/api/quiz/evaluation/start", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ category, count }),
+          body: JSON.stringify({
+              category,
+              count: 10,
+          }),
         });
         const payload: unknown = await response.json();
         if (!response.ok) {
@@ -595,7 +729,36 @@ export default function Quiz() {
         }
 
         clearSavedAttempt();
+        setCount(10);
         setAttemptToken(payload.attemptToken);
+        setQuestions(payload.questions);
+
+        setAnswers(
+            Array(payload.questions.length).fill(null)
+        );
+
+        setCurrent(0);
+        setFinished(false);
+        setShowReview(false);
+        setStartedAt(Date.now());
+        setPracticeElapsedSeconds(0);
+
+
+        // Evaluation deadline.
+        setEvaluationExpiresAt(payload.expiresAt);
+
+        setEvaluationRemainingSeconds(
+            Math.max(
+                0,
+                Math.ceil(
+                    (payload.expiresAt - Date.now()) / 1000
+                )
+            )
+        );
+
+        setIsEvaluationTimedOut(false);
+
+        setIsPauseOpen(false);
         setQuestions(payload.questions);
         setAnswers(
             Array(payload.questions.length).fill(null)
@@ -640,6 +803,10 @@ export default function Quiz() {
     setFinished(false);
     setShowReview(false);
     setStartedAt(Date.now());
+    setPracticeElapsedSeconds(0);
+    setEvaluationExpiresAt(null);
+    setEvaluationRemainingSeconds(null);
+    setIsEvaluationTimedOut(false);
     setIsPauseOpen(false);
   }
 
@@ -662,91 +829,171 @@ export default function Quiz() {
     setRequestError("");
     setIsStarting(false);
     setIsSubmitting(false);
+    setPracticeElapsedSeconds(0);
+    setEvaluationExpiresAt(null);
+    setEvaluationRemainingSeconds(null);
+    setIsEvaluationTimedOut(false);
   }
 
-  async function finishQuiz() {
-    if (mode === "evaluation") {
-      if (!attemptToken) {
-        setRequestError("Sesi evaluasi tidak ditemukan. Silakan mulai ulang.");
-        return;
-      }
-      if (certificateName.trim().length < 2) {
-        setRequestError("Masukkan nama lengkap untuk sertifikat.");
-        return;
+  
+  async function finishQuiz(timedOut = false)
+  {
+      if (isSubmitting)
+      {
+          return;
       }
 
-      setRequestError("");
-      setIsSubmitting(true);
-      try {
-        const response = await fetch("/api/quiz/evaluation/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            attemptToken,
-            name: certificateName.trim(),
-            answers,
-          }),
-        });
-        const payload: unknown = await response.json();
-        if (!response.ok) {
-          setRequestError(
-            typeof payload === "object"
-              && payload !== null
-              && "error" in payload
-              && typeof payload.error === "string"
-              ? payload.error
-              : "Jawaban evaluasi tidak dapat dikirim. Coba lagi.",
-          );
-          return;
-        }
-        if (!isEvaluationResult(payload)) {
-          setRequestError("Server mengirim hasil evaluasi dengan format yang tidak valid.");
-          return;
-        }
+      if (mode === "evaluation")
+      {
+          if (!attemptToken)
+          {
+              setRequestError(
+                  "Sesi evaluasi tidak ditemukan. Silakan mulai ulang."
+              );
 
-        setQuestions((currentQuestions) => currentQuestions.map((question, index) => ({
-          ...question,
-          correctIndex: payload.correctAnswers[index],
-          explanation: payload.explanations[index],
-        })));
-        setEvaluationResult(payload);
-        clearSavedAttempt();
-        setStartedAt(null);
-        recordQuizResult({
-          mode: "evaluation",
-          score: payload.score,
-          total: payload.total,
+              return;
+          }
+
+          if (certificateName.trim().length < 2)
+          {
+              setRequestError(
+                  "Masukkan nama lengkap untuk sertifikat."
+              );
+
+              return;
+          }
+
+          if (timedOut)
+          {
+              setIsEvaluationTimedOut(true);
+          }
+
+          setRequestError("");
+
+          setIsSubmitting(true);
+
+          try
+          {
+              const response = await fetch(
+                  "/api/quiz/evaluation/submit",
+                  {
+                      method: "POST",
+
+                      headers: {
+                          "Content-Type": "application/json",
+                      },
+
+                      body: JSON.stringify({
+                          attemptToken,
+
+                          name: certificateName.trim(),
+
+                          // Unanswered questions are incorrect.
+                          answers: answers.map(
+                              (answer) => answer ?? -1
+                          ),
+                      }),
+                  }
+              );
+
+              const payload: unknown = await response.json();
+
+              if (!response.ok)
+              {
+                  setRequestError(
+                      typeof payload === "object"
+                      && payload !== null
+                      && "error" in payload
+                      && typeof payload.error === "string"
+                          ? payload.error
+                          : "Jawaban evaluasi tidak dapat dikirim. Coba lagi."
+                  );
+
+                  return;
+              }
+
+              if (!isEvaluationResult(payload))
+              {
+                  setRequestError(
+                      "Server mengirim hasil evaluasi dengan format yang tidak valid."
+                  );
+
+                  return;
+              }
+
+              setQuestions((currentQuestions) =>
+                  currentQuestions.map((question, index) => ({
+                      ...question,
+
+                      correctIndex: payload.correctAnswers[index],
+
+                      explanation: payload.explanations[index],
+                  }))
+              );
+
+              setEvaluationResult(payload);
+
+              clearSavedAttempt();
+
+              setStartedAt(null);
+
+              setEvaluationExpiresAt(null);
+
+              setEvaluationRemainingSeconds(null);
+
+              recordQuizResult({
+                  mode: "evaluation",
+
+                  score: payload.score,
+
+                  total: payload.total,
+
+                  questions: questions.map((question, index) => ({
+                      text: question.question,
+
+                      correct:
+                          answers[index] === payload.correctAnswers[index],
+                  })),
+              });
+
+              setFinished(true);
+          }
+          catch (error)
+          {
+              setRequestError(
+                  error instanceof Error
+                      ? `Jawaban tidak dapat dikirim: ${error.message}`
+                      : "Jawaban tidak dapat dikirim. Periksa koneksi lalu coba lagi."
+              );
+          }
+          finally
+          {
+              setIsSubmitting(false);
+          }
+
+          return;
+      }
+
+
+      // PRACTICE RESULT
+
+      recordQuizResult({
+          mode: "practice",
+
+          score,
+
+          total: questions.length,
+
           questions: questions.map((question, index) => ({
-            text: question.question,
-            correct: answers[index] === payload.correctAnswers[index],
-          })),
-        });
-        clearSavedAttempt();
-        setStartedAt(null);
-        setFinished(true);
-      } catch (error) {
-        setRequestError(
-          error instanceof Error
-            ? `Jawaban tidak dapat dikirim: ${error.message}`
-            : "Jawaban tidak dapat dikirim. Periksa koneksi lalu coba lagi.",
-        );
-      } finally {
-        setIsSubmitting(false);
-      }
-      return;
-    }
+              text: question.question,
 
-    recordQuizResult({
-      mode: "practice",
-      score,
-      total: questions.length,
-      questions: questions.map((question, index) => ({
-        text: question.question,
-        correct: answers[index] === question.correctIndex,
-      })),
-    });
-    setFinished(true);
+              correct: answers[index] === question.correctIndex,
+          })),
+      });
+
+      setFinished(true);
   }
+
 
   return (
     <main className="quiz-page" data-quiz-app>
@@ -854,26 +1101,6 @@ export default function Quiz() {
                     <h2>
                         Ada Ujian yang Belum Selesai
                     </h2>
-
-                    <p>
-                        {savedAttempt.mode === "evaluation"
-                            ? "Evaluasi"
-                            : "Latihan"}
-                        {" · "}
-                        {savedAttempt.questions.length} soal
-                        {" · "}
-                        {savedAttempt.answers.filter(
-                            (answer) => answer !== null
-                        ).length} terjawab
-                    </p>
-
-                    {savedAttempt.mode === "evaluation" && (
-                        <small>
-                            Sesi evaluasi dapat dilanjutkan menggunakan token
-                            sebelumnya selama sesi server masih berlaku.
-                        </small>
-                    )}
-
                 </div>
 
 
@@ -939,19 +1166,39 @@ export default function Quiz() {
                       }}
                     />
                   </div>
-                  <div className="quiz-field">
-                    <span>Jumlah Soal</span>
-                    <SiteSelect
-                      ariaLabel="Jumlah Soal"
-                      value={String(count)}
-                      options={[
-                        { value: "5", label: "5 Soal" },
-                        { value: "10", label: "10 Soal", disabled: available.length < 10 },
-                      ]}
-                      onChange={(nextCount) => setCount(Number(nextCount))}
-                    />
-                    {available.length < count && <small>Hanya {available.length} soal tersedia. Semua soal yang tersedia akan digunakan.</small>}
-                  </div>
+                  {mode === "practice" && (
+                    <div className="quiz-field">
+
+                        <span>Jumlah Soal</span>
+
+                        <SiteSelect
+                            ariaLabel="Jumlah Soal"
+                            value={String(count)}
+                            options={[
+                                {
+                                    value: "5",
+                                    label: "5 Soal",
+                                },
+                                {
+                                    value: "10",
+                                    label: "10 Soal",
+                                    disabled: available.length < 10,
+                                },
+                            ]}
+                            onChange={(nextCount) =>
+                                setCount(Number(nextCount))
+                            }
+                        />
+
+                        {available.length < count && (
+                            <small>
+                                Hanya {available.length} soal tersedia.
+                                Semua soal yang tersedia akan digunakan.
+                            </small>
+                        )}
+
+                    </div>
+                )}
                   {mode === "evaluation" && (
                     <label className="quiz-field" htmlFor="quiz-certificate-name">
                       <span>Nama lengkap untuk sertifikat</span>
@@ -972,12 +1219,30 @@ export default function Quiz() {
                 <fieldset className="quiz-mode">
                   <legend>Mode</legend>
                   <label className="quiz-mode-option">
-                    <input type="radio" name="quiz-mode" checked={mode === "practice"} onChange={() => setMode("practice")} />
+                    <input
+                        type="radio"
+                        name="quiz-mode"
+                        checked={mode === "practice"}
+                        onChange={() =>
+                        {
+                            setMode("practice");
+                            setCount(5);
+                        }}
+                    />
                     <span className="quiz-radio" aria-hidden="true" />
                     <span><strong>Latihan</strong><small>Tidak dinilai</small></span>
                   </label>
                   <label className="quiz-mode-option">
-                    <input type="radio" name="quiz-mode" checked={mode === "evaluation"} onChange={() => setMode("evaluation")} />
+                    <input
+                          type="radio"
+                          name="quiz-mode"
+                          checked={mode === "evaluation"}
+                          onChange={() =>
+                          {
+                              setMode("evaluation");
+                              setCount(10);
+                          }}
+                      />
                     <span className="quiz-radio" aria-hidden="true" />
                     <span><strong>Evaluasi</strong><small>Dengan nilai</small></span>
                   </label>
@@ -1024,22 +1289,26 @@ export default function Quiz() {
                       ? "Mode Evaluasi"
                       : "Mode Latihan"}
               </span>
-
-
+              
               <div className="quiz-progress-actions">
-
                   <span className="quiz-question-counter">
                       Soal {current + 1} dari {questions.length}
                   </span>
 
-
-                  <button
-                      type="button"
-                      className="quiz-pause-button"
-                      aria-haspopup="dialog"
-                      aria-expanded={isPauseOpen}
-                      onClick={() => setIsPauseOpen(true)}
-                      disabled={isSubmitting}
+                  {/* TIMER */}
+                  <div
+                      className={[
+                          "quiz-timer",
+                          mode === "evaluation"
+                              ? "quiz-timer-countdown"
+                              : "quiz-timer-stopwatch",
+                          mode === "evaluation"
+                              && (evaluationRemainingSeconds ?? 0) <= 300
+                              ? "is-warning"
+                              : "",
+                      ].filter(Boolean).join(" ")}
+                      role="timer"
+                      aria-live="off"
                   >
 
                       <svg
@@ -1047,19 +1316,69 @@ export default function Quiz() {
                           fill="none"
                           aria-hidden="true"
                       >
-                          <path
-                              d="M9 5V19M15 5V19"
+                          <circle
+                              cx="12"
+                              cy="12"
+                              r="9"
                               stroke="currentColor"
-                              strokeWidth="2.7"
+                              strokeWidth="1.8"
+                          />
+
+                          <path
+                              d="M12 7V12L15 14"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
                               strokeLinecap="round"
+                              strokeLinejoin="round"
                           />
                       </svg>
 
-                      <span>
-                          Jeda
+                      <span className="quiz-timer-label">
+                          {mode === "evaluation"
+                              ? "Sisa waktu"
+                              : "Waktu latihan"}
                       </span>
 
-                  </button>
+                      <strong>
+                          {formatQuizDuration(
+                              mode === "evaluation"
+                                  ? evaluationRemainingSeconds ?? 0
+                                  : practiceElapsedSeconds
+                          )}
+                      </strong>
+                  </div>
+
+                  {/* PAUSE — PRACTICE ONLY */}
+                  {mode === "practice" && (
+
+                      <button
+                          type="button"
+                          className="quiz-pause-button"
+                          aria-haspopup="dialog"
+                          aria-expanded={isPauseOpen}
+                          onClick={() => setIsPauseOpen(true)}
+                      >
+
+                          <svg
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              aria-hidden="true"
+                          >
+                              <path
+                                  d="M9 5V19M15 5V19"
+                                  stroke="currentColor"
+                                  strokeWidth="2.7"
+                                  strokeLinecap="round"
+                              />
+                          </svg>
+
+                          <span>
+                              Jeda
+                          </span>
+
+                      </button>
+
+                  )}
 
               </div>
 
@@ -1160,7 +1479,10 @@ export default function Quiz() {
             PAUSE DIALOG
         ===================================================== */}
 
-        {isPauseOpen && selectedQuestion && !finished && (
+        {mode === "practice"
+          && isPauseOpen
+          && selectedQuestion
+          && !finished && (
 
             <div className="quiz-pause-overlay">
 
@@ -1371,6 +1693,16 @@ export default function Quiz() {
                     ? "Kamu sudah memahami konsep dasar CCUS dengan baik. Terus pelajari materi lainnya untuk memperdalam pemahamanmu."
                   : "Tetap semangat! Pelajari kembali materi CCUS, lalu coba lagi untuk melihat perkembanganmu. Sertifikat penyelesaian tetap tersedia."
                   : "Kamu sudah menyelesaikan latihan. Pelajari pembahasan untuk memahami setiap jawaban."}</p>
+
+                  {mode === "practice" && (
+                    <p className="quiz-practice-duration">
+                        Waktu pengerjaan:{" "}
+                        <strong>
+                            {formatQuizDuration(practiceElapsedSeconds)}
+                        </strong>
+                    </p>
+                )}
+                
                 {evaluationResult?.certificateNumber && (
                   <p className="quiz-certificate-number">
                     Sertifikat {evaluationResult.certificateNumber} diterbitkan atas nama {certificateName.trim()}.
@@ -1398,6 +1730,13 @@ export default function Quiz() {
                       {isSubmitting ? "Menerbitkan Sertifikat..." : "Terbitkan Sertifikat"}
                     </button>
                   )}
+
+                  {mode === "evaluation" && isEvaluationTimedOut && (
+                      <p className="quiz-timeout-message" role="status">
+                          Waktu evaluasi telah berakhir.
+                          Jawaban yang belum diisi dihitung salah.
+                      </p>
+                  )}
                   <button className="quiz-button quiz-button-secondary" type="button" onClick={restartQuiz}><span aria-hidden="true">↻</span> Ulangi Ujian</button>
                 </div>
                 {requestError && <p className="quiz-request-error" role="alert">{requestError}</p>}
@@ -1418,7 +1757,11 @@ export default function Quiz() {
                     <article className={`quiz-review-item${isCorrect ? " is-correct" : " is-wrong"}`} key={question.question}>
                       <strong>{index + 1}. {question.question}</strong>
                       <p className="quiz-review-answer">
-                        Jawaban kamu: {question.options[answers[index] ?? 0]}
+                        Jawaban kamu: {
+                            answers[index] === null
+                                ? "Tidak dijawab"
+                                : question.options[answers[index]!]
+                        }
                         {!isCorrect && question.correctIndex !== undefined && <> · Jawaban benar: {question.options[question.correctIndex]}</>}
                       </p>
                       {question.explanation && <p>{question.explanation}</p>}

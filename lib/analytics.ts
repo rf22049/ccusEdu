@@ -23,6 +23,7 @@ export type AnalyticsEvent =
       score: number;
       total: number;
       questions: { text: string; correct: boolean }[];
+      durationSeconds?: number;
     }
   | {
       type: "resource-download";
@@ -56,8 +57,15 @@ export type AdminAnalyticsSummary = {
   topPages: { path: string; visits: number }[];
   questionPerformance: { question: string; attempts: number; correct: number }[];
   downloadsBySlug: Record<string, number>;
-  quizHistory: { at: number; mode: "practice" | "evaluation"; score: number; total: number }[];
+  quizHistory: {
+      at: number;
+      mode: "practice" | "evaluation";
+      score: number;
+      total: number;
+      durationSeconds: number | null;
+  }[];
   lessonProgress: Record<string, { percent: number; completedUsers: number; totalUsers: number }>;
+  averagePracticeDuration: number;
 };
 
 function isFiniteNumber(value: unknown): value is number {
@@ -79,6 +87,7 @@ export function isAdminAnalyticsSummary(value: unknown): value is AdminAnalytics
     "quizCount",
     "evaluationCount",
     "averageScore",
+    "averagePracticeDuration",
   ];
   if (!scalarKeys.every((key) => isFiniteNumber(summary[key]))) return false;
   if (!Array.isArray(summary.topPages) || !summary.topPages.every((item) => (
@@ -98,6 +107,11 @@ export function isAdminAnalyticsSummary(value: unknown): value is AdminAnalytics
       && "mode" in item && (item.mode === "practice" || item.mode === "evaluation")
       && "score" in item && isFiniteNumber(item.score)
       && "total" in item && isFiniteNumber(item.total)
+      && "durationSeconds" in item
+      && (
+          item.durationSeconds === null
+          || isFiniteNumber(item.durationSeconds)
+      )
   ))) return false;
   if (typeof summary.downloadsBySlug !== "object" || summary.downloadsBySlug === null
     || Array.isArray(summary.downloadsBySlug)

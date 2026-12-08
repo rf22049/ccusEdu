@@ -3,8 +3,9 @@ import type { QuizQuestion } from "@/lib/site-content";
 export type EvaluationQuestion = Omit<QuizQuestion, "correctIndex" | "explanation">;
 
 export type EvaluationStartResponse = {
-  attemptToken: string;
-  questions: EvaluationQuestion[];
+    attemptToken: string;
+    expiresAt: number;
+    questions: EvaluationQuestion[];
 };
 
 export type EvaluationResult = {
@@ -38,7 +39,10 @@ export function isEvaluationStartResponse(value: unknown): value is EvaluationSt
     && Array.isArray(value.questions)
     && value.questions.length > 0
     && value.questions.length <= 10
-    && value.questions.every(isEvaluationQuestion);
+    && value.questions.every(isEvaluationQuestion)
+    && typeof value.expiresAt === "number"
+    && Number.isFinite(value.expiresAt)
+    && value.expiresAt > 0;
 }
 
 export function isEvaluationResult(value: unknown): value is EvaluationResult {

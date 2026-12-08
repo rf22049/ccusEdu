@@ -68,16 +68,31 @@ export async function POST(request: Request) {
         || !Array.isArray(event.questions)
         || event.questions.length !== event.total
         || !event.questions.every((item) => isRecord(item)
+        || (
+            event.durationSeconds !== undefined
+            && (
+                typeof event.durationSeconds !== "number"
+                || !Number.isInteger(event.durationSeconds)
+                || event.durationSeconds < 0
+                || event.durationSeconds > 86400
+            )
+        )
           && typeof item.text === "string"
           && item.text.trim().length > 0
           && item.text.length <= 500
           && typeof item.correct === "boolean")) break;
       eventType = "quiz-result";
       payload = {
-        mode: event.mode,
-        score: event.score,
-        total: event.total,
-        questions: event.questions,
+          mode: event.mode,
+          score: event.score,
+          total: event.total,
+          questions: event.questions,
+
+          ...(typeof event.durationSeconds === "number"
+              ? {
+                  durationSeconds: event.durationSeconds,
+              }
+              : {}),
       };
       break;
     case "resource-download":

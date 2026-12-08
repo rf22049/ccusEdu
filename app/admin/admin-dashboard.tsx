@@ -144,6 +144,7 @@ const EMPTY_ANALYTICS: AdminAnalyticsSummary = {
   downloadsBySlug: {},
   quizHistory: [],
   lessonProgress: {},
+  averagePracticeDuration: 0,
 };
 
 function Icon({ name }: { name: string }) {
@@ -1091,8 +1092,25 @@ function AdminDashboardContent({ username }: { username: string }) {
               </div>
               <div className="admin-history-card">
                 <h2>Riwayat Percobaan</h2>
+
+                <small>
+                    Rata-rata durasi latihan:{" "}
+                    {Math.floor(summary.averagePracticeDuration / 60)} menit{" "}
+                    {summary.averagePracticeDuration % 60} detik
+                </small>
                 {quizResults.slice(0, 10).map((result, index) => (
-                  <div key={`${result.at}-${index}`}><strong>Pengunjung anonim</strong><span>{result.total} soal</span><span>{result.mode === "evaluation" ? "Evaluasi" : "Latihan"}</span><small>{new Date(result.at).toLocaleString("id-ID")}</small><b>{result.score}%</b></div>
+                  <div key={`${result.at}-${index}`}><strong>Pengunjung anonim</strong><span>{result.total} soal</span><span>{result.mode === "evaluation" ? "Evaluasi" : "Latihan"}</span>
+                  <small>
+                    {new Date(result.at).toLocaleString("id-ID")}
+
+                    {" · "}
+
+                    {result.mode === "practice"
+                        && result.durationSeconds !== null
+                        ? `Durasi: ${Math.floor(result.durationSeconds / 60)} menit ${result.durationSeconds % 60} detik`
+                        : "Durasi tidak tersedia"}
+                </small>
+                  <b>{result.score}%</b></div>
                 ))}
                 {summary.quizCount === 0 && <p className="admin-empty">Belum ada percobaan kuis yang tercatat.</p>}
               </div>

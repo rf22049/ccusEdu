@@ -116,8 +116,8 @@ export async function POST(request: Request) {
     || !Array.isArray(parsed.value.answers)
     || parsed.value.answers.length < 1
     || parsed.value.answers.length > 10
-    || !parsed.value.answers.every((answer) => typeof answer === "number" && Number.isInteger(answer) && answer >= 0)) {
-    return Response.json({ error: "Data evaluasi tidak valid." }, { status: 400 });
+    || !parsed.value.answers.every((answer) => typeof answer === "number" && Number.isInteger(answer) && answer >= -1)) {
+      return Response.json({ error: "Data evaluasi tidak valid." }, { status: 400 });
   }
 
   const name = parsed.value.name.trim();
@@ -176,8 +176,14 @@ export async function POST(request: Request) {
       if (!Array.isArray(storedQuestions) || !storedQuestions.every(isStoredQuestion)) {
         throw new Error("Stored quiz evaluation questions have an invalid structure.");
       }
-      if (answers.length !== storedQuestions.length
-        || answers.some((answer, index) => answer >= storedQuestions[index].options.length)) {
+      if (
+          answers.length !== storedQuestions.length
+          || answers.some(
+              (answer, index) =>
+                  answer < -1
+                  || answer >= storedQuestions[index].options.length
+          )
+      ) {
         return { status: 400, error: "Jawaban tidak sesuai dengan soal evaluasi." };
       }
 

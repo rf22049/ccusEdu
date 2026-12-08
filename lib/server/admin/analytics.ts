@@ -12,6 +12,7 @@ type CountRow = {
   quiz_count: number | string | null;
   evaluation_count: number | string | null;
   average_score: number | string | null;
+  average_practice_duration: number | string | null;
 };
 
 function numberValue(value: unknown) {
@@ -52,7 +53,18 @@ export async function getAdminAnalyticsSummary(): Promise<AdminAnalyticsSummary>
          COALESCE(AVG(CASE
            WHEN event_type = 'quiz-result'
            THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.score')) AS DECIMAL(10, 2))
-         END), 0) AS average_score
+         END), 0) AS average_score,
+          COALESCE(AVG(CASE
+              WHEN event_type = 'quiz-result'
+              AND JSON_UNQUOTE(
+                  JSON_EXTRACT(payload, '$.mode')
+              ) = 'practice'
+              THEN CAST(
+                  JSON_UNQUOTE(
+                      JSON_EXTRACT(payload, '$.durationSeconds')
+                  ) AS DECIMAL(10, 2)
+              )
+          END), 0) AS average_practice_duration
        FROM analytics_events
        WHERE created_at >= UTC_TIMESTAMP(3) - INTERVAL 30 DAY`,
     ),
@@ -97,11 +109,13 @@ export async function getAdminAnalyticsSummary(): Promise<AdminAnalyticsSummary>
       mode: string;
       score: number | string;
       total: number | string;
+      duration_seconds: number | string | null;
     }>(
       `SELECT created_at,
          JSON_UNQUOTE(JSON_EXTRACT(payload, '$.mode')) AS mode,
          CAST(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.score')) AS UNSIGNED) AS score,
-         CAST(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.total')) AS UNSIGNED) AS total
+         CAST(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.total')) AS UNSIGNED) AS total,
+         CAST( JSON_UNQUOTE(JSON_EXTRACT(payload, '$.durationSeconds')) AS UNSIGNED) AS duration_seconds
        FROM analytics_events
        WHERE event_type = 'quiz-result'
          AND created_at >= UTC_TIMESTAMP(3) - INTERVAL 30 DAY
@@ -113,6 +127,7 @@ export async function getAdminAnalyticsSummary(): Promise<AdminAnalyticsSummary>
       users: number | string;
       completed_users: number | string;
       percent: number | string;
+      duration_seconds: number | string | null;
     }>(
       `WITH ranked_progress AS (
          SELECT visitor_id,
@@ -165,6 +180,9 @@ export async function getAdminAnalyticsSummary(): Promise<AdminAnalyticsSummary>
     quizCount: numberValue(countsRow?.quiz_count),
     evaluationCount: numberValue(countsRow?.evaluation_count),
     averageScore: Math.round(numberValue(countsRow?.average_score)),
+    averagePracticeDuration: Math.round(
+        numberValue(countsRow?.average_practice_duration)
+    ),
     topPages: pages.rows.map((row) => ({
       path: String(row.path ?? ""),
       visits: numberValue(row.visits),
@@ -179,10 +197,19 @@ export async function getAdminAnalyticsSummary(): Promise<AdminAnalyticsSummary>
     ])),
     quizHistory: history.rows.map((row) => ({
       at: new Date(row.created_at).getTime(),
-      mode: row.mode === "evaluation" ? "evaluation" as const : "practice" as const,
+
+      mode: row.mode === "evaluation"
+          ? "evaluation" as const
+          : "practice" as const,
+
       score: numberValue(row.score),
+
       total: numberValue(row.total),
-    })),
+
+      durationSeconds: row.duration_seconds === null
+          ? null
+          : numberValue(row.duration_seconds),
+  })),
     lessonProgress: Object.fromEntries(progress.rows.map((row) => [
       String(row.slug ?? ""),
       {
