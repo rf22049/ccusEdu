@@ -1,0 +1,451 @@
+/* =====================================================
+   MATERI 03 — MINERALIZATION STAGES
+===================================================== */
+
+.m3-mineral-shell
+{
+    position: relative;
+    display: grid;
+    min-width: 0;
+    gap: 16px;
+    overflow: visible;
+    border: 1px solid #dceaf2;
+    border-radius: 21px;
+    padding: clamp(15px, 2.4vw, 25px);
+    color: #25465a;
+    background: linear-gradient(145deg, #ffffff, #f4fafd);
+    box-shadow: 0 9px 28px rgba(7, 59, 101, .055);
+}
+
+.m3-mineral-instruction
+{
+    border-left: 4px solid #1685c5;
+    border-radius: 0 11px 11px 0;
+    padding: 10px 14px;
+    background: #f1f9fc;
+}
+
+.m3-mineral-instruction p
+{
+    margin: 0;
+    color: #496b7e;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.75;
+}
+
+
+/* SCENE */
+
+.m3-mineral-scene
+{
+    position: relative;
+    display: block;
+    isolation: isolate;
+    width: 100%;
+    aspect-ratio: 1672 / 941;
+    overflow: visible;
+    border: 1px solid #cbe4ef;
+    border-radius: 19px;
+    background: #e5f5fb;
+    box-shadow: 0 8px 22px rgba(7, 59, 101, .07);
+}
+
+.m3-mineral-scene-media
+{
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+.m3-mineral-scene-image
+{
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+
+/* PIN LAYER */
+
+.m3-mineral-pin-layer
+{
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.m3-mineral-pin-anchor
+{
+    position: absolute;
+    z-index: 5;
+    width: 0;
+    height: 0;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+}
+
+.m3-mineral-pin-anchor.is-active
+{
+    z-index: 40;
+}
+
+.m3-mineral-pin
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    width: clamp(47px, 4.8vw, 62px);
+    height: clamp(47px, 4.8vw, 62px);
+    place-items: center;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    animation: m3MineralPinFloat 4.2s ease-in-out infinite;
+    transition: scale .2s ease, filter .2s ease;
+}
+
+.m3-mineral-pin svg
+{
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 4px 8px rgba(7, 59, 101, .19));
+}
+
+.m3-mineral-pin:hover,
+.m3-mineral-pin.is-active
+{
+    scale: 1.12;
+    filter: drop-shadow(0 7px 13px rgba(7, 59, 101, .24));
+}
+
+.m3-mineral-pin.is-active
+{
+    animation: m3MineralPinPop .35s ease-out;
+}
+
+.m3-mineral-pin-check
+{
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    width: 21px;
+    height: 21px;
+    place-items: center;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    color: #ffffff;
+    background: #25a66a;
+    font-size: 11px;
+    font-weight: 950;
+    transform: translate(15%, -15%);
+    box-shadow: 0 3px 8px rgba(37, 166, 106, .25);
+}
+
+
+/* POPUP */
+
+.m3-mineral-popover
+{
+    position: absolute;
+    z-index: 100;
+    display: grid;
+    width: min(290px, 36vw);
+    min-width: 190px;
+    gap: 9px;
+    border: 1px solid #d5e8f0;
+    border-radius: 17px;
+    padding: 15px;
+    color: #244b63;
+    background: rgba(255, 255, 255, .98);
+    box-shadow: 0 13px 35px rgba(7, 59, 101, .18);
+    backdrop-filter: blur(12px);
+    animation: m3MineralPopupIn .22s ease-out;
+}
+
+.m3-mineral-popup-left
+{
+    top: 50%;
+    right: 44px;
+    transform: translateY(-50%);
+}
+
+.m3-mineral-popup-right
+{
+    top: 50%;
+    left: 44px;
+    transform: translateY(-50%);
+}
+
+.m3-mineral-popup-top
+{
+    bottom: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.m3-mineral-popup-bottom
+{
+    top: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.m3-mineral-popover-header
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.m3-mineral-popover-header > span:nth-child(2)
+{
+    flex: 1;
+    color: #1685b7;
+    font-size: 8px;
+    font-weight: 950;
+    letter-spacing: .09em;
+}
+
+.m3-mineral-popover-icon
+{
+    display: grid;
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+    place-items: center;
+    border-radius: 9px;
+    color: #0876a9;
+    background: #e9f7fc;
+    font-weight: 950;
+}
+
+.m3-mineral-popover-close
+{
+    display: grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    border: 1px solid #e0edf2;
+    border-radius: 50%;
+    color: #73909f;
+    background: #f8fbfd;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.m3-mineral-popover-close:hover
+{
+    color: white;
+    background: #1685c5;
+}
+
+.m3-mineral-popover strong
+{
+    color: #073b65;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1.45;
+}
+
+.m3-mineral-popover p
+{
+    margin: 0;
+    color: #627b8b;
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+
+/* PROGRESS */
+
+.m3-mineral-progress
+{
+    display: grid;
+    gap: 9px;
+    border: 1px solid #e0edf2;
+    border-radius: 14px;
+    padding: 13px 15px;
+    background: #f8fcfe;
+}
+
+.m3-mineral-progress-heading
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.m3-mineral-progress-heading > div
+{
+    display: grid;
+    gap: 4px;
+}
+
+.m3-mineral-progress-heading span
+{
+    color: #1685b7;
+    font-size: 8px;
+    font-weight: 950;
+    letter-spacing: .1em;
+}
+
+.m3-mineral-progress-heading strong
+{
+    color: #31566d;
+    font-size: 11px;
+    font-weight: 850;
+}
+
+.m3-mineral-progress-heading b
+{
+    color: #1685c5;
+    font-size: 15px;
+}
+
+.m3-mineral-progress-track
+{
+    height: 7px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #e4eff4;
+}
+
+.m3-mineral-progress-track span
+{
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #1685c5, #25a66a);
+    transition: width .35s ease;
+}
+
+.m3-mineral-completion
+{
+    border: 1px solid #cce7d6;
+    border-left: 4px solid #25a66a;
+    border-radius: 13px;
+    padding: 15px;
+    color: #28684a;
+    background: #f0f9f3;
+    font-size: 11px;
+    line-height: 1.7;
+    animation: m3MineralPopupIn .3s ease;
+}
+
+
+/* ANIMATION */
+
+@keyframes m3MineralPinFloat
+{
+    0%, 100%
+    {
+        translate: 0 0;
+    }
+
+    50%
+    {
+        translate: 0 -7px;
+    }
+}
+
+@keyframes m3MineralPinPop
+{
+    0%
+    {
+        scale: 1;
+    }
+
+    55%
+    {
+        scale: 1.2;
+    }
+
+    100%
+    {
+        scale: 1.08;
+    }
+}
+
+@keyframes m3MineralPopupIn
+{
+    from
+    {
+        opacity: 0;
+        translate: 0 8px;
+    }
+
+    to
+    {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 700px)
+{
+    .m3-mineral-pin
+    {
+        width: 50px;
+        height: 50px;
+    }
+
+    .m3-mineral-popover
+    {
+        width: min(240px, 60vw);
+        min-width: 170px;
+    }
+}
+
+@media (max-width: 480px)
+{
+    .m3-mineral-shell
+    {
+        padding: 12px;
+    }
+
+    .m3-mineral-instruction p
+    {
+        font-size: 10px;
+    }
+
+    .m3-mineral-popover,
+    .m3-mineral-popup-left,
+    .m3-mineral-popup-right,
+    .m3-mineral-popup-top,
+    .m3-mineral-popup-bottom
+    {
+        top: calc(100% + 9px);
+        right: auto;
+        bottom: auto;
+        left: 50%;
+        width: min(220px, calc(100vw - 30px));
+        min-width: 0;
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    .m3-mineral-pin,
+    .m3-mineral-popover
+    {
+        animation: none;
+    }
+}

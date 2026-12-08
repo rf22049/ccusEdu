@@ -26,6 +26,9 @@ import {
     type M2ConditioningStep,
     type M2TechnologyCard,
     type M2SourceProfile,
+    type M2Placement,
+    type M3DiscoveryPoint,
+    type M3Placement,
 } from "@/lib/interactions/registry";
 
 
@@ -2438,6 +2441,308 @@ export default function InteractionEditor({
         );
     }
 
+    /* =====================================================
+    MATERI 03 — DISCOVERY PIN EDITOR
+    ===================================================== */
+
+    function renderM3DiscoveryEditor(
+        category: string,
+        help: string,
+        completionFallback: string
+    )
+    {
+        const points = parseJsonSetting<M3DiscoveryPoint>(
+            settings,
+            "points",
+            getInteractionListDefaults<M3DiscoveryPoint>(
+                tool.interactionType,
+                "points"
+            )
+        );
+
+
+        function updatePoint(
+            index: number,
+            patch: Partial<M3DiscoveryPoint>
+        )
+        {
+            updateJsonSetting(
+                "points",
+                points.map((point, pointIndex) =>
+                    pointIndex === index
+                        ? { ...point, ...patch }
+                        : point
+                )
+            );
+        }
+
+
+        return (
+            <div className="admin-interaction-item-list">
+
+                <p className="admin-interaction-help">
+                    {help}
+                </p>
+
+
+                {points.map((point, index) => (
+                    <div
+                        className="admin-interaction-item-card"
+                        key={point.id}
+                    >
+
+                        <div className="admin-interaction-item-heading">
+                            <strong>
+                                {category} {index + 1}
+                            </strong>
+
+                            <span>
+                                {point.id}
+                            </span>
+                        </div>
+
+
+                        <TextField
+                            label="Judul Popup"
+                            value={point.title}
+                            onChange={(value) =>
+                                updatePoint(index, {
+                                    title: value,
+                                })
+                            }
+                        />
+
+
+                        <TextField
+                            label="Isi Informasi"
+                            value={point.description}
+                            multiline
+                            rows={4}
+                            onChange={(value) =>
+                                updatePoint(index, {
+                                    description: value,
+                                })
+                            }
+                        />
+
+
+                        <div className="admin-interaction-grid">
+
+                            <NumberField
+                                label="Posisi Horizontal (X %)"
+                                value={point.x}
+                                min={0}
+                                max={100}
+                                onChange={(value) =>
+                                    updatePoint(index, {
+                                        x: Math.max(0, Math.min(100, value)),
+                                    })
+                                }
+                            />
+
+
+                            <NumberField
+                                label="Posisi Vertikal (Y %)"
+                                value={point.y}
+                                min={0}
+                                max={100}
+                                onChange={(value) =>
+                                    updatePoint(index, {
+                                        y: Math.max(0, Math.min(100, value)),
+                                    })
+                                }
+                            />
+
+                        </div>
+
+
+                        <label className="admin-interaction-field">
+
+                            <span>
+                                Posisi Popup
+                            </span>
+
+                            <select
+                                value={point.placement}
+                                onChange={(event) =>
+                                    updatePoint(index, {
+                                        placement:
+                                            event.target.value as M2Placement,
+                                    })
+                                }
+                            >
+                                <option value="right">
+                                    Kanan
+                                </option>
+
+                                <option value="left">
+                                    Kiri
+                                </option>
+
+                                <option value="top">
+                                    Atas
+                                </option>
+
+                                <option value="bottom">
+                                    Bawah
+                                </option>
+
+                            </select>
+
+                        </label>
+
+                        <label className="admin-interaction-field">
+                            <span>
+                                Posisi Popup
+                            </span>
+
+                            <select
+                                value={point.placement}
+                                onChange={(event) =>
+                                    updatePoint(index, {
+                                        placement: event.target.value as M3Placement,
+                                    })
+                                }
+                            >
+                                <option value="right">Kanan</option>
+                                <option value="left">Kiri</option>
+                                <option value="top">Atas</option>
+                                <option value="bottom">Bawah</option>
+                            </select>
+                        </label>
+                    </div>
+                ))}
+
+
+                <TextField
+                    label="Insight Setelah Semua Pin Dibuka"
+                    value={String(
+                        settings.completionFeedback
+                            ?? completionFallback
+                    )}
+                    multiline
+                    rows={3}
+                    onChange={(value) =>
+                        updateSetting(
+                            "completionFeedback",
+                            value
+                        )
+                    }
+                />
+
+            </div>
+        );
+    }
+
+
+    function renderM3Feedstock()
+    {
+        return renderM3DiscoveryEditor(
+            "Jalur Pemanfaatan CO₂",
+            "Atur informasi pada tiga jalur pemanfaatan CO₂. Judul, penjelasan, koordinat X/Y, serta posisi popup dapat diubah tanpa mengedit artwork.",
+            "CO₂ dapat dimanfaatkan sebagai bahan baku dalam proses industri tertentu."
+        );
+    }
+
+
+    function renderM3CarbonFate()
+    {
+        return renderM3DiscoveryEditor(
+            "Contoh Perjalanan Karbon",
+            "Atur informasi setiap produk. Jelaskan bagaimana karbon dapat bertahan dalam produk atau berpotensi dilepaskan kembali.",
+            "Pemanfaatan CO₂ perlu dinilai dari proses dan nasib karbon setelah produk digunakan."
+        );
+    }
+
+
+    function renderM3Mineralization()
+    {
+        return renderM3DiscoveryEditor(
+            "Tahapan Mineralisasi",
+            "Atur informasi tiga tahapan pada ilustrasi mineralisasi. Koordinat pin dapat disesuaikan dengan posisi fasilitas pada background.",
+            "Mineralisasi dapat mengubah CO₂ menjadi bentuk karbonat yang lebih stabil."
+        );
+    }
+
+
+    /* =====================================================
+    MATERI 03 — SCENARIO COMPARISON EDITOR
+    ===================================================== */
+
+    function renderM3ScenarioComparison()
+    {
+        return (
+            <div className="admin-interaction-item-list">
+
+                <p className="admin-interaction-help">
+                    Dua pilihan kartu dan gambar SK_1/SK_2
+                    menggunakan artwork yang sudah disediakan.
+                    Admin dapat mengatur petunjuk pilihan,
+                    petunjuk kembali, dan insight.
+                </p>
+
+
+                <div className="admin-interaction-item-card">
+
+                    <strong>
+                        Petunjuk Pilihan Skenario
+                    </strong>
+
+
+                    <TextField
+                        label="Instruksi ketika dua kartu ditampilkan"
+                        value={String(
+                            settings.selectionInstruction
+                            ?? "Pilih salah satu kartu skenario yang melayang."
+                        )}
+                        multiline
+                        onChange={(value) =>
+                            updateSetting(
+                                "selectionInstruction",
+                                value
+                            )
+                        }
+                    />
+
+
+                    <TextField
+                        label="Instruksi ketika detail dibuka"
+                        value={String(
+                            settings.returnInstruction
+                            ?? "Tekan tombol × untuk kembali ke pilihan skenario."
+                        )}
+                        multiline
+                        onChange={(value) =>
+                            updateSetting(
+                                "returnInstruction",
+                                value
+                            )
+                        }
+                    />
+
+                </div>
+
+
+                <TextField
+                    label="Insight Perbandingan"
+                    value={String(
+                        settings.completionFeedback
+                        ?? "Pemanfaatan CO₂ harus dinilai dari manfaat dan dampak emisinya secara keseluruhan."
+                    )}
+                    multiline
+                    rows={4}
+                    onChange={(value) =>
+                        updateSetting(
+                            "completionFeedback",
+                            value
+                        )
+                    }
+                />
+
+            </div>
+        );
+    }
+
     function renderCustomMaterialInteraction()
     {
         return (
@@ -2489,11 +2794,11 @@ export default function InteractionEditor({
             "m2-co2-conditioning": renderM2Conditioning,
             "m2-capture-matching": renderM2CaptureMatching,
             
-            // MATERI 03
-            "m3-co2-feedstock": renderCustomMaterialInteraction,
-            "m3-carbon-fate": renderCustomMaterialInteraction,
-            "m3-mineralization": renderCustomMaterialInteraction,
-            "m3-utilization-impact": renderCustomMaterialInteraction,
+            // MATERI 03 — INDEPENDENT EDITORS
+            "m3-co2-feedstock": renderM3Feedstock,
+            "m3-carbon-fate": renderM3CarbonFate,
+            "m3-mineralization": renderM3Mineralization,
+            "m3-utilization-impact": renderM3ScenarioComparison,
 };
 
         return editorRegistry[tool.interactionType]();

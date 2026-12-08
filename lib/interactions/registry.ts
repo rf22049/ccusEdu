@@ -100,6 +100,26 @@ export type M2SourceProfile = {
     placement: M2Placement;
 };
 
+/* =====================================================
+   MATERI 03 — CARBON UTILIZATION
+===================================================== */
+
+export type M3Placement =
+    | "left"
+    | "right"
+    | "top"
+    | "bottom";
+
+
+export type M3DiscoveryPoint = {
+    id: string;
+    title: string;
+    description: string;
+    x: number;
+    y: number;
+    placement: M3Placement;
+};
+
 export type ScenarioDefinition = {
     title: string;
     description: string;
@@ -393,6 +413,109 @@ const DEFAULT_M2_SOURCE_PROFILES: M2SourceProfile[] = [
     },
 ];
 
+/* =====================================================
+   MATERI 03 — FEEDSTOCK POINTS
+===================================================== */
+
+const DEFAULT_M3_FEEDSTOCK_POINTS: M3DiscoveryPoint[] = [
+    {
+        id: "chemistry",
+        title: "Bahan Kimia",
+        description:
+            "CO₂ dapat digunakan sebagai bahan baku atau komponen dalam proses produksi bahan kimia tertentu. Prosesnya membutuhkan teknologi dan bahan pendukung.",
+        x: 77,
+        y: 25,
+        placement: "left",
+    },
+    {
+        id: "mineral",
+        title: "Material Berbasis Mineral",
+        description:
+            "CO₂ dapat bereaksi dengan material yang mengandung mineral tertentu untuk menghasilkan material karbonat.",
+        x: 77,
+        y: 49,
+        placement: "left",
+    },
+    {
+        id: "industry",
+        title: "Proses Industri",
+        description:
+            "CO₂ dapat dimanfaatkan dalam proses industri tertentu. Manfaatnya perlu dinilai berdasarkan proses dan kebutuhan energinya.",
+        x: 77,
+        y: 75,
+        placement: "left",
+    },
+];
+
+
+/* =====================================================
+   MATERI 03 — CARBON FATE POINTS
+===================================================== */
+
+const DEFAULT_M3_CARBON_FATE_POINTS: M3DiscoveryPoint[] = [
+    {
+        id: "chemical-product",
+        title: "Bahan Kimia",
+        description:
+            "Karbon dapat berada dalam produk untuk suatu periode, tetapi dapat dilepaskan kembali bergantung pada penggunaan dan pengolahan akhirnya.",
+        x: 19,
+        y: 70,
+        placement: "right",
+    },
+    {
+        id: "mineral-product",
+        title: "Material Mineral",
+        description:
+            "Pada proses mineralisasi, karbon dapat berada dalam bentuk karbonat yang relatif stabil.",
+        x: 50,
+        y: 70,
+        placement: "top",
+    },
+    {
+        id: "industrial-product",
+        title: "Produk Industri",
+        description:
+            "Nasib karbon bergantung pada jenis produk, umur pemakaian, dan proses akhir produk tersebut.",
+        x: 81,
+        y: 70,
+        placement: "left",
+    },
+];
+
+
+/* =====================================================
+   MATERI 03 — MINERALIZATION POINTS
+===================================================== */
+
+const DEFAULT_M3_MINERALIZATION_POINTS: M3DiscoveryPoint[] = [
+    {
+        id: "co2-input",
+        title: "CO₂ Masuk",
+        description:
+            "CO₂ disalurkan ke proses mineralisasi dalam kondisi yang sesuai.",
+        x: 17,
+        y: 43,
+        placement: "right",
+    },
+    {
+        id: "reaction",
+        title: "Reaksi Mineral",
+        description:
+            "CO₂ berinteraksi dengan mineral yang sesuai melalui reaksi kimia.",
+        x: 45,
+        y: 48,
+        placement: "right",
+    },
+    {
+        id: "carbonate",
+        title: "Material Karbonat",
+        description:
+            "Reaksi dapat menghasilkan material karbonat yang mengandung karbon.",
+        x: 78,
+        y: 35,
+        placement: "left",
+    },
+];
 
 /* =========================================================
    INTERACTION REGISTRY
@@ -751,51 +874,75 @@ export const INTERACTION_REGISTRY: Record<
     },
 
     /* =====================================================
-       MATERI 03 — CARBON UTILIZATION
+    MATERI 03 — CARBON UTILIZATION
     ===================================================== */
 
     "m3-co2-feedstock": {
         type: "m3-co2-feedstock",
-        label: "M03 — Product Exploration",
+        label: "Product Exploration — CO₂ Feedstock",
         description:
             "Eksplorasi jalur pemanfaatan CO₂ melalui pin informasi.",
         defaultTitle: "Jelajahi Pemanfaatan CO₂",
         defaultInstructions:
-            "Tekan setiap pin untuk mengetahui contoh pemanfaatan CO₂.",
-        defaults: {},
+            "Tekan penanda pada setiap jalur untuk melihat contoh pemanfaatan CO₂.",
+        defaults: {
+            points: JSON.stringify(DEFAULT_M3_FEEDSTOCK_POINTS),
+
+            completionFeedback:
+                "CO₂ dapat dimanfaatkan sebagai bahan baku dalam proses industri tertentu.",
+        },
     },
 
     "m3-carbon-fate": {
         type: "m3-carbon-fate",
-        label: "M03 — Carbon Fate",
+        label: "Carbon Fate — Perjalanan Karbon",
         description:
             "Mempelajari perjalanan karbon setelah CO₂ digunakan dalam produk.",
         defaultTitle: "Ke Mana Karbon Pergi?",
         defaultInstructions:
-            "Pilih pin produk untuk melihat perjalanan karbon setelah digunakan.",
-        defaults: {},
+            "Pilih penanda pada setiap produk untuk mempelajari perjalanan karbon setelah digunakan.",
+        defaults: {
+            points: JSON.stringify(DEFAULT_M3_CARBON_FATE_POINTS),
+
+            completionFeedback:
+                "Pemanfaatan CO₂ perlu dinilai dari proses dan nasib karbon setelah produk digunakan.",
+        },
     },
 
     "m3-mineralization": {
         type: "m3-mineralization",
-        label: "M03 — Mineralization Stages",
+        label: "Mineralization Stages — Proses Mineralisasi",
         description:
             "Eksplorasi tahapan mineralisasi CO₂ melalui pin informasi.",
         defaultTitle: "Jelajahi Mineralisasi",
         defaultInstructions:
-            "Tekan setiap pin untuk mempelajari tahapan mineralisasi.",
-        defaults: {},
+            "Pilih penanda pada setiap tahapan untuk mempelajari proses mineralisasi.",
+        defaults: {
+            points: JSON.stringify(DEFAULT_M3_MINERALIZATION_POINTS),
+
+            completionFeedback:
+                "Mineralisasi dapat mengubah CO₂ menjadi bentuk karbonat yang lebih stabil.",
+        },
     },
 
     "m3-utilization-impact": {
         type: "m3-utilization-impact",
-        label: "M03 — Scenario Impact",
+        label: "Scenario Comparison — Dampak Pemanfaatan",
         description:
             "Membandingkan dua skenario pemanfaatan CO₂.",
         defaultTitle: "Bandingkan Dampak Pemanfaatan",
         defaultInstructions:
-            "Pilih kartu skenario untuk membaca informasi dan dampaknya.",
-        defaults: {},
+            "Pilih salah satu kartu skenario untuk melihat informasi dan dampaknya.",
+        defaults: {
+            selectionInstruction:
+                "Pilih salah satu kartu skenario yang melayang.",
+
+            returnInstruction:
+                "Tekan tombol × untuk kembali ke pilihan skenario.",
+
+            completionFeedback:
+                "Pemanfaatan CO₂ harus dinilai dari manfaat dan dampak emisinya secara keseluruhan.",
+        },
     },
 };
 

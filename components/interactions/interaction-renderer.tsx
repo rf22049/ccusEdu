@@ -57,8 +57,21 @@ import Co2ConditioningOrder from
 import CaptureTechnologyMatching from
     "@/components/interactions/materi-2/capture-technology-matching";
 
-import CarbonUtilizationInteraction from
-    "@/components/interactions/materi-3/carbon-utilization-interaction";
+/* =====================================================
+   MATERI 03 — CARBON UTILIZATION
+===================================================== */
+
+import Co2FeedstockExploration from
+    "@/components/interactions/materi-3/co2-feedstock-exploration";
+
+import CarbonFateExploration from
+    "@/components/interactions/materi-3/carbon-fate-exploration";
+
+import MineralizationStages from
+    "@/components/interactions/materi-3/mineralization-stages";
+
+import UtilizationScenarioComparison from
+    "@/components/interactions/materi-3/utilization-scenario-comparison";
 
 type RendererProps = {
     tool: SlideInteractionTool;
@@ -1943,11 +1956,11 @@ const INTERACTION_PLAYER_REGISTRY: Record<
     "m2-co2-conditioning": Co2ConditioningOrder,
     "m2-capture-matching": CaptureTechnologyMatching,
 
-    // MATERI 03
-    "m3-co2-feedstock": CarbonUtilizationInteraction,
-    "m3-carbon-fate": CarbonUtilizationInteraction,
-    "m3-mineralization": CarbonUtilizationInteraction,
-    "m3-utilization-impact": CarbonUtilizationInteraction,
+    // MATERI 03 — FOUR INDEPENDENT PLAYERS
+    "m3-co2-feedstock": Co2FeedstockExploration,
+    "m3-carbon-fate": CarbonFateExploration,
+    "m3-mineralization": MineralizationStages,
+    "m3-utilization-impact": UtilizationScenarioComparison,
 };
 
 

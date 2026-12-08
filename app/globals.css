@@ -15,3 +15,7 @@
 @import "../components/interactions/materi-2/co2-capture-drag.css";
 @import "../components/interactions/materi-2/co2-conditioning-order.css";
 @import "../components/interactions/materi-2/capture-technology-matching.css";
+@import "../components/interactions/materi-3/co2-feedstock-exploration.css";
+@import "../components/interactions/materi-3/carbon-fate-exploration.css";
+@import "../components/interactions/materi-3/mineralization-stages.css";
+@import "../components/interactions/materi-3/utilization-scenario-comparison.css";

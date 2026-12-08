@@ -181,16 +181,6 @@ export default function SiteFooter()
                         />
                     </span>
 
-                    {/* 02 — CCS */}
-                    <span className="footer-logo-item footer-logo-ccs">
-                        <Image
-                            src="/images/logo_ccs.png"
-                            alt="Logo CCS"
-                            width={85}
-                            height={85}
-                        />
-                    </span>
-
                     {/* 03 — UNIVERSITAS PERTAMINA */}
                     <span className="footer-logo-item footer-logo-uper">
                         <Image
