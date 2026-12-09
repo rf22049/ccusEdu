@@ -99,8 +99,11 @@
     background-color: #f3faff;
     background-image:
         linear-gradient(
-            rgba(243, 250, 255, 0.70),
-            rgba(243, 250, 255, 0.70)
+            90deg,
+            rgba(7, 59, 101, 0.38) 0%,
+            rgba(7, 59, 101, 0.30) 28%,
+            rgba(7, 59, 101, 0.12) 55%,
+            rgba(7, 59, 101, 0) 76%
         ),
         url("/images/BG.png");
 
@@ -127,7 +130,6 @@
 }
 
 /* FADE INTO THE ARTICLE GALLERY */
-
 .articlePage .spotlightSection::after
 {
     position: absolute;
@@ -160,7 +162,6 @@
     position: relative;
     z-index: 2;
 }
-
 
 /* ---------------------------------------------------------
    OUTER SPOTLIGHT CAROUSEL
@@ -405,7 +406,7 @@
 
     margin: 0;
 
-    color: #062d4d;
+    color: #FFFFFF;
 
     font-family: Manrope, Inter, sans-serif;
     font-size: clamp(72px, 7.8vw, 116px);
@@ -425,7 +426,7 @@
 
 .articlePage .spotlightIntroTitle span:last-child
 {
-    color: #5f8d25;
+    color: #B8E64A;
 }
 
 .articlePage .spotlightIntroContent > p
@@ -433,7 +434,7 @@
     max-width: 620px;
     margin: 25px 0 0;
 
-    color: #29495f;
+    color: #EDF8FF;
 
     font-size: 16px;
     font-weight: 600;
@@ -441,7 +442,6 @@
 }
 
 /* INTRO FOOTER */
-
 .articlePage .spotlightIntroFooter
 {
     display: flex;
@@ -451,7 +451,7 @@
 
     margin-top: 36px;
 
-    color: var(--article-muted);
+    color: rgba(237, 248, 255, 0.85);
 
     font-size: 9px;
     font-weight: 900;
@@ -465,20 +465,19 @@
 
     border-radius: 999px;
 
-    background: var(--article-green);
+    background: #B8E64A;
 }
 
 .articlePage .spotlightSwipeHint
 {
     margin-left: 15px;
 
-    color: rgba(115, 135, 149, 0.8);
+    color: rgba(237, 248, 255, 0.72);
 
     font-size: 8px;
     font-weight: 800;
     letter-spacing: 1px;
 }
-
 
 
 /* ---------------------------------------------------------
@@ -951,6 +950,13 @@
         transform 0.22s ease;
 }
 
+.articlePage .toolbar .searchBox,
+.articlePage .toolbar .articleDropdown .site-select-trigger
+{
+    height: 72px;
+    min-height: 72px;
+}
+
 .articlePage .searchBox:focus-within
 {
     transform: translateY(-1px);
@@ -1414,32 +1420,6 @@
 
     content: "";
     pointer-events: none;
-}
-
-.articlePage .cardNumber
-{
-    position: absolute;
-    z-index: 2;
-    top: 17px;
-    left: 17px;
-
-    display: grid;
-
-    width: 37px;
-    height: 37px;
-
-    place-items: center;
-
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    border-radius: 50%;
-
-    background: rgba(7, 48, 77, 0.62);
-    color: #ffffff;
-
-    font-size: 10px;
-    font-weight: 900;
-
-    backdrop-filter: blur(10px);
 }
 
 .articlePage .cardCategory
@@ -2281,5 +2261,15 @@ html[data-theme="dark"] .articlePage .clearSearch
     .articlePage
     {
         margin-top: -89px;
+    }
+}
+
+@media (max-width: 640px)
+{
+    .articlePage .toolbar .searchBox,
+    .articlePage .toolbar .articleDropdown .site-select-trigger
+    {
+        height: 65px;
+        min-height: 65px;
     }
 }

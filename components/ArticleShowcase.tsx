@@ -72,11 +72,9 @@ function ArrowIcon({ size = 17 }: { size?: number }) {
 }
 
 function EditorialVisual({
-  type,
-  number,
+    type,
 }: {
-  type: string;
-  number: string;
+    type: string;
 }) {
   return (
     <div className={`ccus-news-visual visual-${type}`} aria-hidden="true">
@@ -123,7 +121,6 @@ function EditorialVisual({
           <path d="m105 87 11 11 22-25" className="future-check" />
         </svg>
       )}
-      <span className="ccus-news-index">{number}</span>
       <span className="ccus-news-caption">CCS EDU <i /> KNOWLEDGE SERIES</span>
     </div>
   );
@@ -211,7 +208,7 @@ export default function ArticleShowcase() {
         key={`${duplicate ? "loop-" : ""}${item.number}`}
         aria-hidden={duplicate || undefined}
       >
-        <EditorialVisual type={item.visual} number={item.number} />
+        <EditorialVisual type={item.visual} />
         <div className="ccus-news-body">
           <div className="ccus-news-meta">
             <span className="ccus-news-type">BERITA</span>
@@ -538,17 +535,7 @@ export default function ArticleShowcase() {
         .ccus-news-visual .future-core { fill: #6bb48c; stroke: #3c8a6b; stroke-width: 2; }
         .ccus-news-visual .future-rays { fill: none; stroke: #57947c; stroke-width: 3; stroke-linecap: round; }
         .ccus-news-visual .future-check { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-
-        .ccus-news-index {
-          position: absolute;
-          top: 14px;
-          right: 17px;
-          color: rgba(18,75,55,.68);
-          font-size: 10px;
-          font-weight: 800;
-          letter-spacing: .12em;
-        }
-
+        
         .ccus-news-caption {
           position: absolute;
           bottom: 13px;
@@ -620,7 +607,7 @@ export default function ArticleShowcase() {
           gap: 7px;
           width: fit-content;
           margin-top: auto;
-          padding-top: 17px;
+          padding-top: 26px;
           color: #087b59;
           font-size: 11px;
           font-weight: 750;

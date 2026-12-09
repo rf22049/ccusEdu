@@ -34,11 +34,37 @@ const stages = [
         href: "/belajar-ccus/carbon-storage",
     },
 ];
-const toMapCoordinates = (latitude: number, longitude: number) =>
+
+/* =================================================
+   WORLD MAP COORDINATE SYSTEM
+   Map aspect ratio: 1774 / 887
+   Longitude: -180 to 180
+   Latitude: approximately 85 to -60
+================================================= */
+
+const MAP_BOUNDS = {
+    west: -180,
+    east: 180,
+    north: 85,
+    south: -60,
+};
+
+const toMapCoordinates = (
+    latitude: number,
+    longitude: number
+) =>
 {
+    const x =
+        ((longitude - MAP_BOUNDS.west) /
+        (MAP_BOUNDS.east - MAP_BOUNDS.west)) * 100;
+
+    const y =
+        ((MAP_BOUNDS.north - latitude) /
+        (MAP_BOUNDS.north - MAP_BOUNDS.south)) * 100;
+
     return {
-        x: Number(((longitude + 180) / 360 * 100).toFixed(2)),
-        y: Number(((90 - latitude) / 180 * 100).toFixed(2)),
+        x,
+        y,
     };
 };
 
@@ -92,8 +118,8 @@ const projects = [
         location: "Port Arthur, Texas",
         description: "Menangkap CO₂ dari proses produksi hidrogen di kompleks industri Port Arthur dan menyalurkannya untuk penyimpanan serta pemanfaatan.",
         status: "Operational",
-        latitude: 29.90,
-        longitude: -93.93,
+        latitude: 29.866497,
+        longitude: -93.965150,
         source: "https://www.airproducts.com/",
     },
     {
@@ -102,7 +128,7 @@ const projects = [
         location: "Thompsons, Texas",
         description: "Proyek penangkapan CO₂ dari unit pembangkit listrik berbahan bakar batu bara menggunakan teknologi post-combustion capture.",
         status: "Operational",
-        latitude: 9.478055,
+        latitude: 29.478055,
         longitude: -95.635555,
         source: "https://www.globalccsinstitute.com/",
     },
@@ -112,8 +138,8 @@ const projects = [
         location: "Coffeyville, Kansas",
         description: "Menangkap CO₂ dari proses gasifikasi petroleum coke yang digunakan untuk produksi hidrogen dan pupuk.",
         status: "Operational",
-        latitude: 37.04,
-        longitude: -95.62,
+        latitude: 29.477075,
+        longitude: -95.634892,
         source: "https://www.globalccsinstitute.com/",
     },
     {
@@ -136,8 +162,8 @@ const projects = [
         location: "Fort Saskatchewan, Alberta",
         description: "Menangkap CO₂ dari produksi hidrogen di fasilitas Scotford dan menyimpannya lebih dari dua kilometer di bawah permukaan.",
         status: "Operational",
-        latitude: 53.70,
-        longitude: -113.22,
+        latitude: 53.740470,
+        longitude: -113.023100,
         source: "https://www.shell.ca/en_ca/about-us/projects-and-sites/quest-carbon-capture-and-storage-project.html",
     },
     {
@@ -146,8 +172,8 @@ const projects = [
         location: "Estevan, Saskatchewan",
         description: "Proyek penangkapan karbon pada pembangkit listrik Boundary Dam Unit 3 yang mulai beroperasi pada 2014.",
         status: "Operational",
-        latitude: 49.07,
-        longitude: -102.98,
+        latitude: 49.095746,
+        longitude: -103.030413,
         source: "https://saskpower.com/our-power-future/infrastructure-projects/carbon-capture-and-storage/boundary-dam-carbon-capture-project",
     },
     {
@@ -156,18 +182,18 @@ const projects = [
         location: "Saskatchewan",
         description: "Proyek injeksi CO₂ pada lapangan minyak Weyburn dan Midale untuk enhanced oil recovery serta penelitian penyimpanan geologis.",
         status: "Operational",
-        latitude: 49.65,
-        longitude: -103.85,
+        latitude: 49.510000,
+        longitude: -103.680000,
         source: "https://ptrc.ca/",
     },
     {
         country: "Canada",
         name: "Alberta Carbon Trunk Line",
-        location: "Alberta",
+        location: "Redwater–Clive, Alberta (pipeline)",
         description: "Jaringan pipa yang mengangkut CO₂ dari sumber industri menuju fasilitas pemanfaatan dan penyimpanan bawah tanah.",
         status: "Operational",
-        latitude: 53.15,
-        longitude: -113.60,
+        latitude: 53.702873,
+        longitude: -113.210057,
         source: "https://www.enhanceenergy.com/",
     },
 
@@ -201,11 +227,10 @@ const projects = [
     {
         country: "Norway",
         name: "Snøhvit",
-        location: "Hammerfest, Barents Sea",
+        location: "Snøhvit Storage Area, Barents Sea",
         description: "Menangkap CO₂ dari pengolahan gas alam LNG dan menginjeksikannya ke reservoir bawah laut sejak 2008.",
-        status: "Operational",
-        latitude: 70.6854,
-        longitude: 23.59,
+        latitude: 71.500000,
+        longitude: 20.000000,
         source: "https://www.equinor.com/energy/snohvit",
     },
     {
@@ -238,8 +263,8 @@ const projects = [
         location: "Hellisheidi, Iceland",
         description: "Menyimpan CO₂ melalui mineralisasi dengan menginjeksikannya ke batuan basalt hingga membentuk mineral karbonat.",
         status: "Operational",
-        latitude: 64.04,
-        longitude: -21.40,
+        latitude: 64.037220,
+        longitude: -21.400830,
         source: "https://www.carbfix.com/",
     },
     {
@@ -248,8 +273,8 @@ const projects = [
         location: "Hellisheidi, Iceland",
         description: "Fasilitas Direct Air Capture yang mengambil CO₂ langsung dari atmosfer dan menyimpannya melalui mineralisasi batuan basalt.",
         status: "Operational",
-        latitude: 64.04,
-        longitude: -21.40,
+        latitude: 64.043950,
+        longitude: -21.399440,
         source: "https://climeworks.com/plant-orca",
     },
     {
@@ -258,8 +283,8 @@ const projects = [
         location: "Hellisheidi, Iceland",
         description: "Fasilitas Direct Air Capture yang terintegrasi dengan teknologi penyimpanan mineralisasi Carbfix.",
         status: "Operational",
-        latitude: 64.04,
-        longitude: -21.40,
+        latitude: 64.044200,
+        longitude: -21.415080,
         source: "https://climeworks.com/plant-mammoth",
     },
 
@@ -279,31 +304,31 @@ const projects = [
     {
         country: "Denmark",
         name: "Project Greensand",
-        location: "North Sea, Denmark",
+        location: "Nini West, Danish North Sea",
         description: "Proyek demonstrasi penyimpanan CO₂ offshore pada reservoir minyak dan gas yang telah habis.",
         status: "Demonstration",
-        latitude: 55.30,
-        longitude: 4.50,
+        latitude: 56.629910,
+        longitude: 5.275809,
         source: "https://www.projectgreensand.com/",
     },
     {
         country: "Netherlands",
         name: "Porthos",
-        location: "Rotterdam, Netherlands",
+        location: "P18-A Platform, North Sea",
         description: "Jaringan transportasi dan penyimpanan CO₂ di reservoir gas yang telah habis di bawah Laut Utara.",
         status: "Construction",
-        latitude: 51.92,
-        longitude: 4.48,
+        latitude: 52.127032,
+        longitude: 3.937997,
         source: "https://www.porthosco2.nl/",
     },
     {
         country: "United Kingdom",
         name: "Northern Endurance Partnership",
-        location: "North Sea, United Kingdom",
+        location: "Endurance Store, North Sea",
         description: "Infrastruktur transportasi dan penyimpanan CO₂ untuk mendukung industri di kawasan East Coast Cluster.",
         status: "Construction",
-        latitude: 54.70,
-        longitude: 0.80,
+        latitude: 54.365759,
+        longitude: 0.315623,
         source: "https://nepl.co.uk/",
     },
     {
@@ -322,8 +347,8 @@ const projects = [
         location: "Stockholm, Sweden",
         description: "Proyek Bioenergy with Carbon Capture and Storage untuk menangkap CO₂ biogenik dari fasilitas energi dan menyimpannya secara permanen.",
         status: "Construction",
-        latitude: 59.33,
-        longitude: 18.07,
+        latitude: 59.352000,
+        longitude: 18.105000,
         source: "https://www.stockholmexergi.se/",
     },
 
@@ -336,8 +361,8 @@ const projects = [
         location: "Uthmaniyah, Eastern Province",
         description: "Menangkap CO₂ dari fasilitas pemrosesan gas alam dan menggunakannya untuk enhanced oil recovery.",
         status: "Operational",
-        latitude: 25.30,
-        longitude: 49.30,
+        latitude: 24.800000,
+        longitude: 49.360000,
         source: "https://www.aramco.com/",
     },
     {
@@ -346,8 +371,8 @@ const projects = [
         location: "Abu Dhabi, UAE",
         description: "Menangkap CO₂ dari industri besi dan baja untuk kemudian disalurkan ke reservoir minyak.",
         status: "Operational",
-        latitude: 24.35,
-        longitude: 54.50,
+        latitude: 24.320000,
+        longitude: 54.470000,
         source: "https://www.adnoc.ae/",
     },
     {
@@ -367,11 +392,11 @@ const projects = [
     {
         country: "China",
         name: "Yanchang Petroleum Integrated Demonstration",
-        location: "Shaanxi Province",
+        location: "Jingbian, Shaanxi Province",
         description: "Proyek demonstrasi yang menangkap CO₂ dari industri kimia dan menggunakannya untuk enhanced oil recovery.",
         status: "Demonstration",
-        latitude: 36.60,
-        longitude: 109.50,
+        latitude: 37.404900,
+        longitude: 108.960400,
         source: "https://www.globalccsinstitute.com/",
     },
     {
@@ -390,18 +415,18 @@ const projects = [
         location: "Songyuan, Jilin",
         description: "Proyek injeksi CO₂ pada lapangan minyak Jilin untuk enhanced oil recovery.",
         status: "Operational",
-        latitude: 45.13,
-        longitude: 124.82,
+        latitude: 45.143320,
+        longitude: 124.787718,
         source: "https://www.cnpc.com.cn/",
     },
     {
         country: "China",
         name: "CNOOC Enping Storage Demonstration",
-        location: "Enping Oilfield, South China Sea",
+        location: "Enping 15-1, South China Sea",
         description: "Demonstrasi penyimpanan CO₂ offshore dengan injeksi karbon ke formasi geologi bawah laut.",
         status: "Demonstration",
-        latitude: 21.80,
-        longitude: 114.90,
+        latitude: 20.588500,
+        longitude: 113.475900,
         source: "https://www.cnooc.com.cn/",
     },
 
@@ -414,8 +439,8 @@ const projects = [
         location: "Teluk Bintuni, Papua Barat",
         description: "Proyek penangkapan dan penyimpanan CO₂ dari fasilitas LNG Tangguh dengan injeksi ke reservoir bawah tanah.",
         status: "Construction",
-        latitude: -2.40,
-        longitude:133.10,
+        latitude: -2.44314,
+        longitude: 133.139,
         source: "https://www.bp.com/",
     },
     {
@@ -423,9 +448,8 @@ const projects = [
         name: "PETRONAS Kasawari CCS",
         location: "Offshore Sarawak, South China Sea",
         description: "Menangkap CO₂ berkadar tinggi dari produksi gas alam dan menginjeksikannya ke reservoir bawah laut.",
-        status: "Construction",
-        latitude: 4.978269,
-        longitude:112.979203,
+        latitude: 4.980300,
+        longitude: 112.978700,
         source: "https://www.petronas.com/",
     },
     {
@@ -434,8 +458,8 @@ const projects = [
         location: "Arthit Field, Gulf of Thailand",
         description: "Proyek penangkapan dan penyimpanan CO₂ dari produksi gas alam di Teluk Thailand.",
         status: "Construction",
-        latitude: 9.50,
-        longitude: 101.50,
+        latitude: 8.260000,
+        longitude: 102.520000,
         source: "https://www.pttep.com/",
     },
 
@@ -448,8 +472,8 @@ const projects = [
         location: "Barrow Island, Western Australia",
         description: "CO₂ dipisahkan dari produksi gas alam dan diinjeksikan ke formasi geologi Dupuy sekitar dua kilometer di bawah Barrow Island.",
         status: "Operational",
-        latitude: -20.80,
-        longitude: 115.40,
+        latitude: -20.790000,
+        longitude: 115.449650,
         source: "https://australia.chevron.com/what-we-do/gorgon-project/carbon-capture-and-storage",
     },
     {
@@ -458,8 +482,8 @@ const projects = [
         location: "Cooper Basin, South Australia",
         description: "Fasilitas penangkapan dan penyimpanan CO₂ yang mulai melakukan injeksi pada September 2024.",
         status: "Operational",
-        latitude: -28.10,
-        longitude: 140.20,
+        latitude: -28.108380,
+        longitude: 140.202893,
         source: "https://www.santos.com/",
     },
 ].map((project) =>
@@ -1331,16 +1355,25 @@ export default function Home()
                                 >
                                     <svg
                                         viewBox="0 0 24 24"
-                                        width="15"
-                                        height="15"
+                                        width="16"
+                                        height="16"
                                         fill="none"
                                         stroke="currentColor"
-                                        strokeWidth="2"
+                                        strokeWidth="1.8"
                                         strokeLinecap="round"
                                         strokeLinejoin="round"
+                                        aria-hidden="true"
                                     >
-                                        <path d="M6 9h12l2 9a2 2 0 0 1-3 2l-4-3h-2l-4 3a2 2 0 0 1-3-2L6 9Z" />
-                                        <path d="M9 12v4M7 14h4M16 13h.01M18 16h.01" />
+                                        {/* Game controller body */}
+                                        <path
+                                            d="M7.1 6.5h9.8a4.3 4.3 0 0 1 4.2 5.1l-1 4.8a2.5 2.5 0 0 1-4.2 1.4l-2.4-2h-3l-2.4 2a2.5 2.5 0 0 1-4.2-1.4l-1-4.8a4.3 4.3 0 0 1 4.2-5.1Z"
+                                        />
+
+                                        {/* Directional pad */}
+                                        <path d="M8 10.5v4M6 12.5h4" />
+
+                                        {/* Action buttons */}
+                                        <path d="M15.5 11.5h.01M18 14h.01" />
                                     </svg>
                                 </span>
 
@@ -1776,11 +1809,7 @@ export default function Home()
                                 </button>))}
 
                             </div>
-
-                            <div className="project-directory-footer">
-                                {projects.length} proyek pilihan
-                            </div>
-
+                            
                         </aside>)}
 
                     </div>

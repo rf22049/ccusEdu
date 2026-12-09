@@ -12,12 +12,6 @@ export default function GameCatalog() {
         <main className="game-page">
             <div className="container game-shell">
                 <header className="game-heading">
-                    <div className="game-eyebrow">
-                        <span className="game-eyebrow-line" />
-                        <span>EXPLORE & PLAY</span>
-                        <span className="game-eyebrow-dot" />
-                    </div>
-
                     <h1>
                         Belajar dengan
                         <br />
@@ -33,16 +27,9 @@ export default function GameCatalog() {
 
                 <section className="game-selection">
                     <div className="game-selection-heading">
-                        <div>
-                            <span>CHOOSE YOUR EXPERIENCE</span>
-                            <h2>Pilih Permainan</h2>
-                        </div>
-
-                        <span className="game-selection-count">
-                            {String(activeGames.length).padStart(2, "0")} EXPERIENCES
-                        </span>
+                        <h2>Pilih Permainan</h2>
                     </div>
-
+            
                     {activeGames.length ? (
                         <div className="game-grid">
                             {activeGames.map((game, index) => (
@@ -97,17 +84,27 @@ export default function GameCatalog() {
 
                                                 <h3>{game.title}</h3>
                                             </div>
-
-                                            <span className="game-card-arrow">
-                                                →
-                                            </span>
                                         </div>
 
                                         <p>{game.description}</p>
 
                                         <div className="game-card-action">
                                             <span>{game.action}</span>
-                                            <span aria-hidden="true">↗</span>
+
+                                            <svg
+                                                className="game-card-action-arrow"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                aria-hidden="true"
+                                            >
+                                                <path
+                                                    d="M5 12H19M13 6L19 12L13 18"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.8"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                />
+                                            </svg>
                                         </div>
                                     </div>
                                 </Link>

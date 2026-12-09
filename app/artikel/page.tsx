@@ -830,7 +830,7 @@ function handleSpotlightKeyDown(
                     {filteredArticles.length > 0 ? (
                         <div className="articleGrid">
 
-                            {filteredArticles.map((article, index) => (
+                            {filteredArticles.map((article) => (
                                 <article
                                     key={article.id}
                                     className="articleCard"
@@ -848,11 +848,6 @@ function handleSpotlightKeyDown(
                                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                                             unoptimized
                                         />
-
-                                        <span className="cardNumber">
-                                            {String(index + 1).padStart(2, "0")}
-                                        </span>
-
                                         <span className="cardCategory">
                                             {article.category}
                                         </span>

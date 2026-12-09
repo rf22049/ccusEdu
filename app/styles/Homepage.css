@@ -2092,54 +2092,63 @@ GAME & COMPREHENSION CARDS
               }
 
 /* QUIZ KICKER */
-
-.quiz-kicker-mark {
+.quiz-kicker-mark
+{
     display: grid;
 
-    flex: 0 0 24px;
-
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
 
     place-items: center;
 
+    border: 1px solid rgba(22, 133, 189, 0.18);
     border-radius: 8px;
 
     color: #FFFFFF;
-    background: #16895E;
+    background: #1685BD;
 
-    font-size: 14px;
-    font-weight: 900;
+    box-shadow:
+        0 3px 8px rgba(22, 133, 189, 0.16);
 }
 
-              .activity-kicker svg {
-  width: 25px;
-  height: 25px;
+.activity-kicker svg {
+    width: 25px;
+    height: 25px;
 
-  flex: 0 0 25px;
-              }
+    flex: 0 0 25px;
+}
 
-              .activity-copy h3 {
-  margin: 0;
+.activity-kicker .quiz-kicker-mark svg
+{
+    display: block;
 
-  color: #073B65;
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+}
 
-  font-size: clamp(22px, 2.4vw, 31px);
-  font-weight: 900;
-  line-height: 1.17;
-  letter-spacing: -.045em;
-              }
+.activity-copy h3 {
+    margin: 0;
 
-              .activity-copy p {
-  margin: 13px 0 18px;
+    color: #073B65;
 
-  color: #6D8694;
+    font-size: clamp(22px, 2.4vw, 31px);
+    font-weight: 900;
+    line-height: 1.17;
+    letter-spacing: -.045em;
+}
 
-  font-size: 12px;
-  line-height: 1.7;
-              }
+.activity-copy p {
+    margin: 13px 0 18px;
 
-              .activity-coming-soon {
+    color: #6D8694;
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.activity-coming-soon {
     display: inline-flex;
 
     align-items: center;
@@ -2167,7 +2176,7 @@ GAME & COMPREHENSION CARDS
     background: #1685C5;
 }
 
-              .activity-button {
+.activity-button {
     display: inline-flex;
 
     min-height: 46px;
@@ -3556,8 +3565,9 @@ GAME & COMPREHENSION CARDS
     letter-spacing: -.035em;
 }
 
-.news-card-content > p {
-    margin: 0;
+.news-card-content > p
+{
+    margin: 0 0 22px;
 
     color: var(--home-muted);
 
@@ -3565,22 +3575,24 @@ GAME & COMPREHENSION CARDS
     line-height: 1.7;
 }
 
-.news-card-content > a {
+.news-card-content > a
+{
     display: inline-flex;
 
     min-height: 35px;
+    width: fit-content;
 
     align-items: center;
     gap: 9px;
 
-    margin-top: auto;
+    /* Jarak tetap dari deskripsi */
+    margin-top: 0;
     padding: 8px 12px;
 
     border: 1px solid #D1E8F0;
     border-radius: 999px;
 
     color: #0B679A;
-
     background: #F0F8FC;
 
     font-size: 11px;

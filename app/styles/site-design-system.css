@@ -634,7 +634,7 @@ html[data-theme="dark"] .admin-card-button {
 }
 
 body:has(.about-page) .site-footer::before {
-  background: #fff;
+    background: var(--footer-curve-color, #fff);
 }
 
 html[data-theme="dark"] body:has(.about-page) .site-footer::before {
@@ -892,4 +892,124 @@ html[data-theme="dark"] .about-team-heading p {
   html[data-theme="dark"] .site-header .theme-toggle-thumb {
     transform: translateX(14px);
   }
+}
+
+/* =========================================================
+   FOOTER CURVE — MATCH EACH PAGE BACKGROUND
+========================================================= */
+
+/* BERANDA */
+body:has(.ccus-homepage)
+{
+    --footer-curve-color: #F6FBFD;
+}
+
+/* BELAJAR CCS */
+body:has(.learn-page)
+{
+    --footer-curve-color: #EAF5FA;
+}
+
+/* DETAIL PEMBELAJARAN */
+body:has(.lesson-page)
+{
+    --footer-curve-color: #E3F1F7;
+}
+
+/* MATERI & MODUL */
+body:has(.materials-page)
+{
+    --footer-curve-color: #EAF6FB;
+}
+
+/* BERITA */
+body:has(.articlePage)
+{
+    --footer-curve-color: #F3F9FC;
+}
+
+/* DETAIL BERITA */
+body:has(.articleDetailPage)
+{
+    --footer-curve-color: #F4F9FC;
+}
+
+/* UJI PEMAHAMAN */
+body:has(.quiz-page)
+{
+    --footer-curve-color: #E2F2F7;
+}
+
+/* PERMAINAN */
+body:has(.game-page)
+{
+    --footer-curve-color: #073B65;
+}
+
+/* TENTANG KAMI */
+body:has(.about-page)
+{
+    --footer-curve-color: #FFFFFF;
+}
+
+/* =========================================================
+   FOOTER CURVE — PAGE BACKGROUND MATCHING
+========================================================= */
+
+/* 01 — BELAJAR CCS */
+body:has(.learn-page) .site-footer::before
+{
+    background: linear-gradient(
+        90deg,
+        #EAF5FA 0%,
+        #D8EBF5 50%,
+        #EAF5FA 100%
+    );
+}
+
+/* 02 — PERMAINAN */
+body:has(.game-page) .site-footer::before
+{
+    background: linear-gradient(
+        90deg,
+        #1B5C6F 0%,
+        #126395 50%,
+        #167DB3 100%
+    );
+}
+
+/* 03 — UJI PEMAHAMAN */
+body:has(.quiz-page) .site-footer::before
+{
+    background: linear-gradient(
+        90deg,
+        #D2E7F0 0%,
+        #E2EFF3 50%,
+        #D7EBE2 100%
+    );
+}
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+html[data-theme="dark"] body:has(.learn-page) .site-footer::before,
+html[data-theme="dark"] body:has(.quiz-page) .site-footer::before
+{
+    background: linear-gradient(
+        90deg,
+        #102D43 0%,
+        #123C55 50%,
+        #174C61 100%
+    );
+}
+
+html[data-theme="dark"] body:has(.game-page) .site-footer::before
+{
+    background: linear-gradient(
+        90deg,
+        #1B5C6F 0%,
+        #126395 50%,
+        #167DB3 100%
+    );
 }

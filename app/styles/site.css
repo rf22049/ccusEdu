@@ -1815,8 +1815,7 @@ button {
         );
 }
 
-/* TOP CURVE */
-
+/* TOP CURVE — MATCH THE SECTION ABOVE */
 .site-footer::before
 {
     position: absolute;
@@ -1830,7 +1829,7 @@ button {
 
     border-radius: 50%;
 
-    background: #FFFFFF;
+    background: var(--footer-curve-color, #F7FBFE);
 
     content: "";
 }
