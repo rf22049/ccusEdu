@@ -522,44 +522,6 @@
     max-width: 800px;
 }
 
-.articleDetailPage .detailIntroduction
-{
-    position: relative;
-
-    margin: 0 0 43px;
-    padding: 24px 26px 24px 30px;
-
-    overflow: hidden;
-
-    border: 1px solid var(--detail-border);
-    border-radius: 0 17px 17px 0;
-
-    background: var(--detail-background);
-}
-
-.articleDetailPage .detailIntroductionAccent
-{
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-
-    width: 5px;
-
-    background: var(--detail-lime);
-}
-
-.articleDetailPage .detailIntroduction p
-{
-    margin: 0;
-
-    color: var(--detail-navy);
-
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.85;
-}
-
 .articleDetailPage .detailSection
 {
     padding: 0 0 36px;
@@ -659,70 +621,6 @@
     background: var(--detail-green);
 
     content: "";
-}
-
-/* ---------------------------------------------------------
-   7. ARTICLE ENDING
---------------------------------------------------------- */
-
-.articleDetailPage .detailEnd
-{
-    display: flex;
-    align-items: flex-start;
-    gap: 17px;
-
-    margin-top: 12px;
-    padding: 25px;
-
-    border: 1px solid rgba(22, 133, 189, 0.15);
-    border-radius: 18px;
-
-    background:
-        linear-gradient(
-            120deg,
-            #eef8fc,
-            #f7fbfd
-        );
-}
-
-.articleDetailPage .detailEndIcon
-{
-    display: grid;
-
-    width: 43px;
-    height: 43px;
-    flex: 0 0 43px;
-
-    place-items: center;
-
-    border-radius: 13px;
-
-    background: var(--detail-navy);
-    color: var(--detail-lime);
-
-    font-size: 10px;
-    font-weight: 900;
-    letter-spacing: -0.5px;
-}
-
-.articleDetailPage .detailEnd strong
-{
-    display: block;
-
-    color: var(--detail-navy-dark);
-
-    font-size: 14px;
-    font-weight: 900;
-}
-
-.articleDetailPage .detailEnd p
-{
-    margin: 8px 0 0;
-
-    color: var(--detail-muted);
-
-    font-size: 12px;
-    line-height: 1.8;
 }
 
 /* BACK TO GALLERY BUTTON */
@@ -1149,8 +1047,6 @@ html[data-theme="dark"] .articleDetailPage
 html[data-theme="dark"] .articleDetailPage .detailTitle,
 html[data-theme="dark"] .articleDetailPage .detailSidebarHeader strong,
 html[data-theme="dark"] .articleDetailPage .detailSection h2,
-html[data-theme="dark"] .articleDetailPage .detailIntroduction p,
-html[data-theme="dark"] .articleDetailPage .detailEnd strong,
 html[data-theme="dark"] .articleDetailPage .relatedHeading h2,
 html[data-theme="dark"] .articleDetailPage .relatedContent h3
 {
@@ -1175,16 +1071,9 @@ html[data-theme="dark"] .articleDetailPage .detailSidebarNumber
     color: #7ac5e6;
 }
 
-html[data-theme="dark"] .articleDetailPage .detailIntroduction,
 html[data-theme="dark"] .articleDetailPage .detailSection li
 {
     background: #142d3d;
-}
-
-html[data-theme="dark"] .articleDetailPage .detailEnd
-{
-    border-color: #294b61;
-    background: #173347;
 }
 
 html[data-theme="dark"] .articleDetailPage .detailBottomBack,
@@ -1314,17 +1203,6 @@ html[data-theme="dark"] .articleDetailPage .relatedCard:hover .relatedRead
         font-size: 11px;
     }
 
-    .articleDetailPage .detailIntroduction
-    {
-        margin-bottom: 33px;
-        padding: 19px 18px 19px 22px;
-    }
-
-    .articleDetailPage .detailIntroduction p
-    {
-        font-size: 13px;
-    }
-
     .articleDetailPage .detailSection
     {
         padding-bottom: 28px;
@@ -1355,29 +1233,6 @@ html[data-theme="dark"] .articleDetailPage .relatedCard:hover .relatedRead
     .articleDetailPage .detailSection li::before
     {
         left: 13px;
-    }
-
-    .articleDetailPage .detailEnd
-    {
-        gap: 13px;
-        padding: 19px;
-    }
-
-    .articleDetailPage .detailEndIcon
-    {
-        width: 38px;
-        height: 38px;
-        flex-basis: 38px;
-    }
-
-    .articleDetailPage .detailEnd strong
-    {
-        font-size: 12px;
-    }
-
-    .articleDetailPage .detailEnd p
-    {
-        font-size: 11px;
     }
 
     .articleDetailPage .relatedSection
