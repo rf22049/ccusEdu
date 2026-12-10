@@ -1260,7 +1260,6 @@ export default function Home()
                                         {/* STORED CO2 */}
 
                                         <div className="lab-result-card stored-result">
-
                                             <span>
                                                 CO₂ TERSIMPAN
                                             </span>
@@ -1276,7 +1275,6 @@ export default function Home()
                                         </div>
 
                                         {/* REMAINING EMISSION */}
-
                                         <div className="lab-result-card remaining-result">
 
                                             <span>
@@ -1678,8 +1676,8 @@ export default function Home()
                             </button>))}
 
                             {/* =================================================
-    PROJECT INFORMATION NEAR THE PIN
-================================================= */}
+                                PROJECT INFORMATION NEAR THE PIN
+                            ================================================= */}
 
                             {activeProject !== null && (() =>
                             {
@@ -1738,8 +1736,8 @@ export default function Home()
                         </div>
 
                         {/* =================================================
-            LIQUID GLASS PROJECT DIRECTORY
-        ================================================= */}
+                            LIQUID GLASS PROJECT DIRECTORY
+                        ================================================= */}
 
                         {projectDirectoryOpen && (<aside className="project-directory-popover" id="project-directory">
 
