@@ -5,12 +5,30 @@ import {
 } from "@/lib/server/database";
 import { serviceUnavailable } from "@/lib/server/api";
 import { isSameOriginRequest } from "@/lib/server/http";
-import { normalizeSiteContent } from "@/lib/site-content";
+import {
+    getDefaultSiteContent,
+    normalizeSiteContent,
+} from "@/lib/site-content";
 
 export async function GET(request: Request) {
   const origin = request.headers.get("origin");
   if (origin && !isSameOriginRequest(request)) {
     return Response.json({ error: "Permintaan tidak diizinkan." }, { status: 403 });
+  }
+
+  if (!process.env.DATABASE_URL)
+  {
+      return Response.json(
+          {
+              content: getDefaultSiteContent(),
+              updatedAt: null,
+          },
+          {
+              headers: {
+                  "Cache-Control": "no-store",
+              },
+          }
+      );
   }
 
   try {

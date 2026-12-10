@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import SiteSelect from "@/components/site-select";
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useSiteContent } from "@/lib/use-site-content";
 const ASSET = "/assets/homepage-carbon-journey";
 const stages = [
@@ -610,6 +610,8 @@ function LearningPathIcon({ type }: {
 
 type CarbonSimulationResult = {
     baseline: number;
+    captureRate: number;
+    capacity: number;
     captured: number;
     stored: number;
     buffered: number;
@@ -707,29 +709,35 @@ export default function Home()
   
     function runCarbonSimulation()
     {
-        /*
-         * EDUCATATIONAL MODEL
-         *
-         * Baseline emissions: 100 tonnes/day.
-         * Capture potential: baseline x capture rate.
-         * Storage: limited by selected storage capacity.
-         *
-         * Captured but not stored CO2 is temporarily buffered
-         * in this simplified model.
-         */
         const baseline = 100;
-        const captured = Math.round(baseline * captureRate / 100);
         const capacity = Number(storageCapacity);
-        const stored = Math.min(captured, capacity);
-        const buffered = captured - stored;
+
+        const captured = Math.round(
+            baseline * captureRate / 100
+        );
+
+        const stored = Math.min(
+            captured,
+            capacity
+        );
+
+        const buffered = Math.max(
+            captured - stored,
+            0
+        );
+
         const remaining = baseline - captured;
+
         setSimulationResult({
             baseline,
+            captureRate,
+            capacity,
             captured,
             stored,
             buffered,
-            remaining
+            remaining,
         });
+
         setSimulationRun((currentRun) => currentRun + 1);
     }
     return (<main className="ccus-homepage" id="beranda">
@@ -869,25 +877,31 @@ export default function Home()
                 </div>
 
                 <div className="stage-grid">
-                    {stages.map((stage, index) => (<Fragment key={stage.number}>
-
-                        {/* STAGE CARD */}
-                        <Link href={stage.href} className="stage-card reveal" aria-label={`Pelajari materi ${stage.title}`} style={{
-                            transitionDelay: `${index * 900}ms`,
-                        }}>
-
+                    {stages.map((stage, index) => (
+                        <Link
+                            key={stage.number}
+                            href={stage.href}
+                            className="stage-card reveal"
+                            aria-label={`Pelajari materi ${stage.title}`}
+                            style={{
+                                transitionDelay: `${index * 150}ms`,
+                            }}
+                        >
                             <div className="stage-image">
-
-                                <Image src={stage.image} alt={`Ilustrasi ${stage.title}`} width={800} height={400} sizes="(max-width: 700px) 90vw, 33vw" />
+                                <Image
+                                    src={stage.image}
+                                    alt={`Ilustrasi ${stage.title}`}
+                                    width={800}
+                                    height={400}
+                                    sizes="(max-width: 700px) 90vw, 33vw"
+                                />
 
                                 <span className="stage-category">
                                     {stage.category}
                                 </span>
-
                             </div>
 
                             <div className="stage-content">
-
                                 <h3>{stage.title}</h3>
 
                                 <h4>{stage.subtitle}</h4>
@@ -898,24 +912,9 @@ export default function Home()
                                     Pelajari tahap ini
                                     <ArrowIcon size={17} />
                                 </span>
-
                             </div>
-
                         </Link>
-
-                        {/* CONNECTING ARROW */}
-                        {index < stages.length - 1 && (<div className="stage-connector reveal" style={{
-                            transitionDelay: `${index * 900 + 450}ms`,
-                        }} aria-hidden="true">
-
-                            <svg viewBox="0 0 48 48" fill="none">
-                                <path className="stage-arrow-line" d="M5 24H38M27 12L39 24L27 36" />
-                            </svg>
-
-                        </div>)}
-
-                    </Fragment>))}
-
+                    ))}
                 </div>
 
             </div>
@@ -1218,24 +1217,38 @@ export default function Home()
                                 >
 
                                     <div className="lab-results-heading">
-
                                         <div>
+                                            <span>SIMULATION OUTPUT</span>
 
-                                            <span>
-                                                SIMULATION OUTPUT
-                                            </span>
-
-                                            <h4>
-                                                Hasil Simulasi
-                                            </h4>
-
+                                            <h4>Hasil Simulasi</h4>
                                         </div>
 
                                         <span className="lab-results-model">
-                                            MODEL · 100 TON CO₂ / HARI
+                                            EMISI AWAL {simulationResult.baseline} TON/HARI
+                                            {" · "}
+                                            CAPTURE {simulationResult.captureRate}%
+                                            {" · "}
+                                            KAPASITAS SIMPAN {simulationResult.capacity} TON/HARI
                                         </span>
-
                                     </div>
+
+                                    {simulationResult.buffered > 0 && (
+                                        <div className="lab-results-buffered">
+                                            <span aria-hidden="true">!</span>
+
+                                            <p>
+                                                <strong>
+                                                    {simulationResult.buffered} ton CO₂ / hari
+                                                </strong>
+                                                {" "}sudah ditangkap tetapi belum dapat disimpan.
+                                                Kapasitas penyimpanan yang dipilih adalah{" "}
+                                                <strong>
+                                                    {simulationResult.capacity} ton CO₂ / hari.
+                                                </strong>
+                                            </p>
+                                        </div>
+                                    )}
+
 
                                     <div className="lab-results-grid">
 
@@ -1293,26 +1306,10 @@ export default function Home()
 
                                     </div>
 
-                                    {simulationResult.buffered > 0 && (
-
-                                        <div className="lab-results-buffered">
-
-                                            <span>!</span>
-
-                                            <p>
-                                                <strong>
-                                                    {simulationResult.buffered} ton CO₂ / hari
-                                                </strong>
-                                                {" "}belum tertampung dalam kapasitas
-                                                penyimpanan yang dipilih.
-                                            </p>
-
-                                        </div>
-
-                                    )}
-
                                     <p className="lab-results-unit">
-                                        Perhitungan menggunakan emisi awal 100 ton CO₂ per hari.
+                                        Emisi awal ditetapkan sebesar 100 ton CO₂ per hari.
+                                        CO₂ tertangkap dihitung berdasarkan tingkat penangkapan,
+                                        sedangkan CO₂ tersimpan dibatasi oleh kapasitas yang dipilih.
                                         Hasil merupakan model edukatif, bukan prediksi fasilitas nyata.
                                     </p>
 
