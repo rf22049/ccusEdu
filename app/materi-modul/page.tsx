@@ -244,7 +244,7 @@ export default function MaterialsPage() {
                             ) : material.category === "modul" ? (
                                 <img
                                     className="material-card-image"
-                                    src="/images/ccus_edu_asset_library/ccus_process_nature/ccus_process_nature_04.png"
+                                    src="/assets/Modul/Modul_Cover_1.png"
                                     alt=""
                                     width={220}
                                     height={126}

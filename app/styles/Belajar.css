@@ -1555,14 +1555,15 @@ html[data-theme="dark"] .lesson-loading-art
         box-shadow 0.28s ease;
 }
 
-.material-card:hover
+.material-card:hover,
+.learn-page.has-scroll-reveal .material-card.reveal.is-visible:hover
 {
-    transform: translateY(-6px);
+    transform: translateY(-7px);
 
     border-color: #AED5E5;
 
     box-shadow:
-        0 20px 42px rgba(7, 59, 101, 0.105);
+        0 22px 46px rgba(7, 59, 101, 0.16);
 }
 
 .material-card.is-completed
@@ -1840,7 +1841,9 @@ html[data-theme="dark"] .lesson-loading-art
         box-shadow 0.25s ease;
 }
 
-.material-button:hover
+.material-button:hover,
+.material-card:hover .material-button,
+.material-card:focus-visible .material-button
 {
     transform: translateY(-3px);
 
@@ -3467,6 +3470,7 @@ html[data-theme="dark"] .learn-section-heading h2
     color: #EAF7FC;
 }
 
+html[data-theme="dark"] .learn-eyebrow,
 html[data-theme="dark"] .learn-hero-copy h1,
 html[data-theme="dark"] .learn-section-heading h2,
 html[data-theme="dark"] .lesson-hero-copy h1,

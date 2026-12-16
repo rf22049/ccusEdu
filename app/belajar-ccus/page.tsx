@@ -473,7 +473,8 @@ export default function LearningIndexPage()
                                 : 0;
 
                         return (
-                            <article
+                            <Link
+                                href={`/belajar-ccus/${material.slug}`}
                                 className={`material-card reveal${
                                     isCompleted
                                         ? " is-completed"
@@ -481,6 +482,7 @@ export default function LearningIndexPage()
                                 }`}
                                 id={`material-${material.number}`}
                                 key={material.slug}
+                                aria-label={`${isCompleted ? "Pelajari kembali" : "Mulai belajar"} ${toCcsLabel(material.title)}`}
                                 style={{
                                     transitionDelay: `${(index % 3) * 110}ms`,
                                 }}
@@ -540,10 +542,7 @@ export default function LearningIndexPage()
                                         </div>
                                     </div>
 
-                                    <Link
-                                        href={`/belajar-ccus/${material.slug}`}
-                                        className="material-button"
-                                    >
+                                    <span className="material-button">
                                         <span>
                                             {isCompleted
                                                 ? "Pelajari Kembali"
@@ -558,9 +557,9 @@ export default function LearningIndexPage()
                                         >
                                             →
                                         </span>
-                                    </Link>
+                                    </span>
                                 </div>
-                            </article>
+                            </Link>
                         );
                     })}
                 </div>

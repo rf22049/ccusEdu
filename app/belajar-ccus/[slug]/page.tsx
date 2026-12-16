@@ -1,57 +1,49 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 import LessonPlayer from "@/components/lesson-player";
 
 import {
-    ensureDatabase,
-    getDatabasePool,
-    parseDatabaseJson,
-} from "@/lib/server/database";
-
-import {
-    normalizeSiteContent,
-} from "@/lib/site-content";
+    learningMaterials,
+    type LearningMaterial,
+} from "@/lib/materials";
 
 
-async function getMaterialBySlug(slug: string)
+/* =================================================
+   STATIC MATERIAL ROUTES
+================================================= */
+function getMaterialBySlug(
+    slug: string
+): LearningMaterial | undefined
 {
-    await ensureDatabase();
-
-    const result = await getDatabasePool().query<{
-        content: unknown;
-    }>(
-        "SELECT content FROM site_content WHERE id = 1"
+    return learningMaterials.find(
+        (material) =>
+            material.slug === slug
+            && material.status !== "draft"
     );
-
-    const row = result.rows[0];
-
-    if (!row)
-    {
-        return undefined;
-    }
-
-    const content = normalizeSiteContent(
-        parseDatabaseJson(row.content)
-    );
-
-    const material = content?.lessons.find(
-        (item) => item.slug === slug
-    );
-
-    if (!material || material.status === "draft")
-    {
-        return undefined;
-    }
-
-    return material;
 }
 
 
-// ==========================================
-// DYNAMIC METADATA
-// ==========================================
+/* =================================================
+   GENERATE ALL MATERIAL ROUTES AT BUILD TIME
+================================================= */
+
+export function generateStaticParams()
+{
+    return learningMaterials
+        .filter(
+            (material) =>
+                material.status !== "draft"
+        )
+        .map((material) => ({
+            slug: material.slug,
+        }));
+}
+
+
+/* =================================================
+   MATERIAL METADATA
+================================================= */
 
 export async function generateMetadata({
     params,
@@ -61,25 +53,29 @@ export async function generateMetadata({
 {
     const { slug } = await params;
 
-    const material = await getMaterialBySlug(slug);
+    const material = getMaterialBySlug(slug);
+
+    if (!material)
+    {
+        return {
+            title: "Materi Belajar CCS — CCS Edu",
+            description:
+                "Pelajari materi CCS secara interaktif.",
+        };
+    }
 
     return {
-        title: material
-            ? `${material.title} — CCS Edu`
-            : "Materi Belajar CCS — CCS Edu",
-
-        description:
-            material?.description ??
-            "Pelajari materi CCS secara interaktif.",
+        title: `${material.title} — CCS Edu`,
+        description: material.description,
     };
 }
 
 
-// ==========================================
-// LESSON CONTENT
-// ==========================================
+/* =================================================
+   MATERIAL PAGE
+================================================= */
 
-async function LessonContent({
+export default async function LessonPage({
     params,
 }: {
     params: Promise<{ slug: string }>;
@@ -87,7 +83,7 @@ async function LessonContent({
 {
     const { slug } = await params;
 
-    const material = await getMaterialBySlug(slug);
+    const material = getMaterialBySlug(slug);
 
     if (!material)
     {
@@ -96,33 +92,5 @@ async function LessonContent({
 
     return (
         <LessonPlayer material={material} />
-    );
-}
-
-
-// ==========================================
-// PAGE
-// ==========================================
-
-export default function LessonPage({
-    params,
-}: {
-    params: Promise<{ slug: string }>;
-})
-{
-    return (
-        <Suspense
-            fallback={
-                <main className="learn-page">
-                    <div className="container">
-                        <p role="status">
-                            Loading materi...
-                        </p>
-                    </div>
-                </main>
-            }
-        >
-            <LessonContent params={params} />
-        </Suspense>
     );
 }

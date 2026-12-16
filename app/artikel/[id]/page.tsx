@@ -181,16 +181,6 @@ export default function ArticleDetailPage(
                         {/* MAIN ARTICLE */}
                         <article className="detailContent">
 
-                            <div className="detailIntroduction">
-
-                                <span className="detailIntroductionAccent" />
-
-                                <p>
-                                    {article.excerpt}
-                                </p>
-
-                            </div>
-
                             {article.sections.map((section, index) => (
                                 <section
                                     key={section.heading}
@@ -223,29 +213,6 @@ export default function ArticleDetailPage(
 
                                 </section>
                             ))}
-
-                            {/* ARTICLE ENDING */}
-                            <div className="detailEnd">
-
-                                <span className="detailEndIcon">
-                                    CCS
-                                </span>
-
-                                <div>
-
-                                    <strong>
-                                        Terus jelajahi pengetahuan CCS.
-                                    </strong>
-
-                                    <p>
-                                        Temukan pembahasan lainnya dan
-                                        perluas pemahamanmu mengenai
-                                        teknologi rendah karbon.
-                                    </p>
-
-                                </div>
-
-                            </div>
 
                         </article>
 

@@ -43,7 +43,6 @@ export default function AboutPage() {
       <section className="about-team-section" aria-labelledby="about-team-title">
         <div className="container">
           <div className="about-team-heading">
-            <span className="about-kicker">DI BALIK CCS EDU</span>
             <h2 id="about-team-title">Tim CCS</h2>
           </div>
           <div className="about-team-grid">

@@ -638,7 +638,7 @@ body:has(.about-page) .site-footer::before {
 }
 
 html[data-theme="dark"] body:has(.about-page) .site-footer::before {
-  background: #fff;
+  background: #102d43;
 }
 
 .about-page .about-hero::before,
@@ -732,24 +732,31 @@ html[data-theme="dark"] body:has(.about-page) .site-footer::before {
 }
 
 html[data-theme="dark"] .about-page {
-  background: #fff;
+  color: #e4f2f8;
+  background: #102d43;
 }
 
 html[data-theme="dark"] .about-page .about-hero {
-  background: linear-gradient(180deg, #0b4567 0%, #123f59 58%, #fff 100%);
+  background: linear-gradient(180deg, #0b4567 0%, #123f59 58%, #102d43 100%);
 }
 
 html[data-theme="dark"] .about-team-section {
-  background: #fff;
+  background: #102d43;
 }
 
-html[data-theme="dark"] .about-team-heading h2,
+html[data-theme="dark"] .about-team-heading h2 {
+  color: #effaff;
+}
+
 html[data-theme="dark"] .about-team-member h3 {
-  color: var(--brand-navy);
+  border-color: #365d70;
+  color: #effaff;
+  background: #173c54;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .16);
 }
 
 html[data-theme="dark"] .about-team-heading p {
-  color: var(--brand-muted);
+  color: #c3d9e3;
 }
 
 @media (max-width: 900px) {
@@ -815,7 +822,7 @@ html[data-theme="dark"] .about-team-heading p {
   }
 
   html[data-theme="dark"] .about-page .about-hero {
-    background: linear-gradient(180deg, #0b4567 0%, #123f59 58%, #fff 100%);
+    background: linear-gradient(180deg, #0b4567 0%, #123f59 58%, #102d43 100%);
   }
 }
 
